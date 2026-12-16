@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funland</title>
+<meta name="description" content="Funland: free pretend-play dollhouse games for young children. Spin a globe, pick a place and play. No goals, scores, ads or purchases.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+  :root { --ink: #2b2350; --night: #3a2f7a; --deep: #2d2466; --sun: #ffd23f; --hot: #ff5fa2; --cream: #fff6e6; --lilac: #c9a7ff; }
+  * { box-sizing: border-box; }
+  html { background: var(--deep); }
+  body {
+    margin: 0; min-height: 100vh; font-family: 'Baloo 2', ui-rounded, 'Trebuchet MS', sans-serif; font-weight: 500; color: var(--cream);
+    background:
+      radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 78% 9%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 31% 64%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 91% 47%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 56% 28%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 6% 83%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 67% 88%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 43% 6%, #fff 50%, transparent 51%),
+      radial-gradient(ellipse at 50% 30%, #4d3fa3 0%, var(--night) 45%, var(--deep) 100%);
+    display: flex; flex-direction: column; align-items: center; padding: clamp(24px, 6vw, 64px) 20px 32px;
+  }
+  header { text-align: center; max-width: 40rem; }
+  h1 { margin: 0; font-weight: 800; font-size: clamp(3rem, 12vw, 5.5rem); line-height: 1; color: var(--sun); text-shadow: 0 5px 0 rgba(0, 0, 0, .22); letter-spacing: .01em; }
+  header p { margin: .7rem 0 0; font-size: clamp(1.15rem, 3.6vw, 1.5rem); line-height: 1.35; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(18px, 4vw, 32px); width: 100%; max-width: 860px; margin-top: clamp(28px, 6vw, 48px); }
+  .game {
+    display: flex; flex-direction: column; background: var(--cream); color: var(--ink); text-decoration: none; border-radius: 30px; padding: 14px 14px 22px;
+    box-shadow: 0 10px 0 rgba(0, 0, 0, .25); transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .game:hover { transform: translateY(-4px); box-shadow: 0 14px 0 rgba(0, 0, 0, .25); }
+  .game:active { transform: translateY(4px); box-shadow: 0 6px 0 rgba(0, 0, 0, .25); }
+  .game:focus-visible { outline: 5px solid var(--sun); outline-offset: 4px; }
+  .game img { display: block; width: 100%; height: auto; aspect-ratio: 14 / 11; object-fit: cover; border-radius: 20px; background: var(--night); }
+  .game h2 { margin: 14px 8px 0; font-weight: 800; font-size: 1.9rem; line-height: 1.1; }
+  .game p { margin: 6px 8px 16px; font-size: 1.1rem; line-height: 1.35; flex: 1; }
+  .play { align-self: flex-start; margin-left: 8px; background: var(--hot); color: #fff; font-weight: 700; font-size: 1.35rem; padding: 8px 30px; border-radius: 999px; box-shadow: 0 5px 0 #c93b7c; }
+  .game.three .play { background: #6b4de6; box-shadow: 0 5px 0 #4a31b8; }
+  footer { margin-top: clamp(28px, 6vw, 48px); max-width: 38rem; text-align: center; font-size: 1.02rem; line-height: 1.45; color: #e3dbff; }
+  @media (prefers-reduced-motion: reduce) { .game { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Funland</h1>
+  <p>Pretend-play dollhouse games for little ones. Spin the globe, pick a place and play.</p>
+</header>
+<main>
+  <a class="game" href="/poppy-lane-web/">
+    <img src="img/funland-2d.jpg" width="380" height="298" alt="The Funland globe, drawn like a picture book, with a home, a castle, a park and a clock tower on it">
+    <h2>Funland</h2>
+    <p>The first one, like a picture book. Drag friends, food, hats, pets and toys around 27 places.</p>
+    <span class="play">Play</span>
+  </a>
+  <a class="game three" href="/funland-3d-js/">
+    <img src="img/funland-3d.jpg" width="460" height="362" alt="The Funland 3D globe, made of soft toy shapes, with a home, a kitchen, a beach and a castle on it">
+    <h2>Funland 3D</h2>
+    <p>The same world as soft 3D toys. Things fall, bounce and float, and friends wave, dance and dress up.</p>
+    <span class="play">Play</span>
+  </a>
+</main>
+<footer>
+  Free to play, with no goals, scores, ads or purchases. Everything a child makes is saved on their own device and is never sent anywhere.
+</footer>
+</body>
+</html>
