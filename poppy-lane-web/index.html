@@ -1496,7 +1496,7 @@ function fresh(){
    ['cup','cafe',470,'shelf'],['cup','cafe',540,'shelf'],['donut','cafe',700,'shelf'],['cupcake','cafe',840,'shelf'],['pizza','cafe',1180,'table'],['apple','cafe',1400,'table'],['toast','cafe',720,'counter'],
    ['icecream','park',950,'cart'],['duck','park',1210,'floor'],['guitar','park',1480,'picnic'],['donut','park',1330,'picnic'],['ball','park',430,'floor'],['watermelon','park',180,'deck']
   ].forEach(a=>it(...a));
-  extra(s);extra3(s);extra4(s);extra5(s);extra6(s);extra7(s);extra8(s);extra9(s);extra10(s);extra11(s);extra12(s);extra13(s);extra14(s);
+  extra(s);extra3(s);extra4(s);extra5(s);extra6(s);extra7(s);extra8(s);extra9(s);extra10(s);extra11(s);extra12(s);extra13(s);extra14(s);extra15(s);
   return s;
 }
 const DEF2={salon:{tap:false},shop:{},beach:{castle:1}};
@@ -2025,6 +2025,138 @@ function extra14(s){
   let me=null;try{me=(JSON.parse(localStorage.getItem('poppy-lane-profile-v1'))||{}).avatar}catch(e){}
   noTwins(s,[me]);s.pack=14;
 }
+/* ---------- Explorers Museum: a hall about the wide world, with an ocean room and a rainforest room behind its doors ---------- */
+Object.assign(ITEMS,{
+  camera:{w:84,h:64,type:'toy',s:[1500,.05,'square',.06,900],svg:`<rect x="22" y="6" width="26" height="14" rx="4" fill="#9aa7c7"/><rect x="4" y="16" width="76" height="44" rx="10" fill="#ff8ac0"/><circle cx="42" cy="38" r="17" fill="#fff6e6"/><circle cx="42" cy="38" r="10" fill="#6fd0ff"/><circle cx="38" cy="34" r="3" fill="#fff" stroke="none"/><rect x="60" y="22" width="12" height="8" rx="3" fill="#ffd23f"/>`},
+  binoculars:{w:80,h:66,type:'toy',svg:`<rect x="30" y="20" width="20" height="18" rx="4" fill="#9aa7c7"/><rect x="6" y="8" width="30" height="52" rx="12" fill="#25c2b0"/><rect x="44" y="8" width="30" height="52" rx="12" fill="#25c2b0"/><ellipse cx="21" cy="54" rx="13" ry="6" fill="#dff7ff"/><ellipse cx="59" cy="54" rx="13" ry="6" fill="#dff7ff"/><rect x="8" y="6" width="26" height="9" rx="4" fill="#3a3560"/><rect x="46" y="6" width="26" height="9" rx="4" fill="#3a3560"/>`},
+  compass:{w:64,h:72,type:'toy',svg:`<circle cx="32" cy="10" r="6" fill="none" stroke-width="4"/><circle cx="32" cy="42" r="27" fill="#ffd23f"/><circle cx="32" cy="42" r="20" fill="#fff6e6"/><path d="M32 24L38 42H26Z" fill="#e5484d" stroke-width="2"/><path d="M32 60L38 42H26Z" fill="#9aa7c7" stroke-width="2"/><circle cx="32" cy="42" r="3" fill="${INK}" stroke="none"/>`},
+  map:{w:92,h:68,type:'toy',svg:`<path d="M6 12L32 4L60 12L86 4V56L60 64L32 56L6 64Z" fill="#f6e6c0"/><path d="M32 4V56M60 12V64" fill="none" stroke="#d9c08a" stroke-width="3"/><path d="M16 46Q26 30 40 38T66 30" fill="none" stroke="#3d8bff" stroke-width="3" stroke-dasharray="5 5"/><path d="M68 22l10 10M78 22l-10 10" fill="none" stroke="#e5484d" stroke-width="4"/><circle cx="17" cy="46" r="4" fill="#5fd068" stroke-width="2"/>`},
+  turtle:{w:96,h:60,type:'toy',hop:1,svg:`<path d="M20 44L10 56H26ZM64 46L72 58H56Z" fill="#7fd08a"/><path d="M84 38Q96 40 90 46L80 44Z" fill="#7fd08a"/><circle cx="16" cy="28" r="13" fill="#7fd08a"/><path d="M22 46Q22 10 52 10Q84 10 84 46Z" fill="#3fae56"/><path d="M40 12L34 28L44 44M62 12L68 28L60 44M34 28H68" fill="none" stroke="#2c8a43" stroke-width="3"/><circle cx="11" cy="25" r="3" fill="${INK}" stroke="none"/><path d="M8 33q4 3 8 0" fill="none" stroke-width="2"/>`},
+  octopus:{w:88,h:80,type:'toy',hop:1,svg:`<path d="M14 46Q2 60 10 74M28 52Q22 66 28 76M44 54V76M60 52Q66 66 60 76M74 46Q86 60 78 74" fill="none" stroke="${INK}" stroke-width="13"/><path d="M14 46Q2 60 10 74M28 52Q22 66 28 76M44 54V76M60 52Q66 66 60 76M74 46Q86 60 78 74" fill="none" stroke="#c9a7ff" stroke-width="7"/><path d="M12 40Q10 6 44 6Q78 6 76 40Q76 56 44 56Q12 56 12 40Z" fill="#c9a7ff"/><circle cx="32" cy="32" r="5" fill="${INK}" stroke="none"/><circle cx="56" cy="32" r="5" fill="${INK}" stroke="none"/><path d="M36 42q8 6 16 0" fill="none" stroke-width="3"/><circle cx="24" cy="40" r="4" fill="#ff8ac0" stroke="none"/><circle cx="64" cy="40" r="4" fill="#ff8ac0" stroke="none"/>`},
+  toucan:{w:84,h:84,type:'toy',hop:1,s:[1500,.12,'square',.05,1000],svg:`<path d="M52 60L60 82L48 72L42 82Z" fill="#2b2350"/><ellipse cx="50" cy="48" rx="18" ry="24" fill="#3a3560"/><path d="M40 38Q36 60 50 66Q40 50 46 36Z" fill="#fff6e6"/><circle cx="46" cy="22" r="15" fill="#3a3560"/><path d="M36 14Q10 8 4 30Q20 34 38 30Z" fill="#ff8a3d"/><path d="M6 28Q18 26 36 22" fill="none" stroke="#ffd23f" stroke-width="4"/><circle cx="46" cy="18" r="6" fill="#fff6e6" stroke-width="2"/><circle cx="45" cy="18" r="3" fill="${INK}" stroke="none"/>`},
+  explorerhat:{w:124,h:58,type:'hat',dy:24,svg:`<path d="M30 44Q30 6 62 6Q94 6 94 44Z" fill="#e9d6a3"/><rect x="32" y="32" width="60" height="10" fill="#2e8f86" stroke="none"/><ellipse cx="62" cy="46" rx="58" ry="9" fill="#e9d6a3"/><circle cx="62" cy="8" r="5" fill="#c9b47c"/>`},
+});
+{
+const XI=(k,cx,cy,s,cl='')=>{const I=ITEMS[k],q=s/Math.max(I.w,I.h);return `<g class="${cl}"><g transform="translate(${cx-I.w*q/2} ${cy-I.h*q/2}) scale(${q})">${G(I.svg)}</g></g>`};
+/* the big photo on the wall: five pictures of the wild, one at a time */
+const XPHOTO=i=>[
+  ()=>R(0,0,242,222,'#ffcf8a')+C(180,64,34,'#fff3b0')+R(0,160,242,62,'#d99a4e')+PA('M0 160Q60 140 120 158T242 150V170H0Z','#e8b060')+LN('M30 160V96M30 110Q6 96 0 108M30 104Q56 86 66 100','#7a5230',7)+EL(30,90,36,14,'#5fa04a')+XI('lion',128,140,120),
+  ()=>R(0,0,242,222,'#bfe9ff')+PA('M0 110L50 60L96 106L150 40L242 120V222H0Z','#eaf7ff')+R(0,170,242,52,'#fff')+PA('M0 196H242V222H0Z','#8fd3ff')+XI('penguin',80,138,86)+XI('penguin',160,146,66),
+  ()=>R(0,0,242,222,'#ffd9c2')+C(60,60,30,'#fff3b0')+R(0,120,242,102,'#3d8bff')+PA('M121 150Q112 90 60 66Q96 62 121 92Q146 62 182 66Q130 90 121 150Z','#2b4f9a')+LN('M70 150q16 -10 32 0t32 0t32 0M40 184q16 -10 32 0t32 0t32 0t32 0','#fff',5,'opacity=".8"')+C(92,128,6,'#fff')+C(152,124,5,'#fff'),
+  ()=>R(0,0,242,222,'#2a2a72')+rng(16,j=>C(14+(j*61)%220,10+(j*37)%100,j%4?2:3.5,'#fff3b0'))+C(190,46,22,'#fff6e6')+PA('M0 222L70 96L112 156L160 60L242 222Z','#8f97b5')+PA('M160 60L134 110L156 100L170 122L190 104L204 130Z','#fff')+PA('M70 96L52 130L72 122L88 140Z','#fff')+LN('M160 60V34','#fff6e6',4)+PA('M160 34L184 42L160 52Z','#ff5fa2'),
+  ()=>R(0,0,242,222,'#bfeeb0')+PA('M0 0Q70 50 40 130Q10 60 0 80ZM242 0Q170 60 204 150Q230 70 242 90Z','#3fae56')+PA('M0 222Q50 150 110 200Q170 150 242 210V222Z','#5fd068')+C(60,176,14,'#ff5fa2')+C(60,176,6,'#ffd23f')+C(196,186,12,'#fff')+C(196,186,5,'#ffd23f')+XI('butterfly',124,104,110),
+][i%5]();
+const XGLOBE=i=>[
+  'M-70 -60Q-20 -90 10 -50Q40 -30 10 0Q-10 30 -40 10Q-90 -10 -70 -60ZM30 30Q70 20 60 60Q50 100 20 80Q10 50 30 30ZM60 -80Q100 -70 96 -40Q70 -40 60 -80Z',
+  'M-100 -30Q-60 -70 -20 -40Q-10 0 -50 30Q-90 20 -100 -30ZM10 -70Q70 -100 100 -40Q60 -10 30 -30Q0 -40 10 -70ZM20 20Q70 10 80 60Q40 90 10 60Z',
+  'M-40 -100Q30 -110 60 -70Q20 -40 -30 -60ZM-90 0Q-40 -30 -10 10Q-20 70 -60 80Q-100 50 -90 0ZM50 -10Q90 -20 110 20Q80 50 50 30Z',
+  'M-110 -50Q-70 -60 -60 -20Q-80 20 -116 10ZM-20 -40Q40 -70 70 -20Q60 40 10 50Q-40 30 -20 -40ZM-50 60Q-10 60 0 100Q-40 110 -60 90Z'][i%4];
+const XMAP=i=>[['M60 150Q120 60 190 110T300 70','300 70'],['M300 170Q220 190 180 120T50 70','50 70'],['M40 100Q130 150 180 80T320 160','320 160']][i%3];
+const EXPL={
+explorers:{name:'Explorers Museum',icon:'binoculars',pal:['#eaf4f1','#cfae84'],dc:'#2e8f86',wide:2780,
+  surfaces:[{...FLOOR},{id:'whale',x1:620,x2:1000,y:150},{id:'stand',x1:950,x2:1060,y:600},{id:'tent',x1:1840,x2:2050,y:722,bed:true},{id:'m1',x1:2390,x2:2500,y:560},{id:'m2',x1:2490,x2:2590,y:430},{id:'m3',x1:2580,x2:2690,y:300}],
+  hots:[{id:'photo',x:70,y:140,w:270,h:250,label:'Big photo: swap it'},{id:'camera',x:140,y:480,w:130,h:255,label:'Camera: take a photo'},{id:'globe',x:680,y:370,w:240,h:250,label:'Globe: spin'},{id:'whale',x:1020,y:110,w:110,h:150,label:'Whale: sing'},
+    {id:'map',x:1100,y:170,w:380,h:250,label:'Map: a new trip'},{id:'dig',x:1090,y:620,w:400,h:115,label:'Dig pit: dig something up'},{id:'tent',x:1870,y:440,w:140,h:130,label:'Tent: open or close'},{id:'fire',x:2160,y:630,w:130,h:105,label:'Camp fire'},{id:'flag',x:2620,y:170,w:110,h:120,label:'Flag: hooray'}],
+  doors:[{to:'deepsea',x:400,y:316,w:140,h:324,label:'Door to the ocean room'},{to:'rainforest',x:1560,y:316,w:140,h:324,label:'Door to the rainforest room'}],
+  far:()=>'',
+  bg:s=>{const [route,end]=XMAP(s.map||0),[ex,ey]=end.split(' ').map(Number);return room('#eaf4f1','#cfae84','#2e8f86')+PLANKS('#b8935f')+DR('explorers',s)
+    +R(1070,56,440,84,'#2e8f86',22)+T(1290,111,38,'EXPLORERS MUSEUM','#fff6e6')
+    /* photo wall and the camera */
+    +R(70,140,270,250,'#5a4632',12)+`<svg x="84" y="154" width="242" height="222" viewBox="0 0 242 222">${XPHOTO(s.photo||0)}</svg>`+R(84,154,242,222,'none',0,`stroke="${INK}" stroke-width="3"`)
+    +LN('M205 560L150 735M205 560L260 735M205 560V735',INK,9)+R(158,498,94,64,'#3a3560',12)+C(205,530,22,'#c3ccdf')+C(205,530,14,'#8fdcff')+R(226,484,24,16,'#ffd23f',4)+C(176,512,5,'#e5484d')
+    +(s.flash?STAR(238,480,54,'#fff','opacity=".95"')+STAR(238,480,30,'#fff3b0'):'')
+    /* the whale under the roof */
+    +LN('M720 -240V140M960 -240V150','#9aa7c7',4)
+    +PA('M570 205Q600 122 780 130Q960 138 1040 205Q1086 180 1104 126Q1124 196 1092 240Q1064 252 1040 240Q940 292 760 286Q610 280 570 205Z','#5b8fd6',`stroke="${INK}" stroke-width="4"`)+PA('M590 228Q700 290 900 274Q760 300 650 276Z','#cfe4ff')+PA('M800 270Q820 320 870 318Q850 290 852 268Z','#4877b8')
+    +C(640,208,7,INK)+LN('M596 236Q620 250 650 244',INK,4)+LN('M700 126Q690 96 670 92M700 126Q710 96 730 92','#8fdcff',6)
+    /* the globe and a stand */
+    +EL(800,728,92,14,'#8c6a44')+R(790,612,20,118,'#8c6a44')+C(800,490,128,'#6fc3f0',`stroke="${INK}" stroke-width="4"`)+`<g transform="translate(800 490)" clip-path="circle(124px at 0 0)">${PA(XGLOBE(s.globe||0),'#7fd46a')}</g>`
+    +LN('M700 440Q730 380 790 372','#fff',9,'opacity=".7"')+LN('M690 580Q640 500 700 400','#e0a81a',8)+LN('M800 362V350',INK,6)+C(800,346,7,'#e0a81a')
+    +R(960,616,90,119,'#fff',4)+R(950,600,110,18,'#e9e2d2',6)+R(950,717,110,18,'#e9e2d2',6)
+    /* the map and the dig pit */
+    +R(1100,170,380,250,'#8c6a44',12)+`<svg x="1114" y="184" width="352" height="222" viewBox="0 0 352 222">`+R(0,0,352,222,'#f6e6c0')+PA('M30 60Q70 30 110 60Q130 100 90 120Q40 110 30 60ZM150 130Q200 110 220 150Q210 200 170 190ZM230 40Q300 20 330 70Q300 110 250 90ZM270 150Q310 140 330 180Q300 200 270 180Z','#a9dc8f')
+      +`<path d="${route}" fill="none" stroke="#3d8bff" stroke-width="5" stroke-dasharray="10 9" stroke-linecap="round"/>`+LN(`M${ex-12} ${ey-12}l24 24M${ex+12} ${ey-12}l-24 24`,'#e5484d',7)+C(318,196,16,'#fff6e6','stroke="#8c6a44" stroke-width="3"')+PA('M318 184L323 196H313Z','#e5484d')+PA('M318 208L323 196H313Z','#9aa7c7')+`</svg>`
+    +R(1076,690,428,45,'#a8683a',10)+PA('M1090 700Q1180 640 1290 668Q1400 632 1490 700Z','#f3cf82')+LN('M1150 684l46 -14M1146 676l8 14M1192 662l8 14','#fff6e6',9)+LN('M1330 690q-14 -30 14 -36q26 0 22 22q-6 14 -20 8','#d9b56a',7)+LN('M1420 690L1450 640',INK,6)+PA('M1440 636L1462 640L1456 622Z','#ff8ac0')
+    /* base camp */
+    +PA('M1750 735L1940 462L2130 735Z','#ff8a3d',`stroke="${INK}" stroke-width="4"`)+PA('M1940 462L1845 598H2035Z','#ffb26b')
+    +(s.tent?PA('M1940 520L1850 735H2030Z','#4a3b2a')+C(1940,590,26,'#ffe9a8','opacity=".5"')+R(1930,560,20,30,'#ffd23f',6,`stroke="${INK}" stroke-width="3"`)+R(1850,706,180,29,'#ff8ac0',14)+C(1872,702,16,'#fff6e6'):PA('M1940 520L1850 735H2030Z','#e0752b')+LN('M1940 520V735','#b95a1c',5))
+    +LN('M1940 462V420',INK,5)+PA('M1940 420L1984 432L1940 446Z','#2e8f86')
+    +LN('M2185 735L2265 706M2265 735L2185 706','#8a5a33',15)+(s.fire?`<path class="flick" d="M2190 716q8 -76 36 -104q30 34 34 104z" fill="#ff8a3d"/><path class="flick" d="M2206 716q6 -40 20 -58q16 22 18 58z" fill="#ffd23f"/>`:'')
+    /* the mountain */
+    +PA('M2330 735L2390 560H2470L2490 430H2570L2580 300H2700L2740 735Z','#a9b1cc',`stroke="${INK}" stroke-width="4"`)+PA('M2580 300H2700L2710 400Q2680 380 2660 404Q2630 376 2600 404Z','#fff')+PA('M2490 430H2570L2575 470Q2540 452 2500 474Z','#fff')
+    +[[2420,640],[2500,690],[2540,560],[2600,620],[2640,500],[2680,660],[2450,700],[2610,720]].map(([x,y],j)=>C(x,y,11,['#ff5fa2','#ffd23f','#5fd068','#6fd0ff'][j%4],`stroke="${INK}" stroke-width="3"`)).join('')
+    +LN('M2670 300V184',INK,6)+PA('M2672 186L2732 206L2672 228Z','#ff5fa2',`stroke="${INK}" stroke-width="3"`)}},
+deepsea:{name:'Ocean room',in:'explorers',icon:'turtle',pal:['#1d4f8f','#e8d6a8'],dc:'#2f8fd6',
+  surfaces:[{id:'floor',x1:0,x2:270,y:735},{id:'pool',x1:270,x2:770,y:748,swim:true},{id:'floor2',x1:770,x2:4000,y:735},{id:'tower',x1:1200,x2:1330,y:390},{id:'deck',x1:1340,x2:1480,y:480}],
+  hots:[{id:'window',x:266,y:106,w:540,h:330,label:'Sea window: bubbles'},{id:'jelly',x:810,y:110,w:190,h:230,label:'Jellyfish: glow'},{id:'chest',x:820,y:630,w:170,h:105,label:'Treasure chest: open it'},{id:'sub',x:1370,y:540,w:200,h:150,label:'Submarine: lights and ping'}],
+  doors:[{to:'explorers',...BACK,label:'Door to the museum'}],
+  bg:s=>room('#1d4f8f','#e8d6a8','#6fd0ff')+rng(14,i=>EL(80+i*130,700+(i%3)*26,30,7,'#d9c08a'))+DR('deepsea',s)
+    +R(250,90,760,450,'#0e2f5c',34)+`<svg x="266" y="106" width="728" height="418" viewBox="0 0 728 418">`+R(0,0,728,418,'#2f8fd6')+PA('M80 0L20 418H150L190 0ZM360 0L330 418H470L450 0ZM600 0L620 418H728V200L690 0Z','#fff','opacity=".1"')
+      +PA('M0 418V370Q120 340 240 372T480 360T728 366V418Z','#e8d6a8')
+      +LN('M70 372Q50 320 76 280M70 340Q96 320 92 290M110 372Q124 330 108 300','#ff8ac0',13)+LN('M600 366Q590 320 612 290M600 330Q570 318 574 290M640 366Q660 330 646 304','#ff8a3d',13)
+      +LN('M200 372Q180 300 210 240Q230 200 210 160M250 372Q270 320 250 270','#3fae56',11)+LN('M440 362Q460 300 436 250Q424 220 440 190','#5fd068',11)
+      +FISH(120,120,'#ffd23f')+FISH(330,210,'#ff8a3d',-1.5)+FISH(200,300,'#ff5fa2',-2.6)+FISH(420,90,'#c9a7ff',-.8)+XI('turtle',380,290,120,'swimfish')
+      +[[590,90,'#ff9ecb'],[670,160,'#c9a7ff'],[600,230,'#9fe8d5']].map(([x,y,c],j)=>`<g class="bob" style="animation-delay:-${j*.4}s">`+(s.glow?C(x,y,46,'#fff','opacity=".35"'):'')+PA(`M${x-30} ${y}Q${x-30} ${y-34} ${x} ${y-34}Q${x+30} ${y-34} ${x+30} ${y}Z`,s.glow?'#fff6e6':c,s.glow?`stroke="${c}" stroke-width="5"`:'opacity=".9"')+LN(`M${x-18} ${y}q-6 20 0 40M${x} ${y}q6 24 0 48M${x+18} ${y}q6 20 0 40`,s.glow?'#fff6e6':c,5)+'</g>').join('')
+      +`</svg>`+LN('M300 150L360 120','#fff',8,'opacity=".6"')
+    /* rock pool */
+    +EL(520,744,268,44,'#8f97b5')+EL(520,744,244,32,'#6fd0ff')+LN('M400 738q16 -8 32 0t32 0M540 752q16 -8 32 0t32 0','#fff',4,'opacity=".8"')
+    /* treasure chest */
+    +(s.chest?PA('M830 680Q830 600 905 600Q980 600 980 680Z','#a8683a',`stroke="${INK}" stroke-width="4"`)+PA('M846 680Q850 620 905 618Q960 620 964 680Z','#4a3b2a')+C(880,672,14,'#ffd23f')+C(912,664,16,'#ffd23f')+C(940,674,12,'#ffd23f')+STAR(905,640,18,'#fff3b0')
+      :PA('M830 680Q830 630 905 630Q980 630 980 680Z','#c98845',`stroke="${INK}" stroke-width="4"`)+LN('M860 634V680M950 634V680','#e0a81a',9))
+    +R(830,676,150,59,'#c98845',8,`stroke="${INK}" stroke-width="4"`)+LN('M860 680V735M950 680V735','#e0a81a',9)+R(893,668,24,28,'#ffd23f',5,`stroke="${INK}" stroke-width="3"`)
+    /* submarine */
+    +(s.lights?PA('M1080 600L800 520V700Z','#fff3b0','opacity=".5"'):'')
+    +LN('M1265 390V318H1300',INK,12)+LN('M1265 390V318H1300','#c3ccdf',6)+R(1200,390,130,100,'#ff8a3d',18,`stroke="${INK}" stroke-width="4"`)+C(1265,436,22,'#8fdcff',`stroke="${INK}" stroke-width="4"`)
+    +PA('M1590 560L1650 520V690L1590 650Z','#ff8a3d',`stroke="${INK}" stroke-width="4"`)+R(1070,480,530,255,'#ffd23f',124,`stroke="${INK}" stroke-width="4"`)+LN('M1130 520Q1320 498 1540 520','#fff',9,'opacity=".6"')
+    +[1210,1335,1460].map(x=>C(x,606,44,'#e0a81a',`stroke="${INK}" stroke-width="4"`)+C(x,606,32,'#8fdcff')+LN(`M${x-18} ${596}q8 -14 22 -16`,'#fff',6)).join('')+C(1096,606,20,s.lights?'#fff':'#fff3b0',`stroke="${INK}" stroke-width="4"`)
+    +(s.ping?[40,70,100].map(r=>C(1265,300,r,'none',`stroke="#9fe8d5" stroke-width="6" opacity="${1-r/130}"`)).join(''):''),
+  fg:s=>PA('M276 742Q520 716 764 742Q764 790 520 790Q276 790 276 742Z','#6fd0ff','opacity=".5"')},
+rainforest:{name:'Rainforest room',in:'explorers',icon:'toucan',pal:['#bfe8b0','#8a6a44'],dc:'#3fae56',
+  surfaces:[{id:'floor',x1:0,x2:1280,y:735},{id:'pond',x1:1280,x2:1640,y:748,swim:true},{id:'floor2',x1:1640,x2:4000,y:735},{id:'house',x1:230,x2:530,y:380},{id:'bridge',x1:530,x2:1010,y:412},{id:'nest',x1:1010,x2:1240,y:380}],
+  hots:[{id:'toucan',x:690,y:120,w:150,h:130,label:'Toucan: squawk'},{id:'flower',x:650,y:540,w:170,h:195,label:'Big flower: butterflies'},{id:'fall',x:1310,y:80,w:190,h:440,label:'Waterfall: on or off'},{id:'lily',x:1500,y:690,w:130,h:70,label:'Lily pad: ribbit'}],
+  doors:[{to:'explorers',...BACK,label:'Door to the museum'}],
+  bg:s=>room('#bfe8b0','#8a6a44','#3fae56')+rng(9,i=>PA(`M${i*200} -240Q${i*200+130} -120 ${i*200+60} 40Q${i*200+10} -60 ${i*200-60} 20Q${i*200-90} -120 ${i*200} -240Z`,i%2?'#3fae56':'#5fd068'))
+    +rng(7,i=>LN(`M${120+i*250} -240Q${150+i*250} ${-60+(i%3)*60} ${110+i*250} ${40+(i%3)*70}`,'#2c8a43',7))+rng(14,i=>EL(60+i*125,690+(i%3)*30,34,8,'#7a5a36'))+DR('rainforest',s)
+    /* two trees, a tree house and a rope bridge */
+    +R(340,-240,80,975,'#8a5a33',20)+R(1085,-240,80,975,'#8a5a33',20)+LN('M360 200V640M1105 100V700','#6e4526',6)
+    +LN('M1090 230Q900 250 700 236','#8a5a33',20)
+    +PA('M250 256L380 170L510 256Z','#e0752b',`stroke="${INK}" stroke-width="4"`)+R(280,256,200,124,'#e7a566',6,`stroke="${INK}" stroke-width="4"`)+R(350,290,60,60,'#bfe9ff',8,`stroke="${INK}" stroke-width="4"`)
+    +R(220,380,320,20,'#c98845',8,`stroke="${INK}" stroke-width="3"`)+R(1000,380,250,20,'#c98845',8,`stroke="${INK}" stroke-width="3"`)
+    +LN('M250 400V735M300 400V735','#c98845',9)+rng(8,i=>LN(`M250 ${440+i*40}H300`,'#c98845',8))
+    +LN('M540 340Q770 400 1000 340M540 396Q770 440 1000 396','#e7d3bd',7)+rng(12,i=>{const x=556+i*38,y=400+26*(1-Math.pow((i-5.5)/5.5,2))*.6;return R(x,y,30,13,'#c98845',4,`stroke="${INK}" stroke-width="2"`)+LN(`M${x+15} ${y}V${y-52}`,'#e7d3bd',4)})
+    +XI('toucan',765,180,120)
+    /* a giant flower */
+    +LN('M735 735Q720 660 735 620','#3fae56',12)+PA('M735 700Q690 690 680 650Q720 656 735 700Z','#5fd068')+rng(6,i=>`<ellipse cx="735" cy="570" rx="22" ry="40" fill="${i%2?'#ff5fa2':'#ff8ac0'}" stroke="${INK}" stroke-width="3" transform="rotate(${i*60} 735 610)"/>`)+C(735,610,22,'#ffd23f',`stroke="${INK}" stroke-width="3"`)
+    /* waterfall and pond */
+    +PA('M1290 735V120Q1320 60 1400 60Q1490 60 1510 120V735Z','#8f97b5')+PA('M1290 300Q1320 280 1330 320V735H1290ZM1480 240Q1510 250 1510 300V735H1480Z','#7c84a3')+R(1340,60,130,20,'#6cc05e',10)
+    +(s.fall?R(1340,76,130,660,'#7fd4ff')+rng(4,i=>`<path class="flow" d="M${1360+i*30} ${90+(i%2)*20}V716" fill="none" stroke="#fff" stroke-width="7" opacity=".75"/>`)+rng(5,i=>C(1340+i*32,724,20,'#fff','opacity=".9"'))
+      +['#e5484d','#ffd23f','#5fd068','#6fd0ff'].map((c,i)=>LN(`M${1180+i*14} 620Q1400 ${330+i*22} ${1630-i*14} 620`,c,11,'opacity=".6"')).join('')
+      :R(1392,76,26,660,'#7fd4ff',0,'opacity=".7"'))
+    +EL(1460,744,196,44,'#fff','opacity=".4"')+EL(1460,744,180,32,'#6fd0ff')+LN('M1380 738q16 -8 32 0t32 0','#fff',4,'opacity=".8"')
+    +PA('M1520 730A44 16 0 1 1 1608 730L1564 730Z','#5fd068',`stroke="${INK}" stroke-width="3"`)+C(1590,716,9,'#ff8ac0',`stroke="${INK}" stroke-width="2"`)+EL(1350,756,30,10,'#5fd068'),
+  fg:s=>PA('M1286 744Q1460 722 1634 744Q1634 790 1460 790Q1286 790 1286 744Z','#6fd0ff','opacity=".5"')},
+};
+for(const k in EXPL){const sc=EXPL[k];sc.doors.forEach(d=>sc.hots.push({id:'door-'+d.to,x:d.x-8,y:d.y-8,w:d.w+16,h:d.h+12,label:d.label,to:d.to}));sc.surfaces.forEach(q=>q.y+=OY);sc.hots.forEach(h=>h.y+=OY);INDOOR[k]=1;CARD[k]=[sc.pal[0],sc.icon]}
+Object.assign(SCENES,EXPL);
+}
+const DEF15={explorers:{photo:0,globe:0,map:0,tent:false,fire:true},deepsea:{glow:false,chest:false,lights:false},rainforest:{fall:true}};
+/* pack 15: the Explorers Museum, who is visiting, and what is on show. Each new friend gets a look no friend in this game has */
+function extra15(s){
+  for(const k in DEF15)s.st[k]=Object.assign({},DEF15[k],s.st[k]);
+  const seen=s.ents.filter(e=>e.t==='char').map(look);
+  const ch=(sc,x,sf,i,o,...wear)=>{const q=surf(sc,sf);let best=null,bg=-1;
+    for(let j=0;j<60&&bg<ALIKE+2.5;j++){const L=Object.assign(prettyLook(i+j*7),{hairC:HAIRC[(i*3+j*5)%HAIRC.length],top:CLOTH[(i+j*4)%15]},o),g=nearest(Object.assign({},DEFLOOK,L),seen);if(g>bg){bg=g;best=L}}
+    seen.push(Object.assign({},DEFLOOK,best));const e={id:'e'+s.nid++,t:'char',scene:sc,x,y:q.y,surf:sf,look:best};if(q.swim)e.swim=true;s.ents.push(e);
+    wear.forEach(k=>s.ents.push({id:'e'+s.nid++,t:'item',kind:k,scene:sc,x,y:q.y,on:e.id,slot:ITEMS[k].type}))};
+  const it=(kind,sc,x,sf)=>{const q=surf(sc,sf),e={id:'e'+s.nid++,t:'item',kind,scene:sc,x,y:q.y,surf:sf};if(q.swim)e.swim=true;s.ents.push(e)};
+  ch('explorers',620,'floor',2,{},'explorerhat');ch('explorers',1320,'floor',11,{size:0});ch('explorers',1560,'floor',16,{},'sunhat');ch('deepsea',160,'floor',7,{});ch('rainforest',900,'floor',20,{},'explorerhat');ch('rainforest',1070,'nest',5,{size:0});
+  [['binoculars','explorers',980,'stand'],['compass','explorers',1040,'stand'],['camera','explorers',320,'floor'],['map','explorers',1440,'floor'],['backpack','explorers',1740,'floor'],['teddy','explorers',1900,'tent'],['explorerhat','explorers',2120,'floor'],
+   ['penguin','explorers',2440,'m1'],['bone','explorers',1010,'floor'],['magnifier','explorers',1470,'floor'],['globe','explorers',2540,'m2'],
+   ['turtle','deepsea',420,'pool'],['starfish','deepsea',600,'pool'],['octopus','deepsea',1410,'deck'],['crab','deepsea',1000,'floor2'],['shell','deepsea',1040,'floor2'],['fish','deepsea',680,'pool'],['binoculars','deepsea',1265,'tower'],
+   ['monkey','rainforest',780,'bridge'],['toucan','rainforest',470,'house'],['parrot','rainforest',1200,'nest'],['frog','rainforest',1420,'pond'],['butterfly','rainforest',560,'floor'],['banana','rainforest',480,'house'],['camera','rainforest',1010,'floor'],['turtle','rainforest',1560,'pond']
+  ].forEach(a=>{if(ITEMS[a[0]])it(...a)});
+  s.pack=15;
+}
 let S;
 /* lands the player made are places too, so they are set up before the saved game is checked */
 try{const j0=JSON.parse(localStorage.getItem(KEY));if(j0&&Array.isArray(j0.lands))j0.lands.slice(0,6).forEach(L=>{try{if(L&&/^L\d+$/.test(L.id)&&!SCENES[L.id])addLand(L)}catch(e){}})}catch(e){}
@@ -2044,6 +2176,7 @@ if(S.pack<11)extra11(S);
 if(S.pack<12)extra12(S);
 if(S.pack<13)extra13(S);
 if(S.pack<14)extra14(S);
+if(S.pack<15)extra15(S);
 for(const k in SCENES){S.st[k]=S.st[k]||{};delete S.st[k].open}
 /* home-made lands and friends' names ride along in the saved game; a land that is not in it is not a place */
 S.lands=(Array.isArray(S.lands)?S.lands:[]).filter(L=>L&&SCENES[L.id]&&SCENES[L.id].land).slice(0,6);
@@ -3407,6 +3540,29 @@ BLD.giftshop=()=>`<rect x="10" y="42" width="80" height="54" rx="3" fill="#ffd3e
 const sheets=['#hello','#mk','#ed'].map(q=>$(q)),topWait=()=>{const on=sheets.some(q=>!q.hidden);for(const id of ['#mapb','#giftb','#dress','#tidy']){const b=$(id);if(b)b.disabled=on}};
 for(const q of sheets)new MutationObserver(topWait).observe(q,{attributes:true,attributeFilter:['hidden']});
 
+/* ---------- Explorers Museum: what its things do, and where it stands on the map ---------- */
+Object.assign(ACT,{
+  'explorers.photo':()=>cyc('explorers','photo',5),
+  'explorers.camera':()=>{S.st.explorers.photo=((S.st.explorers.photo||0)+1)%5;tone(1500,.05,'square',.08,700);fx(238,OY+440,'Click!','say');briefly('explorers','flash',260)},
+  'explorers.globe':()=>cyc('explorers','globe',4),
+  'explorers.whale':()=>{tone(180,.9,'sine',.12,420);setTimeout(()=>tone(380,.8,'sine',.1,160),700);[0,1,2].forEach(i=>setTimeout(()=>fx(1000-i*90,OY+110,'♪','note'),i*380))},
+  'explorers.map':()=>cyc('explorers','map',3),
+  'explorers.dig':()=>{tone(200,.1,'square',.07,120);setTimeout(()=>tone(260,.1,'square',.07,150),140);fx(1290,OY+610,'Dig, dig!','say');spawn(pick(['bone','dinoegg','gem','shell','vase','coin']),1160+Math.random()*260,OY+640)},
+  'explorers.tent':()=>flip('explorers','tent',240),
+  'explorers.fire':()=>flip('explorers','fire',160),
+  'explorers.flag':()=>{tune([523,659,784,1047],120);fx(2670,OY+150,'Hooray!','say')},
+  'deepsea.window':()=>{[0,1,2,3,4].forEach(i=>setTimeout(()=>{tone(400+i*120,.12,'sine',.08,700+i*120);fx(330+i*100,OY+420,'o','bub',(i-2)*12)},i*140))},
+  'deepsea.jelly':()=>{flip('deepsea','glow',520);if(S.st.deepsea.glow)tune([784,988,1175],110,'sine')},
+  'deepsea.chest':()=>{tone(140,.3,'sawtooth',.06,220);briefly('deepsea','chest',1800);spawn(pick(['gem','ring','coin','crown','shell','goldbar']),860+Math.random()*90,OY+640)},
+  'deepsea.sub':()=>{flip('deepsea','lights',300);tone(1200,.5,'sine',.1,1180);setTimeout(()=>tone(1200,.5,'sine',.06,1180),450);briefly('deepsea','ping',900)},
+  'rainforest.toucan':()=>{tone(1500,.12,'square',.06,1000);setTimeout(()=>tone(1300,.16,'square',.06,900),160);fx(770,OY+100,'Squawk!','say')},
+  'rainforest.flower':()=>{tune([880,1047,1319],90,'sine');spawn('butterfly',700+Math.random()*70,OY+540)},
+  'rainforest.fall':()=>flip('rainforest','fall',330),
+  'rainforest.lily':()=>{tone(150,.12,'square',.08,110);setTimeout(()=>tone(150,.12,'square',.08,110),200);fx(1564,OY+680,'Ribbit!','say');spawn('frog',1400+Math.random()*120,OY+700)},
+});
+SPOT.explorers=[66,50];
+FAR_EXTRA.explorers=['car','plinth'];
+BLD.explorers=()=>`<rect x="8" y="88" width="84" height="8" rx="2" fill="#dccfb8"/><rect x="12" y="50" width="76" height="40" rx="2" fill="#eaf4f1"/><path d="M6 52L50 28L94 52Z" fill="#2e8f86"/><circle cx="50" cy="42" r="7" fill="#6fc3f0"/><path d="M46 40q4 -4 7 0q-2 5 -6 4z" fill="#7fd46a"/>`+[20,36,58,74].map(x=>`<rect x="${x}" y="56" width="6" height="32" rx="1" fill="#fff"/>`).join('')+`<rect x="44" y="66" width="12" height="22" rx="2" fill="#2e8f86"/><path d="M50 28V16" stroke="#2b2350" stroke-width="2"/><path d="M50 16L62 20L50 24Z" fill="#ff5fa2"/>`;
 fit();slide(camHome(),true);sndLabel();renderBG();renderEnts();pfStart();topWait();
 </script>
 </body>
