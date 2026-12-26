@@ -4447,13 +4447,13 @@ function openCubby(j){
   const st=S.st.highschool;st.cub=Array.isArray(st.cub)?st.cub:[];if(j>3&&(st.cub[j-4]||{}).long)j-=4;const D=CUBDEF[j],U=st.cub[j]=Object.assign({bg:D[0],ac:D[1],m:D[2],g:j},st.cub[j]);
   const BG=['#ffe0ee','#dff7f0','#ece0ff','#fff3c4','#dff1ff','#ffe6d6','#fff','#3a3560','#ffd23f','#c9f5c0'],AC=['#ff5fa2','#25c2b0','#7a4fd6','#e0a81a','#3d8bff','#ff8a3d','#e5484d','#3fae56','#ff8ac0','#2b2350'],MO=['heart','cloud','star','crown','rainbow','flower','moon','sparkle','none'],GM=['#6fd0ff','#ff5fa2','#ffd23f','#5fd068','#c9a7ff'];
   const sw=(k,v,on,inner='',bg='#fff')=>`<button class="xsw" data-k="${k}" data-v="${v}" aria-pressed="${on}" aria-label="${k} ${v}" style="background:${bg};width:44px;height:44px">${inner}</button>`;
-  const m=modal('cubbox',`<h2>Decorate cubby ${j+1}</h2><p>Wall colour</p><div class="xrow">${BG.map(c=>sw('bg',c,U.bg===c,'',c)).join('')}</div><p>Fluffy trim and picture colour</p><div class="xrow">${AC.map(c=>sw('ac',c,U.ac===c,'',c)).join('')}</div>
+  const m=modal('cubbox',`<h2>Decorate cubby ${j+1}</h2><div class="grow"><button class="pill" data-sup="b">Add a blue pencil case</button><button class="pill" data-sup="1">Add a purple pencil case</button></div><p>Wall colour</p><div class="xrow">${BG.map(c=>sw('bg',c,U.bg===c,'',c)).join('')}</div><p>Fluffy trim and picture colour</p><div class="xrow">${AC.map(c=>sw('ac',c,U.ac===c,'',c)).join('')}</div>
     <p>Picture</p><div class="xrow">${MO.map(k=>sw('m',k,U.m===k,`<span style="font-weight:800;font-size:${k==='none'?12:20}px;color:#2b2350">${{heart:'♥',cloud:'☁',star:'★',crown:'♛',rainbow:'◠',flower:'✿',moon:'☾',sparkle:'✦',none:'none'}[k]}</span>`)).join('')}</div>
     <p>Gems</p><div class="xrow">${GM.map((c,i)=>sw('g',i,U.g%5===i,'',c)).join('')}</div>
     <p>Size</p><div class="grow"><button class="pill" data-k="long" data-v="0" aria-pressed="${!((st.cub[j%4]||{}).long)}">Short cubby</button><button class="pill" data-k="long" data-v="1" aria-pressed="${!!((st.cub[j%4]||{}).long)}">Long cubby</button></div>
     <p>Wall pattern</p><div class="grow">${[['none','Plain'],['dots','Dots'],['stripes','Stripes'],['stars','Stars'],['hearts','Hearts']].map(([v,t])=>`<button class="pill" data-k="p" data-v="${v}" aria-pressed="${(U.p||'none')===v}">${t}</button>`).join('')}</div>
     <p>Door</p><div class="grow">${[['none','No door'],['glass','Glass door'],['curtain','Curtains'],['door','Closed door']].map(([v,t])=>`<button class="pill" data-k="d" data-v="${v}" aria-pressed="${(U.d||'none')===v}">${t}</button>`).join('')}</div>
-    <p>Extras</p><div class="grow"><button class="pill" data-k="li" data-v="${U.li?0:1}" aria-pressed="${!!U.li}">Fairy lights</button><button class="pill" data-k="st" data-v="${U.st===0?1:0}" aria-pressed="${U.st!==0}">Fluffy statue</button><button class="pill" data-sup="b">Add a blue pencil case with a crown</button><button class="pill" data-sup="1">Add a purple pencil case with a crown</button></div><div class="grow"><button class="pill" data-reset="1">Back to how it was</button><button class="pill" data-x="1">Done</button></div>`);
+    <p>Extras</p><div class="grow"><button class="pill" data-k="li" data-v="${U.li?0:1}" aria-pressed="${!!U.li}">Fairy lights</button><button class="pill" data-k="st" data-v="${U.st===0?1:0}" aria-pressed="${U.st!==0}">Fluffy statue</button></div><div class="grow"><button class="pill" data-reset="1">Back to how it was</button><button class="pill" data-x="1">Done</button></div>`);
   m.style.alignItems='flex-end';
   m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
     if(t.dataset.k==='long'){const top=j%4,T=st.cub[top]=Object.assign({bg:CUBDEF[top][0],ac:CUBDEF[top][1],m:CUBDEF[top][2],g:top},st.cub[top]);T.long=+t.dataset.v;tone(760,.08,'triangle',.1);refresh();openCubby(T.long?top:j);return}
@@ -4481,11 +4481,13 @@ function openPack(p){
 }
 /* skates go on a friend's feet when dropped on them, and come off when dropped again */
 const give0=give;give=function(c,e){if(ITEMS[e.kind]&&ITEMS[e.kind].type==='skate'){c.look.skates=!c.look.skates;redraw(c);if(!c.lying&&!c.bounce)animate(c,'jump');tone(880,.15,'triangle',.1,1320);fx(c.x,c.y-290,c.look.skates?'Skates on!':'Skates off!','say');save();return false}return give0(c,e)};
+let dn=null;addEventListener('pointerdown',ev=>{dn=[ev.clientX,ev.clientY,ev.timeStamp]},true);let upAt=null;addEventListener('pointerup',ev=>{upAt=[ev.clientX,ev.clientY,ev.timeStamp]},true);
 const tap0=tap;tap=function(e){if(e.t==='item'&&ITEMS[e.kind]&&ITEMS[e.kind].pack){animate(e,'wig');openPack(e);return}tap0(e)};
 const drop0=drop;drop=function(e,py){
   if(e.t==='item'&&py<=TRAY&&ITEMS[e.kind]&&!ITEMS[e.kind].pack){const I=ITEMS[e.kind],p=S.ents.find(q=>q.t==='item'&&q!==e&&ITEMS[q.kind]&&ITEMS[q.kind].pack&&q.scene===S.cur&&!q.on&&!q.gone&&!q.drag&&Math.abs(q.x-e.x)<Math.max(56,ITEMS[q.kind].w/2+14)&&e.y>q.y-ITEMS[q.kind].h-70&&e.y-I.h<q.y+16);
-    if(p){e.drag=false;e.inPack=p.id;e.scene='inpack';e.surf=null;e.on=null;e.slot=null;renderEnts();animate(p,'wig');tone(520,.1,'sine',.1,300);fx(p.x,p.y-130,'In it goes!','say');save();return}}
-  drop0(e,py)};
+    if(p){e.drag=false;e.inPack=p.id;e.scene='inpack';e.surf=null;e.on=null;e.slot=null;renderEnts();animate(p,'wig');tone(520,.1,'sine',.1,300);fx(p.x,p.y-130,'In it goes! Tap it to open.','say');save();return}}
+  const shaky=e.t==='item'&&ITEMS[e.kind]&&ITEMS[e.kind].pack&&dn&&upAt&&Math.hypot(upAt[0]-dn[0],upAt[1]-dn[1])<40&&upAt[2]-dn[2]<900;
+  drop0(e,py);if(shaky&&!e.on&&e.scene!=='inpack')openPack(e)};
 S.ents.forEach(e=>{if(e.inPack&&!S.ents.some(p=>p.id===e.inPack)){delete e.inPack;e.scene='tray';e.x=200;e.y=H-14;e.surf=null}});
 /* drawing on the easel in the art room */
 function openDraw(){
