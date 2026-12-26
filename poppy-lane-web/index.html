@@ -2489,6 +2489,14 @@ clothes('bow','Blue bows clothes','#3d8bff','#bfe9ff');furniture('bow','Blue bow
 clothes('flower','Flower clothes','#3fae56','#ffe07a');furniture('flower','Flower furniture','#3fae56','#ffd3e8');
 clothes('pets','Sweet Pets clothes','#ff8a3d','#ffe9a8');furniture('pets','Sweet Pets furniture','#ff8a3d','#ffe9a8');
 clothes('mermaid','Mermaid Cove clothes','#25c2b0','#c9a7ff');furniture('mermaid','Mermaid Cove furniture','#25c2b0','#c9a7ff');
+{const u=(x,y,r)=>M.uni(x,y,r);pack('uniparty','Unicorn Party pack','party','#ff8ac0','#c9a7ff',[
+  ['friend',110,130,'',Ci(55,98,30,'#fff')+Ci(30,112,11,'#fff')+Ci(80,112,11,'#fff')+Ci(40,120,11,'#c9a7ff')+Ci(70,120,11,'#c9a7ff')+u(55,54,34)+CHEART(55,96,1)],
+  ['cloudbed',200,120,'',Ci(40,86,30,'#fff')+Ci(80,76,36,'#fff')+Ci(130,78,34,'#fff')+Ci(166,88,28,'#fff')+Re(30,82,142,26,'#fff',13,'stroke="none"')+Re(70,70,104,30,'#c9a7ff',10)+u(52,56,22)+CSPARK(150,40,9)+CSPARK(110,30,6)],
+  ['cake',110,130,'',Re(12,86,86,34,'#ff8ac0',10)+Re(24,60,62,28,'#ffd23f',9)+Re(36,38,38,24,'#6fd0ff',8)+Re(6,116,98,10,'#fff6e6',4)+u(55,24,13)+CFACE(55,100,12)],
+  ['hat',70,90,'hat',P('M10 84L35 10L60 84Z','#c9a7ff')+P('M18 62L52 52M14 74L57 66','none','stroke="#ffd23f" stroke-width="5"')+CSPARK(35,10,10)],
+  ['balloons',100,140,'',P('M28 62L50 134M72 60L50 134M50 46V134','none','stroke-width="1.5"')+`<ellipse cx="26" cy="46" rx="20" ry="24" fill="#c9a7ff"/><ellipse cx="74" cy="44" rx="20" ry="24" fill="#6fd0ff"/>`+u(50,34,18)+CFACE(26,46,6)+CFACE(74,44,6)],
+  ['banner',200,60,'',P('M4 10Q100 34 196 10','none')+[0,1,2,3,4,5].map(i=>P(`M${18+i*30} ${15+[0,5,8,8,5,0][i]}l12 30 12-30z`,['#ff8ac0','#ffd23f','#6fd0ff','#5fd068','#c9a7ff','#ff8ac0'][i])).join('')+CSPARK(10,40)+CSPARK(190,40)]]);
+PACKS[PACKS.length-1].from=new Date(2027,0,2)}
 clothes('candy','Candy Dream clothes','#ff5fa2','#bfe9ff');furniture('candy','Candy Dream furniture','#ff5fa2','#bfe9ff');
 }
 /* hats for the outfit choices */
@@ -3989,6 +3997,7 @@ try{(()=>{
 @keyframes flap{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}.flap{transform-box:fill-box;transform-origin:50% 0;animation:flap .42s ease-in-out infinite}
 @keyframes giftbelt{from{transform:translateX(0)}to{transform:translateX(640px)}}.giftbelt{animation:giftbelt 2.7s linear forwards}
 #tricksbox>*{background:#3d8bff!important}
+#calfull[hidden]{display:none!important}
 #emptybag{position:absolute;right:24px;top:20px;font-size:28px;padding:10px 26px}
 #outfitbox{z-index:60}
 @keyframes tdrag{0%,15%{transform:translate(0,0)}65%,100%{transform:translate(150px,0)}}@keyframes ttap{0%,40%,100%{transform:translate(0,8px)}20%{transform:translate(0,-8px) scale(1.15)}}.thand.drag{animation:tdrag 2s ease-in-out infinite}.thand.tap{animation:ttap 1.4s ease-in-out infinite}
@@ -4721,18 +4730,24 @@ function dressAll(key){
   S.ents.filter(e=>e.t==='char').forEach((c,i)=>{
     if(key==='back'){if(c.look0){c.look=c.look0;delete c.look0}return}
     if(!c.look0)c.look0=Object.assign({},c.look);
-    const k=key==='all'?all[i%all.length]:key,n=key==='all'?Math.floor(i/all.length):i,O=OUTFITS[k];
+    const list=Array.isArray(key)?key:key==='all'?all:[key],k=list[i%list.length],n=Math.floor(i/list.length),O=OUTFITS[k];
     c.look=Object.assign({},c.look0,O[1](n));
     const hat=O[2](n);if(hat&&ITEMS[hat]&&!held(c,ITEMS[hat].type))S.ents.push({id:'e'+S.nid++,t:'item',kind:hat,scene:c.scene,x:c.x,y:c.y,on:c.id,slot:ITEMS[hat].type,costume:1});
   });
   renderEnts();save();tune([523,659,784,1047],110,'triangle');
 }
-function openOutfits(){
-  const m=modal('outfitbox',`<h2>Who do you want your friends to be?</h2><div class="grow">${Object.entries(OUTFITS).map(([k,O])=>`<button class="pill" data-o="${k}">${O[0]}</button>`).join('')}<button class="pill" data-o="all">All of them</button></div><div class="grow"><button class="pill" data-o="back">How they were before</button><button class="pill" data-x="1">Keep them as they are</button></div>`);
-  m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;m.hidden=true;if(t.dataset.o)dressAll(t.dataset.o);else tone(400,.1,'sine',.1,300)};
+function openOutfits(few){
+  const pick=new Set();
+  const m=modal('outfitbox',`<h2>${few===true?'Choose a few, then press Done':'Who do you want your friends to be?'}</h2><div class="grow">${Object.entries(OUTFITS).map(([k,O])=>`<button class="pill" data-o="${k}" aria-pressed="false">${O[0]}</button>`).join('')}${few===true?'':'<button class="pill" data-o="all">All of them</button>'}</div><div class="grow">${few===true?'<button class="pill" data-done="1">Done</button><button class="pill" data-back="1">Go back</button>':'<button class="pill" data-few="1">I want to choose a few of them</button><button class="pill" data-o="back">How they were before</button><button class="pill" data-x="1">Keep them as they are</button>'}</div>`);
+  m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
+    if(t.dataset.few){openOutfits(true);return}
+    if(t.dataset.back){openOutfits();return}
+    if(few===true&&t.dataset.o){const k=t.dataset.o;if(pick.has(k))pick.delete(k);else if(pick.size<Object.keys(OUTFITS).length-1)pick.add(k);t.setAttribute('aria-pressed',pick.has(k));t.style.background=pick.has(k)?'#ffd23f':'';tone(700,.08,'triangle',.1);return}
+    if(t.dataset.done){if(!pick.size){tone(300,.2,'triangle',.1,180);return}m.hidden=true;dressAll([...pick]);return}
+    m.hidden=true;if(t.dataset.o)dressAll(t.dataset.o);else tone(400,.1,'sine',.1,300)};
 }
-{const b=document.createElement('button');b.className='pill';b.id='outfitsb';b.textContent='Outfits';b.addEventListener('click',openOutfits);setTimeout(()=>{($('#tricksb')||$('#pipb'))?($('#tricksb')||$('#pipb')).after(b):$('header').append(b)},30);
-  const wait=setInterval(()=>{const h=$('#hello');if(P&&(!h||h.hidden)){clearInterval(wait);setTimeout(openOutfits,700)}},300)}
+{const b=document.createElement('button');b.className='pill';b.id='outfitsb';b.textContent='Outfits';b.addEventListener('click',()=>openOutfits());setTimeout(()=>{($('#tricksb')||$('#pipb'))?($('#tricksb')||$('#pipb')).after(b):$('header').append(b)},30);
+  const wait=setInterval(()=>{const h=$('#hello');if(P&&(!h||h.hidden)){clearInterval(wait);setTimeout(()=>openOutfits(),700)}},300)}
 globalThis.openGiftBook=function(){
   if(!S.giftBook)S.giftBook=[...new Set(S.ents.filter(e=>e.t==='item'&&Object.values(GIFTKINDS).flat().includes(e.kind)&&(e.scene==='giftshop'||e.scene==='tray')).map(e=>e.kind))];
   const L=S.giftBook.filter(k=>ITEMS[k]);
@@ -4744,15 +4759,33 @@ globalThis.openGiftBook=function(){
   tone(500,.1,'sine',.1,800);
 };
 /* the Calendar button: special days coming up */
+const GEVENTS=[['Picnic Day','park',['donut','apple','juice','pizza','cupcake']],['Balloon Day','park',['balloon','hballoon','balloon','hballoon']],['Pet Party','petshop',['bow','bone','bow','bone']],
+  ['Dress-up Day','home',['crown','tiara','crown','tiara']],['Ice Cream Day','park',['icecream','icecream','icecream','cupcake']],['Dance Party','park',['mic','tambourine','guitar','mic']],['Treasure Day','beach',['gem','trophy','gem','trophy','coin']]];
+globalThis.NEWPACK={name:'Unicorn Party pack',on:new Date(2027,0,2)};
+/* the calendar fills the whole screen: a big picture for each event with a little to read under it */
+const EVTEXT=['Bring a friend to the park for donuts, pizza and juice.','Balloons float into the park. Grab one and hold it!','Bows and bones arrive at the pet shop for all the pets.','Crowns and tiaras come home. Dress everyone up!','Ice creams and cupcakes wait for you in the park.','Microphones and a guitar arrive. Put on a show!','Gems and trophies wash up on the beach. Find them all!'];
 function openCalendar(){
-  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  const days=[['New Year',1,1],["Valentine's Day",2,14],['Spring',3,20],['Summer',6,21],['Autumn',9,22],['Halloween',10,31],['Christmas',12,25]];
-  if(P&&+P.bm&&+P.bd)days.push(['Your birthday',+P.bm,+P.bd]);
-  const list=days.map(([n,m,d])=>{let t=new Date(now.getFullYear(),m-1,d);if(t<today)t=new Date(now.getFullYear()+1,m-1,d);return{n,t,left:Math.round((t-today)/864e5)}}).sort((a,b)=>a.left-b.left);
-  const h=holidayNow(),H={xmas:'It is Christmas time!',halloween:'It is Halloween month!',valentine:"It is Valentine's time!",spring:'It is spring holiday time!'};
-  const m=modal('calbox',`<h2>Calendar</h2><p>Today is ${now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}.${h?' '+H[h]+' Press the holiday button in the Gift shop.':''}</p><div>${list.slice(0,5).map(e=>`<p><b>${e.n}</b>, ${e.t.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}: ${e.left===0?'today!':e.left===1?'tomorrow!':'in '+e.left+' days'}</p>`).join('')}</div><div class="grow"><button class="pill" data-x="1">Close</button></div>`);
-  m.onclick=ev=>{if(ev.target.closest('button'))m.hidden=true};
+  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),wd=now.getDay(),days=n=>n===0?'Today!':n===1?'Tomorrow':'In '+n+' days';
+  const art=k=>ITEMS[k]?`<svg width="84" height="84" viewBox="-6 -6 ${ITEMS[k].w+12} ${ITEMS[k].h+12}" stroke="#2b2350" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${ITEMS[k].svg}</svg>`:'<span style="font-size:70px">★</span>';
+  const card=(keys,name,when,text,btn='')=>`<div style="background:#fff6e6;border:4px solid #2b2350;border-radius:28px;padding:12px;display:flex;flex-direction:column;align-items:center;text-align:center;color:#2b2350"><div style="background:#d9c9ff;border-radius:20px;width:100%;height:120px;display:flex;align-items:center;justify-content:center;gap:6px">${keys.map(art).join('')}</div><b style="font-size:22px;margin-top:8px">${name}</b><span style="font-weight:800;color:#7a4fd6">${when}</span><p style="margin:6px 0;font-size:15px">${text}</p>${btn}</div>`;
+  const ev=GEVENTS.map((e,i)=>({e,i,left:(i-wd+7)%7})).sort((a,b)=>a.left-b.left);
+  const wait=Math.round((NEWPACK.on-today)/864e5);
+  const hol=[['New Year',1,1,'balloon'],["Valentine's Day",2,14,'flowers'],['Halloween',10,31,'partyhat'],['Christmas',12,25,'stocking']];if(P&&+P.bm&&+P.bd)hol.push(['Your birthday',+P.bm,+P.bd,'cupcake']);
+  const next=hol.map(([n,m,d,k])=>{let t=new Date(now.getFullYear(),m-1,d);if(t<today)t=new Date(now.getFullYear()+1,m-1,d);return{n,k,left:Math.round((t-today)/864e5)}}).sort((a,b)=>a.left-b.left).slice(0,2);
+  let v=$('#calfull');if(!v){v=document.createElement('section');v.id='calfull';v.setAttribute('aria-label','Events');document.body.append(v)}
+  v.style.cssText='position:fixed;inset:0;z-index:90;background:#6b4de6;overflow:auto;padding:16px 20px 30px';
+  v.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;color:#fff6e6"><h2 style="margin:0;font-size:34px">Events</h2><button class="pill" data-x="1" aria-label="Close">✕</button></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:12px">${ev.map(({e,i,left})=>card(e[2].slice(0,2),e[0],days(left),EVTEXT[i],left===0?`<button class="pill" data-ev="${i}">Join!</button>`:'')).join('')}${card(['pk_uniparty_friend','pk_uniparty_cake'],NEWPACK.name,wait>0?days(wait):'It is here!','A brand new pack: a cuddly unicorn, a cloud bed and a rainbow cake.')}${next.map(h=>card([h.k],h.n,days(h.left),'A holiday is coming. Look out for decorations!')).join('')}</div>`;
+  v.hidden=false;
+  v.onclick=x=>{const t=x.target.closest('button');if(!t)return;v.hidden=true;if(t.dataset.ev!=null)joinEvent(+t.dataset.ev)};
   tone(700,.1,'sine',.1,1000);
+}
+/* going to today's event: its things arrive once a day */
+function joinEvent(i){
+  const [name,place,things]=GEVENTS[i],stamp=new Date().toDateString();if(!SCENES[place])return;
+  go(place);
+  setTimeout(()=>{if(S.cur!==place)return;
+    if(S.evDay!==stamp){S.evDay=stamp;const made=things.filter(k=>ITEMS[k]).map((kind,n)=>{const e={id:'e'+S.nid++,t:'item',kind,scene:place,x:cam+VW*.18+n*VW*.15,y:OY+360};S.ents.push(e);return e});renderEnts();made.forEach(e=>{animate(e,'pop');settle(e)});save()}
+    tune([659,784,988,1319],120,'triangle');fx(cam+VW/2,OY+260,'Happy '+name+'!','say')},600);
 }
 /* each trick is shown as a moving picture: a finger takes the first thing to the second, and the third is what happens */
 const SPARK='<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1Q23 16 39 20Q23 24 20 39Q17 24 1 20Q17 16 20 1Z" fill="#fff" stroke="#2b2350" stroke-width="2.5" stroke-linejoin="round"/></svg>';
@@ -4784,7 +4817,7 @@ function openPacks(sel){
   const K=sel==null?null:PACKS[sel];
   const pic=k=>isvg(k);
   const m=modal('packsbox',K?`<h2>${K.title}</h2><p>Tap a thing to get it, or take the whole pack.</p><div class="xrow">${K.ids.map(k=>`<button class="xit" data-k="${k}" aria-label="Get ${k}">${pic(k)}</button>`).join('')}</div><div class="grow"><button class="pill" data-all="1">Get the whole pack</button><button class="pill" data-back="1">All packs</button><button class="pill" data-x="1">Close</button></div>`
-    :`<h2>Packs</h2><p>Choose a pack.</p><div class="grow">${PACKS.map((q,i)=>`<button class="pill" data-p="${i}">${q.title}</button>`).join('')}</div><div class="grow"><button class="pill" data-x="1">Close</button></div>`);
+    :`<h2>Packs</h2><p>Choose a pack.</p><div class="grow">${PACKS.map((q,i)=>q.from&&q.from>new Date()?'':`<button class="pill" data-p="${i}">${q.title}</button>`).join('')}</div><div class="grow"><button class="pill" data-x="1">Close</button></div>`);
   m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
     if(t.dataset.p){tone(700,.08,'triangle',.1);openPacks(+t.dataset.p);return}
     if(t.dataset.back){openPacks(null);return}
