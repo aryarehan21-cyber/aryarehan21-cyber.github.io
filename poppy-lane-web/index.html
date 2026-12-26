@@ -2391,8 +2391,27 @@ diner:{name:'Everything restaurant',icon:'burger',pal:['#d9f4f0','#3a3560'],dc:'
 for(const k in NEW){const sc=NEW[k];if(!sc.doors||sc.doors[0].to===null)sc.doors=[];sc.doors.forEach(d=>d.hot!==false&&sc.hots.push({id:'door-'+d.to,x:d.x-8,y:d.y-8,w:d.w+16,h:d.h+12,label:d.label,to:d.to}));sc.surfaces.forEach(q=>q.y+=OY);sc.hots.forEach(h=>h.y+=OY);CARD[k]=[sc.pal[0],sc.icon]}
 INDOOR.pizzeria=1;INDOOR.diner=1;
 Object.assign(SCENES,NEW);
-globalThis.GIFTKINDS={jewellery:['necklace','ring','tiara','crown'],school:['glitterglue','stapler','markers','highlighter','calculator','notebook','popit'],pencilcase:['bigcase','bigcaseb'],
-  toy:['rocket','unicorn','musicbox','guitar','robot','kite','doll','teddy'],pillow:['cushion0','cushion1','cushion2'],slime:['slime0','slime1','slime2'],stickers:['stickers'],purse:['purse']};
+/* the amazing things the surprise gift line can give */
+{const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,Ci=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`,Re=(x,y,w,h,f,r=6,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`,
+ sp=(x,y,r=5,f='#ffd23f')=>P(`M${x} ${y-r}L${x+r*.3} ${y-r*.3}L${x+r} ${y}L${x+r*.3} ${y+r*.3}L${x} ${y+r}L${x-r*.3} ${y+r*.3}L${x-r} ${y}L${x-r*.3} ${y-r*.3}Z`,f,'stroke-width="1.5"'),face=(x,y,d=8)=>Ci(x-d,y,2.4,INK,'stroke="none"')+Ci(x+d,y,2.4,INK,'stroke="none"')+P(`M${x-4} ${y+6}q4 4 8 0`,'none','stroke-width="2"');
+[['#b05fe0','#25c2b0'],['#ff5fa2','#c9a7ff'],['#ffb02e','#6fd0ff']].forEach(([h,t],i)=>ITEMS['mdoll'+i]={w:60,h:92,type:'toy',svg:P('M16 24Q14 4 30 4Q46 4 44 24L48 52L36 44H24L12 52Z',h)+Ci(30,24,13,'#f9d2b0')+P('M18 20Q22 10 30 11Q40 11 43 22Q34 16 28 17Q22 20 18 20Z',h)+face(30,24,5)+Re(25,36,10,16,'#f9d2b0',3)+Ci(26,42,4,'#ff8ac0')+Ci(34,42,4,'#ff8ac0')+P('M23 50H37Q40 68 34 76Q38 84 48 80Q46 90 34 88L30 80Q22 70 23 50Z',t)+sp(46,12,6)});
+[['#fff','#2b2350','#fff'],['#ffd3e8','#ff8ac0','#ffd3e8'],['#9fe8a0','#3fae56','#d8f8d8']].forEach(([c,ear,belly],i)=>ITEMS['plush'+i]={w:70,h:84,type:'toy',s:[700,.1,'sine',.1,1000],svg:(i===1?Re(16,0,12,32,c,6)+Re(42,0,12,32,c,6):Ci(18,16,10,ear)+Ci(52,16,10,ear))+Ci(35,58,23,c)+Ci(35,63,12,belly,'stroke="none"')+Ci(35,30,22,c)+(i===0?Ci(26,28,7,ear,'stroke="none"')+Ci(44,28,7,ear,'stroke="none"')+Ci(26,28,2.5,'#fff','stroke="none"')+Ci(44,28,2.5,'#fff','stroke="none"')+Ci(35,37,3,INK):face(35,29))+Ci(16,78,8,c)+Ci(54,78,8,c)+P(`M35 48l-10-5v12zM35 48l10-5v12z`,'#ff5fa2')});
+[['#ff5fa2','#ffd23f'],['#7a4fd6','#c9a7ff'],['#25c2b0','#fff6e6'],['#3d8bff','#ffd23f']].forEach(([c,t],i)=>ITEMS['sgown'+i]={w:80,h:92,type:'gown',color:c,trim:t,svg:P('M28 4L36 12L44 4L52 8L48 34L74 84Q40 96 6 84L32 34L28 8Z',c)+Re(28,30,24,8,t,3)+P('M14 76Q40 88 66 76','none',`stroke="${t}" stroke-width="5"`)+sp(30,54,6,'#fff')+sp(50,66,5,'#fff')+sp(40,18,4,'#fff')+sp(22,70,4,'#fff')});
+ITEMS.pearls={w:64,h:44,type:'neck',svg:[[8,8],[14,18],[22,26],[32,30],[42,26],[50,18],[56,8]].map(([x,y])=>Ci(x,y,6,'#fff6fb')).join('')+P('M32 34l7 4-7 6-7-6z','#ff5fa2')};
+ITEMS.gemneck={w:64,h:44,type:'neck',svg:P('M6 6Q32 40 58 6','none','stroke="#ffd23f" stroke-width="5"')+P('M32 20l10 9-10 14-10-14z','#6fd0ff')+Ci(16,19,5,'#ff5fa2')+Ci(48,19,5,'#ff5fa2')+sp(52,34,6)};
+ITEMS.vanity={w:110,h:128,type:'toy',svg:Ci(55,36,32,'#ffd23f')+Ci(55,36,26,'#dff7ff')+P('M40 30q6-12 18-12','none','stroke="#fff" stroke-width="4"')+[20,90].map(x=>Ci(x,18,5,'#fff6b0')+Ci(x,38,5,'#fff6b0')+Ci(x,56,5,'#fff6b0')).join('')+Re(6,70,98,30,'#ffb3d5',8)+Re(14,100,10,26,'#ff8ac0',3)+Re(86,100,10,26,'#ff8ac0',3)+Re(40,80,30,8,'#fff6e6',3)+Re(16,58,8,12,'#e5484d',2)+Re(28,60,10,10,'#c9a7ff',3)+Ci(88,64,6,'#9fe8d5')+sp(100,8,7)};
+ITEMS.stickerbook={w:74,h:80,type:'toy',svg:Re(8,4,60,72,'#c9a7ff',8)+Re(16,4,6,72,'#7a4fd6',2)+P(heart(36,24,1),'#ff5fa2')+sp(56,22,9)+Ci(36,52,9,'#ffd23f')+face(36,50,3)+['#e5484d','#ffd23f','#5fd068'].map((c,i)=>P(`M${48+i*3} 62q${9-i*3} ${-18+i*5} ${18-i*6} 0`,'none',`stroke="${c}" stroke-width="3"`)).join('')};
+[['#ff5fa2','#ffd23f'],['#25c2b0','#fff6e6']].forEach(([c,t],i)=>ITEMS['spurse'+i]={w:70,h:68,type:'toy',svg:P('M20 28Q20 4 35 4Q50 4 50 28','none',`stroke="${t}" stroke-width="6"`)+P('M10 26H60L66 62Q66 66 60 66H10Q4 66 4 62Z',c)+P('M10 26Q35 52 60 26Z',c)+P('M35 36l7 7-7 9-7-9z',t)+sp(18,54,5,'#fff')+sp(52,56,5,'#fff')});
+ITEMS.rainbowtoy={w:96,h:66,type:'toy',s:[900,.3,'sine',.1,1600],svg:['#e5484d','#ff8a3d','#ffd23f','#5fd068','#6fd0ff','#7a4fd6'].map((c,i)=>P(`M${10+i*6} 56A${38-i*6} ${38-i*6} 0 0 1 ${86-i*6} 56`,'none',`stroke="${c}" stroke-width="6"`)).join('')+[14,82].map(x=>Ci(x,56,9,'#fff')+Ci(x-8,60,7,'#fff')+Ci(x+8,60,7,'#fff')).join('')};
+ITEMS.dollhouse={w:120,h:124,type:'toy',svg:P('M4 46L60 4L116 46Z','#ff5fa2')+Re(12,44,96,78,'#fff6e6',4)+P('M12 82H108M60 44V122','none')+[[22,52,'#dff1ff'],[70,52,'#ffe9a8'],[22,90,'#d8f8d8'],[70,90,'#ffd3e8']].map(([x,y,c])=>Re(x,y,28,24,c,3)).join('')+Ci(36,66,6,'#f9d2b0')+Re(76,66,18,8,'#c9a7ff',2)+Re(26,102,20,8,'#ff8a3d',2)+Re(80,96,8,18,'#8c6a44',2)+Ci(60,28,7,'#ffd23f')};
+ITEMS.snowglobe={w:70,h:88,type:'toy',s:[1500,.3,'sine',.08,2200],svg:Ci(35,34,30,'#dff1ff')+P('M35 18L22 40H29L18 54H52L41 40H48Z','#3fae56')+sp(35,16,6)+[[16,28],[50,20],[56,40],[24,14]].map(([x,y])=>Ci(x,y,2.4,'#fff')).join('')+P('M12 60H58L64 84H6Z','#e5484d')+Re(20,68,30,8,'#ffd23f',3)};
+ITEMS.stocking={w:56,h:84,type:'toy',svg:P('M16 14H42V52Q50 58 50 68Q48 82 32 80L10 68Q4 58 16 52Z','#e5484d')+Re(12,6,34,16,'#fff',6)+P(heart(29,38,.9),'#ffd23f')+Re(34,0,10,14,'#3fae56',2)+Ci(20,4,5,'#6fd0ff')};
+ITEMS.ginger={w:62,h:78,type:'toy',svg:P('M31 4Q46 4 44 20Q44 24 40 28L58 32Q60 44 46 44L42 48L52 70Q42 78 36 68L31 56L26 68Q20 78 10 70L20 48L16 44Q2 44 4 32L22 28Q18 24 18 20Q16 4 31 4Z','#c98845')+face(31,17,6)+Ci(31,36,3,'#e5484d')+Ci(31,46,3,'#3fae56')+P('M7 34v8M55 34v8','none','stroke="#fff" stroke-width="3"')};
+ITEMS.slime3={w:60,h:70,type:'toy',s:[200,.15,'sine',.1,90],svg:Re(12,8,36,10,'#ffd23f',4)+P('M10 18H50V62Q50 68 44 68H16Q10 68 10 62Z','#eafaff')+['#e5484d','#ffd23f','#5fd068','#6fd0ff','#c9a7ff'].map((c,i)=>Re(12,28+i*7,36,8,c,2,'stroke="none"')).join('')+sp(22,40,6,'#fff')+sp(40,56,5,'#fff')};
+}
+globalThis.GIFTKINDS={dress:['sgown0','sgown1','sgown2','sgown3'],jewellery:['pearls','gemneck','tiara','crown'],school:['glitterglue','stapler','markers','highlighter','calculator','notebook','popit'],pencilcase:['bigcase','bigcaseb'],
+  toy:['rocket','unicorn','musicbox','guitar','robot','kite'],pillow:['cushion0','cushion1','cushion2'],slime:['slime0','slime1','slime2','slime3'],christmas:['snowglobe','stocking','ginger'],mermaid:['mdoll0','mdoll1','mdoll2'],
+  stuffie:['plush0','plush1','plush2'],vanity:['vanity'],stickers:['stickerbook'],purse:['spurse0','spurse1'],rainbow:['rainbowtoy'],dollhouse:['dollhouse']};
 /* the surprise gift line: press the button and five presents a day roll along the belt */
 {const G1=SCENES.giftshop,gbg=G1.bg;G1.wide=3560;
 G1.hots.push({id:'line',x:2470,y:470+OY,w:150,h:265,label:'Red button: get today\'s five surprise gifts'});
@@ -2897,8 +2916,33 @@ hotelroof:{name:'Rooftop pool',in:'hotelroom',icon:'floatring',pal:['#8fd3ff','#
     +(s.fw?[[500,-60,'#ff5fa2',90],[900,-140,'#ffd23f',120],[1350,-40,'#6fd0ff',100],[1750,-150,'#5fd068',110],[2150,-70,'#c9a7ff',95],[1150,60,'#ff8a3d',70]].map(([x,y,c,r],j)=>`<g class="flick" style="animation-delay:-${j*.07}s">`+rng(12,i=>LN(`M${x+Math.cos(i*.5236)*r*.3} ${y+Math.sin(i*.5236)*r*.3}L${x+Math.cos(i*.5236)*r} ${y+Math.sin(i*.5236)*r}`,c,6)+C(x+Math.cos(i*.5236)*r,y+Math.sin(i*.5236)*r,5,'#fff'))+STAR(x,y,r*.22,'#fff')+'</g>').join(''):''),
   fg:s=>PA('M620 744Q1090 724 1560 744V790H620Z','#6fd0ff','opacity=".5"'),dark:s=>s.night&&!s.fw?.22:s.night?.1:0},
 };
+/* five more rooms for the pet shop */
+{const PR=(name,icon,wall,fl,ac,title,hots,surf,art)=>({name,in:'petshop',icon,pal:[wall,fl],dc:ac,wide:1800,far:()=>'',
+  surfaces:[{...FLOOR},...surf],hots,doors:[{to:'petshop',...BACK,label:'Door back to the pet shop'}],
+  bg:s=>room(wall,fl,ac)+SIGN(900,title,ac,520)+DR(KEYS[name],s)+art(s)});
+const KEYS={'Puppy playroom':'petpuppy','Kitten room':'petkitten','Bunny garden':'petbunny','Bird room':'petbird','Pet salon':'petsalon'};
+const bed=(x,c)=>EL(x,716,100,26,c,ST)+EL(x,706,66,14,'#fff6e6');
+W.petpuppy=PR('Puppy playroom','dog','#e3f4ff','#c9a27a','#3d8bff','PUPPY PLAYROOM',
+  [{id:'bark',x:330,y:520,w:240,h:215,label:'Kennel: a puppy comes out'},{id:'ball',x:1380,y:560,w:220,h:175,label:'Toy box: throw a ball'}],[{id:'sl',x1:760,x2:1000,y:430}],
+  s=>PA('M320 735V560L450 470L580 560V735Z','#ff8a3d',ST)+PA('M300 565L450 450L600 565','none','stroke="#e5484d" stroke-width="22"')+EL(450,690,62,70,INK)+R(740,430,280,22,'#ffd23f',10,ST)+LN('M760 452V735M990 452V735','#a8683a',16)+PA('M1000 440Q1150 560 1230 720','none','stroke="#6fd0ff" stroke-width="34"')+bed(1280,'#ff8ac0')+R(1400,620,200,115,'#c9a7ff',14,ST)+[1440,1500,1560].map((x,i)=>C(x,612,30,['#e5484d','#ffd23f','#5fd068'][i],ST)).join('')+XJ('bone',660,712,60));
+W.petkitten=PR('Kitten room','cat','#ffe6f1','#d8b48c','#ff5fa2','KITTEN ROOM',
+  [{id:'meow',x:360,y:220,w:300,h:515,label:'Cat tower: a kitten comes to play'},{id:'yarn',x:1150,y:600,w:200,h:135,label:'Yarn basket: meow'}],[{id:'t1',x1:370,x2:650,y:330},{id:'t2',x1:370,x2:650,y:520},{id:'cush',x1:820,x2:1040,y:650,bed:true}],
+  s=>R(480,250,60,485,'#e7a566',10,ST)+[330,520].map(y=>R(360,y,300,20,'#ff8ac0',9,ST)).join('')+EL(510,240,90,30,'#c9a7ff',ST)+EL(930,690,150,44,'#c9a7ff',ST)+R(1150,650,200,85,'#c98845',18,ST)+[1190,1250,1310].map((x,i)=>C(x,645,32,['#ff5fa2','#6fd0ff','#ffd23f'][i],ST)+LN(`M${x-22} 640q22 -18 44 8`,'#fff',4)).join('')+R(1420,180,260,200,'#bfe9ff',14,ST)+LN('M1550 180V380M1420 280H1680','#fff6e6',8)+C(1490,230,26,'#ffd23f'));
+W.petbunny=PR('Bunny garden','bunny','#d6f5ff','#8ddb76','#3fae56','BUNNY GARDEN',
+  [{id:'hop',x:260,y:500,w:320,h:235,label:'Hutch: a bunny hops out'},{id:'wheel',x:820,y:430,w:280,h:300,label:'Hamster wheel: spin it'},{id:'veg',x:1300,y:620,w:320,h:115,label:'Carrot patch: pull a carrot'}],[],
+  s=>R(0,620,4000,170,'#8ddb76')+R(270,560,300,175,'#c98845',14,ST)+PA('M250 565L420 480L590 565Z','#e5484d',ST)+R(300,610,110,125,'#6b4a2e',40,S3)+rng(5,i=>LN(`M${440+i*24} 590V720`,'#fff6e6',5))+`<g class="${s.spin?'spin':''}" style="transform-box:fill-box;transform-origin:center">`+C(960,580,130,'none','stroke="#ffb02e" stroke-width="22"')+rng(8,i=>LN(`M960 580L${960+125*Math.cos(i*.785)} ${580+125*Math.sin(i*.785)}`,'#ffb02e',8))+'</g>'+PA('M900 735L960 580L1020 735','none',`stroke="${INK}" stroke-width="12"`)+XJ('hamster',960,682,70)+R(1300,690,320,45,'#a8683a',20,ST)+rng(6,i=>PA(`M${1330+i*50} 660h26l-13 46z`,'#ff8a3d',S3)+LN(`M${1343+i*50} 660v-22M${1343+i*50} 660l-10 -16M${1343+i*50} 660l10 -16`,'#3fae56',5)));
+W.petbird=PR('Bird room','parrot','#eafff3','#e8d6a8','#25c2b0','BIRD ROOM',
+  [{id:'sing',x:560,y:200,w:680,h:320,label:'Bird tree: hear the birds sing'},{id:'seed',x:1360,y:540,w:180,h:195,label:'Seed jar: a parrot visits'}],[{id:'br1',x1:560,x2:860,y:330},{id:'br2',x1:940,x2:1240,y:430},{id:'br3',x1:600,x2:880,y:520}],
+  s=>R(860,260,80,475,'#8c6a44',20,ST)+LN('M880 340L570 336M920 440L1240 436M880 530L600 526','#8c6a44',22)+[[760,200],[900,160],[1040,210],[960,250],[830,240]].map(([x,y])=>C(x,y,80,'#5cc46a',ST)).join('')+[[640,300,'#e5484d'],[1150,400,'#3d8bff'],[700,490,'#ffd23f']].map(([x,y,c])=>EL(x,y,30,24,c,S3)+C(x+22,y-20,17,c,S3)+C(x+27,y-23,3,INK)+PA(`M${x+38} ${y-20}l16 5l-16 7z`,'#ff8a3d',S3)).join('')+(s.sing?[0,1,2,3].map(i=>T(680+i*150,250+(i%2)*60,46,'♪','#7a4fd6')).join(''):'')+R(1380,580,140,155,'#bfe9ff',26,ST)+R(1376,560,148,34,'#ff8a3d',12,ST)+rng(14,i=>C(1406+(i%5)*22,700-Math.floor(i/5)*22,9,'#e0a81a',S3)));
+W.petsalon=PR('Pet salon','scissors','#f3e6ff','#dff7f0','#7a4fd6','PET SPA AND SALON',
+  [{id:'bubbles',x:330,y:480,w:420,h:255,label:'Bath: lots of bubbles'},{id:'bow',x:1340,y:300,w:300,h:180,label:'Bow rack: take a pretty bow'},{id:'dry',x:900,y:380,w:200,h:180,label:'Pet dryer: whoosh'}],[{id:'table',x1:880,x2:1180,y:580},{id:'tub',x1:380,x2:700,y:640}],
+  s=>PA('M340 620H750L720 735H370Z','#fff',ST)+R(325,600,440,30,'#ff8ac0',14,ST)+(s.foam?rng(18,i=>C(360+i*22,590-(i%4)*30,16+(i%3)*7,'#fff','stroke="#bfe9ff" stroke-width="3"')):rng(6,i=>C(380+i*64,598,14,'#fff','stroke="#bfe9ff" stroke-width="3"')))+LN('M420 600V470H500','#8a8fa8',14)+R(870,580,320,26,'#fff6e6',10,ST)+LN('M900 606V735M1160 606V735','#7a4fd6',16)+R(920,400,150,80,'#ff5fa2',34,ST)+R(1040,425,60,34,'#3a3560',8,S3)+R(960,470,36,70,'#c93a7a',10,S3)+(s.dry?[0,1,2].map(i=>LN(`M1112 ${420+i*24}q40 -10 80 4`,'#6fd0ff',7,'class="flow"')).join(''):'')+R(1340,320,300,150,'#c98845',12,ST)+rng(8,i=>{const x=1380+(i%4)*72,y=365+Math.floor(i/4)*62,c=['#ff5fa2','#6fd0ff','#ffd23f','#5fd068'][i%4];return PA(`M${x} ${y}l-24 -15v30zM${x} ${y}l24 -15v30z`,c,S3)+C(x,y,7,'#fff6e6',S3)}));
+/* the doors to them, past the pet bath */
+const P0=W.petshop,pbg=P0.bg,list=[['petpuppy','PUPPY','#3d8bff'],['petkitten','KITTEN','#ff5fa2'],['petbunny','BUNNY','#3fae56'],['petbird','BIRDS','#25c2b0'],['petsalon','SALON','#7a4fd6']];
+P0.wide=3320;P0.doors=(P0.doors||[]).concat(list.map(([k],i)=>({to:k,x:2250+i*205,y:316,w:140,h:324,label:'Door to the '+W[k].name.toLowerCase()})));
+P0.bg=s=>pbg(s)+DR('petshop',s)+list.map(([k,t,c],i)=>R(2240+i*205,236,160,56,c,14,ST)+T(2320+i*205,274,26,t,'#fff6e6')).join('')}
 for(const k in W){const sc=W[k];sc.doors=sc.doors||[];sc.doors.forEach(d=>d.hot!==false&&sc.hots.push({id:'door-'+d.to,x:d.x-8,y:d.y-8,w:d.w+16,h:d.h+12,label:d.label,to:d.to}));sc.surfaces.forEach(q=>q.y+=OY);sc.hots.forEach(h=>h.y+=OY);CARD[k]=[sc.pal[0],sc.icon]}
-['parlour','petshop','hotel','hotelroom','hotelroom2','hotelvip','vipbath','hotelcine','vipcandy','viptower'].forEach(k=>INDOOR[k]=1);
+['parlour','petshop','hotel','hotelroom','hotelroom2','hotelvip','vipbath','hotelcine','vipcandy','viptower','petpuppy','petkitten','petbunny','petbird','petsalon'].forEach(k=>INDOOR[k]=1);
 Object.assign(SCENES,W);
 }
 const seasonNow=()=>[3,3,0,0,0,1,1,1,2,2,2,3][new Date().getMonth()];
@@ -3000,6 +3044,7 @@ if(S.pack<20)extra20(S);
 if(S.pack<21)extra21(S);
 if(S.pack<22)extra22(S);
 for(const k in SCENES){S.st[k]=S.st[k]||{};delete S.st[k].open}
+if(!S.petRooms){S.petRooms=1;[['dog','petpuppy',720],['dog','petpuppy',1150],['ball','petpuppy',880],['cat','petkitten',780],['cat','petkitten',1100],['bunny','petbunny',660],['bunny','petbunny',1180],['parrot','petbird',420],['parrot','petbird',1300],['cat','petsalon',800],['bow','petsalon',1260]].forEach(([kind,scene,x])=>S.ents.push({id:'e'+S.nid++,t:'item',kind,scene,x,y:OY+735,surf:'floor'}))}
 /* home-made lands and friends' names ride along in the saved game; a land that is not in it is not a place */
 S.lands=(Array.isArray(S.lands)?S.lands:[]).filter(L=>L&&SCENES[L.id]&&SCENES[L.id].land).slice(0,6);
 for(const k in SCENES)if(SCENES[k].land&&!S.lands.some(L=>L.id===k)){delete SCENES[k];delete CARD[k];delete S.st[k]}
@@ -4633,6 +4678,18 @@ Object.assign(ACT,{
   'petshop.small':()=>{cyc('petshop','small',3);const k=['hamster','bunny','parrot'][S.st.petshop.small];spawn(k,280+Math.random()*220,OY+640)},
   'petshop.adopt':()=>{tune([659,784,988,1319],130,'sine');sayx(1280,380,'Adopted! Take good care of me.');[0,1,2].forEach(i=>setTimeout(()=>fx(1240+i*40,OY+420,'♥','note'),i*200))},
   'petshop.wash':()=>flip('petshop','wash',800),
+  'petpuppy.bark':()=>{tone(240,.1,'square',.08,150);setTimeout(()=>tone(240,.12,'square',.08,140),170);fx(450,OY+440,'Woof!','say');spawn('dog',560+Math.random()*160,OY+640)},
+  'petpuppy.ball':()=>{tone(400,.15,'sine',.1,800);spawn('ball',1150+Math.random()*200,OY+420)},
+  'petkitten.meow':()=>{tone(900,.35,'triangle',.1,480);fx(510,OY+200,'Meow!','say');spawn('cat',660+Math.random()*160,OY+560)},
+  'petkitten.yarn':()=>{tone(1000,.3,'triangle',.1,520);fx(1250,OY+560,'Purr...','say')},
+  'petbunny.hop':()=>{tone(700,.1,'sine',.1,1100);spawn('bunny',600+Math.random()*160,OY+600)},
+  'petbunny.wheel':()=>{tone(300,.5,'triangle',.08,900);briefly('petbunny','spin',2500)},
+  'petbunny.veg':()=>{tone(500,.1,'sine',.1,900);spawn('carrot',1340+Math.random()*240,OY+560)},
+  'petbird.sing':()=>{[1568,1976,2349,1760,2093].forEach((f,i)=>setTimeout(()=>tone(f,.1,'sine',.09,f*1.2),i*140));briefly('petbird','sing',1600)},
+  'petbird.seed':()=>{tone(1400,.15,'sine',.09,1900);spawn('parrot',1160+Math.random()*160,OY+620)},
+  'petsalon.bubbles':()=>{tone(600,.1,'sine',.1,1300);flip('petsalon','foam',700)},
+  'petsalon.bow':()=>{tone(880,.15,'triangle',.1,1320);spawn('bow',1360+Math.random()*240,OY+480)},
+  'petsalon.dry':()=>{tone(150,.8,'sawtooth',.04,180);briefly('petsalon','dry',1800)},
   'hotel.bell':()=>{tone(1760,.5,'sine',.1);sayx(790,440,'Ding! Welcome!')},
   'hotel.keys':()=>{cyc('hotel','key',8);sayx(640,120,'Room '+(S.st.hotel.key+1)+'!')},
   'hotel.lamp':()=>flip('hotel','lamp',600),
