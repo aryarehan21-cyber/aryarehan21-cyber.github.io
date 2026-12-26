@@ -2411,6 +2411,51 @@ ITEMS.slime3={w:60,h:70,type:'toy',s:[200,.15,'sine',.1,90],svg:Re(12,8,36,10,'#
 }
 globalThis.GIFTKINDS={dress:['sgown0','sgown1','sgown2','sgown3'],jewellery:['pearls','gemneck'],christmas:['snowglobe','stocking','ginger'],mermaid:['mdoll0','mdoll1','mdoll2'],
   stuffie:['plush0','plush1','plush2'],vanity:['vanity'],stickers:['stickerbook'],purse:['spurse0','spurse1'],rainbow:['rainbowtoy'],dollhouse:['dollhouse'],slime:['slime3']};
+/* clothes and furniture packs: one picture for each theme, drawn onto the same set of things */
+globalThis.PACKS=[];
+{const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,Ci=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`,Re=(x,y,w,h,f,r=6,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+const M={
+ kitty:(x,y,r)=>P(`M${x-r} ${y-r*.2}L${x-r*.85} ${y-r*1.2}L${x-r*.25} ${y-r*.75}Z M${x+r} ${y-r*.2}L${x+r*.85} ${y-r*1.2}L${x+r*.25} ${y-r*.75}Z`,'#ffb26b')+Ci(x,y,r,'#ffb26b')+Ci(x-r*.38,y-r*.1,r*.14,INK,'stroke="none"')+Ci(x+r*.38,y-r*.1,r*.14,INK,'stroke="none"')+Ci(x,y+r*.18,r*.1,'#ff5fa2','stroke="none"')+P(`M${x-r*.3} ${y+r*.4}q${r*.15} ${r*.2} ${r*.3} 0q${r*.15} ${r*.2} ${r*.3} 0M${x-r*.6} ${y+r*.2}h${-r*.55}M${x+r*.6} ${y+r*.2}h${r*.55}`,'none','stroke-width="1.8"'),
+ uni:(x,y,r)=>P(`M${x-r*.22} ${y-r*.8}L${x} ${y-r*1.7}L${x+r*.22} ${y-r*.8}Z`,'#ffd23f')+Ci(x,y,r,'#fff')+P(`M${x-r} ${y}Q${x-r*1.1} ${y-r*1.2} ${x} ${y-r}Q${x-r*.4} ${y-r*.5} ${x-r*.5} ${y}Z`,'#c9a7ff')+Ci(x-r*.1,y,r*.14,INK,'stroke="none"')+Ci(x+r*.5,y,r*.14,INK,'stroke="none"')+Ci(x+r*.55,y+r*.38,r*.18,'#ff9ecb','stroke="none"'),
+ rain:(x,y,r)=>['#e5484d','#ffd23f','#5fd068','#6fd0ff'].map((c,i)=>P(`M${x-r+i*r*.22} ${y+r*.5}A${r-i*r*.22} ${r-i*r*.22} 0 0 1 ${x+r-i*r*.22} ${y+r*.5}`,'none',`stroke="${c}" stroke-width="${Math.max(2,r*.22)}"`)).join(''),
+ castle:(x,y,r)=>P(`M${x-r} ${y+r*.8}V${y-r*.6}h${r*.45}v${r*.35}h${r*.3}v${-r*.75}h${r*.5}v${r*.75}h${r*.3}v${-r*.35}h${r*.45}V${y+r*.8}Z`,'#c9a7ff')+Re(x-r*.22,y+r*.15,r*.44,r*.65,'#7a4fd6',r*.2),
+ bow:(x,y,r)=>P(`M${x} ${y}L${x-r} ${y-r*.7}V${y+r*.7}ZM${x} ${y}L${x+r} ${y-r*.7}V${y+r*.7}Z`,'#6fd0ff')+Ci(x,y,r*.28,'#3d8bff'),
+ pets:(x,y,r)=>[[-1,-.55],[-.36,-1],[.36,-1],[1,-.55]].map(([a,b])=>Ci(x+a*r*.75,y+b*r*.65,r*.27,'#ffb26b')).join('')+`<ellipse cx="${x}" cy="${y+r*.3}" rx="${r*.68}" ry="${r*.55}" fill="#ffb26b"/>`,
+ mermaid:(x,y,r)=>P(`M${x} ${y+r*.9}L${x-r} ${y-r*.2}Q${x-r*.8} ${y-r} ${x-r*.45} ${y-r*.55}Q${x} ${y-r*1.25} ${x+r*.45} ${y-r*.55}Q${x+r*.8} ${y-r} ${x+r} ${y-r*.2}Z`,'#7fe0d4')+P(`M${x} ${y+r*.8}L${x-r*.55} ${y-r*.35}M${x} ${y+r*.8}V${y-r*.7}M${x} ${y+r*.8}L${x+r*.55} ${y-r*.35}`,'none','stroke-width="1.6"'),
+ candy:(x,y,r)=>P(`M${x-r*.6} ${y}L${x-r*1.25} ${y-r*.55}V${y+r*.55}ZM${x+r*.6} ${y}L${x+r*1.25} ${y-r*.55}V${y+r*.55}Z`,'#ffd23f')+Ci(x,y,r*.7,'#ff5fa2')+P(`M${x-r*.35} ${y}q${r*.1} ${-r*.45} ${r*.35} ${-r*.35}q${r*.35} ${r*.2} 0 ${r*.45}`,'none','stroke="#fff" stroke-width="2.5"'),
+ flower:(x,y,r)=>[0,1,2,3,4].map(i=>Ci(x+Math.cos(i*1.256-1.57)*r*.6,y+Math.sin(i*1.256-1.57)*r*.6,r*.42,'#ff8ac0')).join('')+Ci(x,y,r*.38,'#ffd23f')};
+const pack=(key,title,kind,main,trim,list)=>{const ids=list.map(([n,w,h,type,art,extra])=>{const id='pk_'+key+'_'+n;ITEMS[id]=Object.assign({w,h,type:type||'toy',svg:art},extra||{});return id});PACKS.push({key:key+kind,title,kind,ids,c:main})};
+const clothes=(k,title,a,b)=>pack(k,title,'clothes',a,b,[
+  ['gown',80,92,'gown',P('M28 4L36 12L44 4L52 8L48 34L74 84Q40 96 6 84L32 34L28 8Z',a)+Re(28,30,24,8,b,3)+P('M14 76Q40 88 66 76','none',`stroke="${b}" stroke-width="5"`)+M[k](40,60,13),{color:a,trim:b}],
+  ['top',84,64,'shirt',P('M26 6Q42 18 58 6L80 20L70 36L62 30V60H22V30L14 36L4 20Z',b)+M[k](42,38,11),{color:b}],
+  ['hat',84,56,'hat',P('M8 52Q10 14 42 14Q74 14 76 52Z',a)+Re(4,46,76,10,b,5)+M[k](42,28,13)],
+  ['neck',64,50,'neck',P('M6 6Q32 40 58 6','none',`stroke="${b}" stroke-width="5"`)+M[k](32,32,11)],
+  ['shoe',76,42,'shoe',P('M6 14H26Q30 24 34 26V36H6Z M42 14H62Q66 24 70 26V36H42Z',a)+M[k](16,26,6)+M[k](52,26,6),{color:a}],
+  ['wings',150,100,'back',P('M75 50Q40 -8 8 14Q-2 46 40 54Q6 66 22 88Q52 100 75 58Z M75 50Q110 -8 142 14Q152 46 110 54Q144 66 128 88Q98 100 75 58Z',b,'opacity=".95"')+M[k](36,32,12)+M[k](114,32,12)],
+  ['glasses',92,38,'face',Ci(24,19,16,'#dff7ff')+Ci(68,19,16,'#dff7ff')+P('M40 17q6 -6 12 0','none')+M[k](8,8,7)+M[k](84,8,7)],
+  ['purse',70,72,'',P('M20 30Q20 6 35 6Q50 6 50 30','none',`stroke="${b}" stroke-width="6"`)+P('M10 28H60L66 66Q66 70 60 70H10Q4 70 4 66Z',a)+M[k](35,49,13)]]);
+const furniture=(k,title,a,b)=>pack(k,title,'furniture',a,b,[
+  ['bed',180,110,'',Re(6,20,30,84,a,12)+Re(30,62,144,30,'#fff6e6',8)+Re(70,56,104,36,b,10)+Re(36,52,34,20,'#fff',8)+Re(24,92,10,14,a,3)+Re(158,92,10,14,a,3)+M[k](21,34,15)+M[k](122,74,13)],
+  ['chair',84,116,'',Re(14,20,56,60,a,22)+Re(8,70,68,18,b,8)+Re(14,88,9,24,a,3)+Re(61,88,9,24,a,3)+M[k](42,48,17)],
+  ['table',120,84,'',Re(6,18,108,16,a,8)+Re(16,34,10,46,b,3)+Re(94,34,10,46,b,3)+Re(34,34,52,20,b,5)+M[k](60,44,9)+Re(52,4,16,14,'#fff',4)],
+  ['lamp',70,130,'',P('M12 48L22 8H48L58 48Z',a)+Re(31,48,8,66,'#c9c2e8',3)+Re(18,112,34,12,b,5)+M[k](35,30,12),{s:[900,.08,'triangle',.08,1300]}],
+  ['shelf',110,130,'',Re(8,22,94,104,a,10)+Re(16,30,78,42,'#fff6e6',5)+Re(16,80,78,38,'#fff6e6',5)+M[k](55,14,13)+M[k](36,54,11)+Re(60,44,26,26,b,4)+Re(24,92,40,24,b,4)],
+  ['rug',170,44,'',`<ellipse cx="85" cy="26" rx="80" ry="16" fill="${b}"/><ellipse cx="85" cy="26" rx="58" ry="10" fill="${a}" stroke="none"/>`+M[k](85,26,11)],
+  ['sofa',190,104,'',Re(16,14,158,58,a,22)+Re(6,44,30,48,a,12)+Re(154,44,30,48,a,12)+Re(32,62,126,28,b,8)+Re(22,90,12,12,a,3)+Re(156,90,12,12,a,3)+M[k](68,40,15)+M[k](122,40,15)],
+  ['mirror',100,140,'',`<ellipse cx="50" cy="52" rx="36" ry="42" fill="${a}"/><ellipse cx="50" cy="52" rx="27" ry="33" fill="#dff7ff"/>`+P('M34 38q8-14 20-14','none','stroke="#fff" stroke-width="4"')+M[k](50,12,12)+Re(12,96,76,20,b,8)+Re(18,116,8,22,a,3)+Re(74,116,8,22,a,3)],
+  ['tent',170,150,'',P('M85 16L10 146H160Z',b)+P('M85 16L58 146H112Z',a)+P('M85 66L68 146H102Z','#3a3560')+M[k](85,18,13)+M[k](42,112,11)+M[k](128,112,11),{s:[500,.15,'sine',.08,800]}],
+  ['chest',120,84,'',P('M10 34Q10 8 60 8Q110 8 110 34Z',b)+Re(10,34,100,46,a,8)+Re(52,28,16,18,'#ffd23f',4)+M[k](32,58,11)+M[k](88,58,11),{s:[700,.12,'triangle',.08,1100]}],
+  ['cake',80,96,'',Re(10,50,60,38,a,8)+Re(18,28,44,24,b,8)+Re(6,86,68,8,'#fff6e6',3)+M[k](40,18,12)+M[k](40,68,10)]]);
+clothes('kitty','Super cute kitty clothes','#ff8ac0','#ffd3e8');furniture('kitty','Super cute kitty furniture','#ff8ac0','#ffd3e8');
+clothes('uni','Unicorn clothes','#b98cff','#ffd3e8');furniture('uni','Unicorn furniture','#b98cff','#e2d4ff');
+clothes('rain','Rainbow clothes','#3d8bff','#ffd23f');furniture('rain','Rainbow furniture','#25c2b0','#ffd23f');
+furniture('castle','Castle furniture','#8f7ae5','#ffd23f');
+clothes('bow','Blue bows clothes','#3d8bff','#bfe9ff');furniture('bow','Blue bows furniture','#3d8bff','#bfe9ff');
+clothes('flower','Flower clothes','#3fae56','#ffe07a');furniture('flower','Flower furniture','#3fae56','#ffd3e8');
+clothes('pets','Sweet Pets clothes','#ff8a3d','#ffe9a8');furniture('pets','Sweet Pets furniture','#ff8a3d','#ffe9a8');
+clothes('mermaid','Mermaid Cove clothes','#25c2b0','#c9a7ff');furniture('mermaid','Mermaid Cove furniture','#25c2b0','#c9a7ff');
+clothes('candy','Candy Dream clothes','#ff5fa2','#bfe9ff');furniture('candy','Candy Dream furniture','#ff5fa2','#bfe9ff');
+}
 /* the gift shop now holds only the gift line: the old shop stock goes, anything the player brought stays on the floor */
 function giftClear(){
   if(!S.giftTidied){S.giftTidied=1;let m=0;for(const c of S.ents)if(c.t==='char'&&c.scene==='giftshop'&&!c.on){c.x=[1760,470,1700][m++%3];c.y=OY+735;c.surf='floor';c.lying=false}}
@@ -4594,6 +4639,21 @@ globalThis.openGiftBook=function(){
     renderEnts();animate(e,'pop');settle(e);tune([784,988],110,'sine');save()};
   tone(500,.1,'sine',.1,800);
 };
+/* the Packs button: pick a pack, then take one thing or the whole pack */
+function openPacks(sel){
+  const K=sel==null?null:PACKS[sel];
+  const pic=k=>isvg(k);
+  const m=modal('packsbox',K?`<h2>${K.title}</h2><p>Tap a thing to get it, or take the whole pack.</p><div class="xrow">${K.ids.map(k=>`<button class="xit" data-k="${k}" aria-label="Get ${k}">${pic(k)}</button>`).join('')}</div><div class="grow"><button class="pill" data-all="1">Get the whole pack</button><button class="pill" data-back="1">All packs</button><button class="pill" data-x="1">Close</button></div>`
+    :`<h2>Packs</h2><p>Choose a pack.</p><div class="grow">${PACKS.map((q,i)=>`<button class="pill" data-p="${i}">${q.title}</button>`).join('')}</div><div class="grow"><button class="pill" data-x="1">Close</button></div>`);
+  m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
+    if(t.dataset.p){tone(700,.08,'triangle',.1);openPacks(+t.dataset.p);return}
+    if(t.dataset.back){openPacks(null);return}
+    m.hidden=true;if(!t.dataset.k&&!t.dataset.all){tone(400,.1,'sine',.1,300);return}
+    const list=t.dataset.all?K.ids:[t.dataset.k],gap=Math.min(170,(VW-200)/Math.max(1,list.length-1));
+    const made=list.map((kind,i)=>{const e={id:'e'+S.nid++,t:'item',kind,scene:S.cur,x:cam+(list.length===1?VW/2:100+i*gap),y:OY+520};S.ents.push(e);return e});
+    renderEnts();made.forEach(e=>{animate(e,'pop');settle(e)});tune([659,784,988],100,'sine');save()};
+}
+{const b=document.createElement('button');b.className='pill';b.id='packsb';b.textContent='Packs';b.addEventListener('click',()=>openPacks(null));setTimeout(()=>{const p=$('#pipb');p?p.after(b):$('header').append(b)},0)}
 function openPack(p){
   const L=inside(p);
   const nm=p.kind==='suitcase'?'Suitcase':p.kind==='carrier'?'Pet carrier':/^bigcase/.test(p.kind)||p.kind==='pencilcase'?'Pencil case':'Backpack';
