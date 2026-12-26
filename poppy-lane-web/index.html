@@ -3162,19 +3162,26 @@ W.myhouse={name:'My own house',icon:'dollhouse',pal:['#ffe0ee','#d9a066'],dc:'#e
 globalThis.HOUSE={WALLS,FLOORS,ROOFS,KINDS,DEFH};
 }
 /* the theme park, and the secret treehouse hiding in its old tree */
-{const TRACK="M120 520C300 520 330 140 560 140S800 520 980 520S1120 240 1300 240S1440 430 1300 430";
-const rider=(x,y,c,h)=>C(x,y,20,'#f9d2b0',S3)+PA(`M${x-20} ${y-4}q20 -30 40 0q-20 -14 -40 0z`,h,S3)+C(x-7,y,3,INK)+C(x+7,y,3,INK)+LN(`M${x-7} ${y+8}q7 7 14 0`,INK,3);
-W.themepark={name:'Theme park',icon:'candyfloss',pal:['#bfe9ff','#8ddb76'],dc:'#ff5fa2',wide:3300,far:()=>'',
-  surfaces:[{...FLOOR},{id:'stall',x1:2080,x2:2320,y:560},{id:'bench',x1:2420,x2:2640,y:650}],
-  hots:[{id:'ride',x:120,y:560,w:300,h:175,label:'Roller coaster: start the ride'},{id:'wheel',x:1560,y:120,w:420,h:500,label:'Big wheel: round it goes'},{id:'floss',x:2070,y:420,w:260,h:140,label:'Candy floss stall: get some'},{id:'tree',x:2760,y:240,w:420,h:495,label:'Old tree: is something hiding in it?'}],doors:[],
-  bg:s=>SKY('tp','#8fd3ff','#eafcff')+C(2500,-80,60,'#ffd23f')+EL(500,-60,100,28,'#fff')+EL(1400,-120,120,30,'#fff')+R(0,610,4000,180,'#8ddb76')+R(0,750,4000,40,'#6cc456')
-    +[260,560,860,1160,1340].map(x=>LN(`M${x} 735V${x===560?150:x===860?430:x===1340?240:400}`,'#8a8fa8',12)).join('')+LN(TRACK,'#e5484d',16)+LN(TRACK,'#fff',4,'stroke-dasharray="10 18"')
-    +`<g class="${s.ride?'coast':''}" style="offset-path:path('${TRACK}');offset-rotate:0deg;offset-distance:0%">`+rider(-34,-52,'#f9d2b0','#6b3f22')+rider(34,-52,'#f9d2b0','#ff8ac0')+R(-70,-34,140,42,'#3d8bff',16,ST)+C(-42,8,12,'#3a3560')+C(42,8,12,'#3a3560')+STAR(0,-13,11,'#ffd23f')+'</g>'
-    +R(130,640,280,95,'#ffd23f',14,ST)+T(270,698,32,s.ride?'WHEEE!':'RIDE!','#e5484d')
-    +LN('M1680 735L1770 370L1860 735','#7a4fd6',18)+`<g class="${s.wheel?'bigspin':''}" style="transform-origin:1770px 370px">`+C(1770,370,210,'none','stroke="#ff5fa2" stroke-width="16"')+rng(8,i=>{const x=1770+210*Math.cos(i*.785),y=370+210*Math.sin(i*.785),c=['#6fd0ff','#ffd23f','#5fd068','#c9a7ff'][i%4];return LN(`M1770 370L${x} ${y}`,'#ffb3d5',7)+PA(`M${x-36} ${y}h72q0 44 -36 44t-36 -44z`,c,ST)+PA(`M${x-40} ${y}q40 -40 80 0z`,'#fff6e6',S3)})+'</g>'+C(1770,370,28,'#ffd23f',ST)
-    +R(2080,560,240,175,'#ff8ac0',14,ST)+PA('M2050 460L2090 380H2310L2350 460Z','#fff6e6',ST)+rng(5,i=>PA(`M${2090+i*44} 380h22l8 80h-30z`,'#ff5fa2'))+LN('M2070 460V560M2330 460V560','#c98845',12)+T(2200,660,28,'CANDY FLOSS','#fff6e6')
-    +R(2420,650,220,22,'#c98845',9,ST)+LN('M2450 672V735M2610 672V735','#8c6a44',12)
-    +R(2920,430,100,305,'#8c6a44',20,ST)+[[2870,330],[2970,260],[3080,330],[2920,400],[3040,410],[2970,350]].map(([x,y])=>C(x,y,100,'#3fae56',ST)).join('')+PA('M2946 735V640q24 -40 48 0v95z','#5a3b22',S3)+(s.knock?T(2970,200,40,s.knock===1?'Knock...':'Knock knock...','#fff'):'')+STAR(2900,300,10,'#ffd23f')};
+{const TRACK="M360 690C640 690 660 300 920 300S1180 620 1420 620S1700 340 1920 340S2180 520 2080 640S1900 690 1700 690L360 690";
+/* every seat that moves: the back is behind the riders and the front is in front, so they sit inside */
+const car=(x,y,w,c,h=62)=>R(x-w/2,y-h-10,w,h+16,c,22,ST),front=(x,y,w,c)=>R(x-w/2,y-46,w,70,c,24,ST)+STAR(x,y-10,20,'#ffd23f',S3)+C(x-w/2+44,y+28,17,'#3a3560',S3)+C(x+w/2-44,y+28,17,'#3a3560',S3);
+const SEATS={coaster:[360,690,300,'#3d8bff'],gondola:[2700,676,200,'#ffd23f'],cup0:[3920,690,190,'#ff8ac0'],cup1:[4160,690,190,'#6fd0ff'],cup2:[4400,690,190,'#5fd068'],bump0:[4860,700,210,'#e5484d'],bump1:[5240,700,210,'#7a4fd6'],drop:[5660,690,230,'#ff8a3d']};
+const g=(id,o)=>`<g id="${id}">${o}</g>`;
+W.themepark={name:'Theme park',icon:'candyfloss',pal:['#bfe9ff','#8ddb76'],dc:'#ff5fa2',wide:6800,far:()=>'',
+  surfaces:[{...FLOOR,x2:6800},{id:'stall',x1:3080,x2:3320,y:560,fixed:1},{id:'bench',x1:3420,x2:3640,y:650,fixed:1},...Object.entries(SEATS).map(([id,[x,y,w]])=>({id,x1:x-w/2+30,x2:x+w/2-30,y,fixed:1}))],
+  hots:[{id:'ride',x:80,y:250,w:260,h:130,label:'Roller coaster: start the ride'},{id:'wheel',x:2520,y:100,w:360,h:360,label:'Big wheel: round it goes'},{id:'floss',x:3070,y:420,w:260,h:140,label:'Candy floss stall: get some'},{id:'cups',x:4040,y:250,w:240,h:130,label:'Spinning teacups: start'},{id:'bump',x:4930,y:250,w:240,h:130,label:'Bumper cars: start'},{id:'drop',x:5820,y:560,w:200,h:175,label:'Drop tower: up and down'},{id:'tree',x:6180,y:240,w:420,h:495,label:'Old tree: is something hiding in it?'}],doors:[],
+  bg:s=>SKY('tp','#8fd3ff','#eafcff')+C(5200,-80,60,'#ffd23f')+rng(9,i=>EL(300+i*760,-80-(i%2)*60,110,30,'#fff'))+R(0,610,8000,180,'#8ddb76')+R(0,750,8000,40,'#6cc456')
+    +[360,920,1420,1920].map((x,i)=>LN(`M${x} 735V${[690,300,620,340][i]}`,'#8a8fa8',14)).join('')+`<path id="coastpath" d="${TRACK}" fill="none" stroke="#e5484d" stroke-width="18"/>`+LN(TRACK,'#fff',4,'stroke-dasharray="10 18"')
+    +R(80,250,260,130,'#ffd23f',20,ST)+T(210,330,40,'RIDE!','#e5484d')+T(210,362,18,'sit friends in the car',INK)
+    +LN('M2600 735L2700 370L2800 735','#7a4fd6',18)+g('wheelspin',C(2700,370,250,'none','stroke="#ff5fa2" stroke-width="16"')+rng(8,i=>{const x=2700+250*Math.cos(i*.785),y=370+250*Math.sin(i*.785),c=['#6fd0ff','#ffd23f','#5fd068','#c9a7ff'][i%4];return LN(`M2700 370L${x} ${y}`,'#ffb3d5',7)+C(x,y,24,c,ST)}))+C(2700,370,30,'#ffd23f',ST)+T(2700,160,34,'TAP ME','#7a4fd6')
+    +R(3080,560,240,175,'#ff8ac0',14,ST)+PA('M3050 460L3090 380H3310L3350 460Z','#fff6e6',ST)+rng(5,i=>PA(`M${3090+i*44} 380h22l8 80h-30z`,'#ff5fa2'))+LN('M3070 460V560M3330 460V560','#c98845',12)+T(3200,660,28,'CANDY FLOSS','#fff6e6')
+    +R(3420,650,220,22,'#c98845',9,ST)+LN('M3450 672V735M3610 672V735','#8c6a44',12)
+    +EL(4160,736,380,20,'#c9a7ff')+R(4040,250,240,130,'#ff8ac0',20,ST)+T(4160,330,36,'TEACUPS','#fff6e6')+R(4700,724,720,16,'#3a3560',6)+R(4930,250,240,130,'#7a4fd6',20,ST)+T(5050,330,36,'BUMP!','#fff6e6')
+    +R(5630,60,60,675,'#8a8fa8',14,ST)+rng(12,i=>LN(`M5640 ${100+i*52}H5680`,'#fff6e6',7))+PA('M5600 70L5660 10L5720 70Z','#e5484d',ST)+R(5820,560,200,175,'#ffd23f',18,ST)+T(5920,660,38,'DROP!','#e5484d')
+    +R(6340,430,100,305,'#8c6a44',20,ST)+[[6290,330],[6390,260],[6500,330],[6340,400],[6460,410],[6390,350]].map(([x,y])=>C(x,y,100,'#3fae56',ST)).join('')+PA('M6366 735V640q24 -40 48 0v95z','#5a3b22',S3)+(s.knock?T(6390,200,40,s.knock===1?'Knock...':'Knock knock...','#fff'):'')+STAR(6320,300,10,'#ffd23f')
+    +Object.entries(SEATS).map(([id,[x,y,w,c]])=>g('rb_'+id,car(x,y,w,c))).join(''),
+  fg:()=>'<g pointer-events="none">'+Object.entries(SEATS).map(([id,[x,y,w,c]])=>g('rf_'+id,id.startsWith('cup')?PA(`M${x-w/2} ${y-50}H${x+w/2}Q${x+w/2-10} ${y+36} ${x} ${y+36}Q${x-w/2+10} ${y+36} ${x-w/2} ${y-50}Z`,c,ST)+LN(`M${x+w/2-6} ${y-36}q34 4 20 30q-10 14 -34 8`,c,12)+R(x-w/2-6,y-60,w+12,18,'#fff6e6',9,ST):front(x,y,w,c))).join('')+'</g>'};
+globalThis.PARK={SEATS};
 W.treehouse={name:'Secret treehouse',in:'themepark',icon:'lantern',pal:['#c98845','#8c6a44'],dc:'#3fae56',wide:2400,far:()=>'',
   surfaces:[{...FLOOR},{id:'bean',x1:300,x2:520,y:660,bed:true},{id:'shelf',x1:640,x2:1040,y:430},{id:'top',x1:1160,x2:1300,y:330},{id:'tslide',x1:1300,x2:1360,y:330,slide:{x:1540}},{id:'chest',x1:2060,x2:2280,y:600}],
   hots:[{id:'lamp',x:560,y:90,w:120,h:160,label:'Lantern: light or dark'},{id:'books',x:1700,y:240,w:280,h:495,label:'Bookcase: it looks a bit loose'}],doors:[{to:'themepark',...BACK,label:'Climb back down to the theme park'}],
@@ -3551,7 +3558,7 @@ function farReset(){
   W=sceneW(k);farK=k;farW=W;farO=O;LX=-O;WR=W+O;
   /* the place's floor reaches out under the land on both sides, so things dropped there have ground to land on */
   const fl0=SCENES[k].surfaces[0];if(fl0.x1<=10)fl0.x1=-99999;
-  for(const q of SCENES[k].surfaces)if(q.x2>=3000)q.x2=99999;
+  for(const q of SCENES[k].surfaces)if(q.x2>=3000&&!q.fixed)q.x2=99999;
   const L=farSide(k,-1,O),Rt=farSide(k,1,O);farSurf=L.ss.concat(Rt.ss);
   farSvg.innerHTML=`<g transform="translate(0 ${OY})">${L.a}${Rt.a}</g>`;
   /* things left further out, or on a ledge that is not there any more, come back onto the ground */
@@ -4929,6 +4936,22 @@ globalThis.openHouse=function(){
     if(t.dataset.k)st[t.dataset.k]=+t.dataset.v;else if(t.dataset.rk){h.rooms[+t.dataset.room]=t.dataset.rk;st.rooms=h.rooms.slice()}else{m.hidden=true;return}
     tone(760,.08,'triangle',.1);refresh();openHouse()};
 };
+let riding={};
+function runRide(seats,ms,pos,follow,note){
+  const key=seats[0];if(riding[key])return;riding[key]=1;
+  const riders=S.ents.filter(e=>e.scene==='themepark'&&seats.includes(e.surf)&&!e.on&&!e.drag).map(e=>({e,x:e.x,y:e.y,seat:e.surf}));
+  const move=(id,dx,dy)=>{for(const n of ['rb_','rf_']){const el=document.getElementById(n+id);if(el)el.setAttribute('transform',`translate(${dx} ${dy})`)}};
+  const step=(id,dx,dy)=>{move(id,dx,dy);for(const r of riders)if(r.seat===id&&!r.e.drag&&r.e.surf===id){r.e.x=r.x+dx;r.e.y=r.y+dy;place(r.e)}};
+  const t0=performance.now();let beat=0;
+  const frame=now=>{const t=Math.min(1,(now-t0)/ms);
+    if(S.cur!=='themepark'){for(const r of riders){r.e.x=r.x;r.e.y=r.y}riding[key]=0;return}
+    for(const id of seats){const [dx,dy]=pos(id,t);step(id,dx,dy);if(follow){cam=camT=clamp(PARK.SEATS[id][0]+dx-VW/2,LX,camMax);paint()}}
+    if(t*ms>beat*420){tone(note(beat),.14,'triangle',.06);beat++}
+    if(t<1)requestAnimationFrame(frame);else{for(const id of seats)step(id,0,0);if(follow){cam=camT=clamp(0,LX,camMax);paint()}riding[key]=0;save()}};
+  if(riders.length)fx(riders[0].x,riders[0].y-290,'Wheee!','say');
+  requestAnimationFrame(frame);
+}
+globalThis.runRide=runRide;
 globalThis.openGiftBook=function(){
   if(!S.giftBook)S.giftBook=[...new Set(S.ents.filter(e=>e.t==='item'&&Object.values(GIFTKINDS).flat().includes(e.kind)&&(e.scene==='giftshop'||e.scene==='tray')).map(e=>e.kind))];
   const L=S.giftBook.filter(k=>ITEMS[k]&&!/^plush/.test(k));
@@ -5152,8 +5175,11 @@ Object.assign(ACT,{
   'aclib.ladder':()=>{S.st.aclib.found=true;tune([392,523,659,784,1047],110,'sine');save();go('acroof')},
   'acuni.uniform':()=>{tone(880,.15,'triangle',.1,1320);spawn(pick(['acshirt','acskirt']),560+Math.random()*440,OY+520)},
   'acroof.flowers':()=>{tone(900,.3,'sine',.08,1500);flip('acroof','bloom',800)},
-  'themepark.ride':()=>{if(S.st.themepark.ride)return;[0,1,2,3,4,5,6,7].forEach(i=>setTimeout(()=>tone(300+i*90,.12,'square',.04),i*380));briefly('themepark','ride',5000)},
-  'themepark.wheel':()=>{if(S.st.themepark.wheel)return;tune([523,659,784,659,523],300,'triangle');briefly('themepark','wheel',6000)},
+  'themepark.ride':()=>runRide(['coaster'],7500,(id,t)=>{const path=document.getElementById('coastpath'),u=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,q=path.getPointAtLength(u*path.getTotalLength());return[q.x-360,q.y-690]},true,i=>300+i*90),
+  'themepark.wheel':()=>runRide(['gondola'],7000,(id,t)=>{const a=t*Math.PI*2,w=document.getElementById('wheelspin');if(w)w.setAttribute('transform',`rotate(${t*360} 2700 370)`);return[Math.sin(a)*250,-(1-Math.cos(a))*250]},false,i=>[523,659,784,659][i%4]),
+  'themepark.cups':()=>runRide(['cup0','cup1','cup2'],6000,(id,t)=>{const i=+id.slice(3),a=t*Math.PI*8+i*2.1,k=Math.sin(t*Math.PI);return[Math.sin(a)*60*k,Math.cos(a)*14*k]},false,i=>[659,784,988][i%3]),
+  'themepark.bump':()=>runRide(['bump0','bump1'],5000,(id,t)=>[(id==='bump0'?1:-1)*Math.abs(Math.sin(t*Math.PI*4))*85,Math.sin(t*90)*3],false,i=>i%2?150:220),
+  'themepark.drop':()=>runRide(['drop'],5500,(id,t)=>[0,t<.6?-430*(t/.6):t<.75?-430:t<.88?-430*(1-Math.pow((t-.75)/.13,2)):-Math.sin((t-.88)/.12*Math.PI)*30],false,i=>300+i*110),
   'themepark.floss':()=>{tone(700,.2,'sine',.1,1200);spawn('candyfloss',2100+Math.random()*200,OY+440)},
   'themepark.tree':()=>{const st=S.st.themepark;st.knock=(st.knock||0)+1;tone(180,.1,'square',.1,120);if(st.knock>=3){st.knock=0;tune([784,988,1175,1568],120,'sine');save();go('treehouse');return}refresh()},
   'treehouse.lamp':()=>flip('treehouse','dark',500),
