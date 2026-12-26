@@ -4276,7 +4276,7 @@ function pfHello(edit){
   if(edit)pfDraft.edit=true;
   const d=pfDraft,ad=!!d.edit;
   box.innerHTML=`<div class="hcard"><h2>${ad?'Child’s profile':'Welcome to Kids Tastical'}</h2>
-    ${ad?'':'<p>Tell us about you. Ask a grown-up if you need help.</p>'}
+    ${ad?'':'<p>Tell us about you. Game rule: you have to be a teenager or younger to play. Grown-ups can help you.</p>'}
     <label class="hl" for="pfname">${ad?'Child’s first name or nickname':'What is your name?'}</label>
     <input id="pfname" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="First name or nickname">
     <div class="hl" id="pfagel">${ad?'Child’s age':'How old are you?'}</div>
