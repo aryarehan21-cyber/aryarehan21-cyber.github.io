@@ -2409,21 +2409,50 @@ ITEMS.stocking={w:56,h:84,type:'toy',svg:P('M16 14H42V52Q50 58 50 68Q48 82 32 80
 ITEMS.ginger={w:62,h:78,type:'toy',svg:P('M31 4Q46 4 44 20Q44 24 40 28L58 32Q60 44 46 44L42 48L52 70Q42 78 36 68L31 56L26 68Q20 78 10 70L20 48L16 44Q2 44 4 32L22 28Q18 24 18 20Q16 4 31 4Z','#c98845')+face(31,17,6)+Ci(31,36,3,'#e5484d')+Ci(31,46,3,'#3fae56')+P('M7 34v8M55 34v8','none','stroke="#fff" stroke-width="3"')};
 ITEMS.slime3={w:60,h:70,type:'toy',s:[200,.15,'sine',.1,90],svg:Re(12,8,36,10,'#ffd23f',4)+P('M10 18H50V62Q50 68 44 68H16Q10 68 10 62Z','#eafaff')+['#e5484d','#ffd23f','#5fd068','#6fd0ff','#c9a7ff'].map((c,i)=>Re(12,28+i*7,36,8,c,2,'stroke="none"')).join('')+sp(22,40,6,'#fff')+sp(40,56,5,'#fff')};
 }
-globalThis.GIFTKINDS={dress:['sgown0','sgown1','sgown2','sgown3'],jewellery:['pearls','gemneck','tiara','crown'],school:['glitterglue','stapler','markers','highlighter','calculator','notebook','popit'],pencilcase:['bigcase','bigcaseb'],
-  toy:['rocket','unicorn','musicbox','guitar','robot','kite'],pillow:['cushion0','cushion1','cushion2'],slime:['slime0','slime1','slime2','slime3'],christmas:['snowglobe','stocking','ginger'],mermaid:['mdoll0','mdoll1','mdoll2'],
-  stuffie:['plush0','plush1','plush2'],vanity:['vanity'],stickers:['stickerbook'],purse:['spurse0','spurse1'],rainbow:['rainbowtoy'],dollhouse:['dollhouse']};
+globalThis.GIFTKINDS={dress:['sgown0','sgown1','sgown2','sgown3'],jewellery:['pearls','gemneck'],christmas:['snowglobe','stocking','ginger'],mermaid:['mdoll0','mdoll1','mdoll2'],
+  stuffie:['plush0','plush1','plush2'],vanity:['vanity'],stickers:['stickerbook'],purse:['spurse0','spurse1'],rainbow:['rainbowtoy'],dollhouse:['dollhouse'],slime:['slime3']};
+/* the gift shop now holds only the gift line: the old shop stock goes, anything the player brought stays on the floor */
+function giftClear(){
+  if(!S.giftTidied){S.giftTidied=1;let m=0;for(const c of S.ents)if(c.t==='char'&&c.scene==='giftshop'&&!c.on){c.x=[1760,470,1700][m++%3];c.y=OY+735;c.surf='floor';c.lying=false}}
+  const seed=fresh().ents.filter(e=>e.scene==='giftshop'&&e.t==='item');
+  S.ents=S.ents.filter(e=>!(e.scene==='giftshop'&&e.t==='item'&&!e.on&&seed.some(q=>q.kind===e.kind&&Math.abs(q.x-e.x)<3&&q.surf===e.surf)));
+  let n=0;for(const e of S.ents)if(e.scene==='giftshop'&&!e.on&&(e.surf!=='floor'||e.x>1780)){e.surf='floor';e.y=OY+735;e.x=e.x>1780||e.surf===null?200+(n++*137)%1450:Math.min(e.x,1780);e.swim=false;e.lying=false}
+}
+/* which holiday it is now, going by the date on the computer */
+globalThis.holidayNow=(d=new Date())=>{const m=d.getMonth()+1,n=d.getDate();return m===12||(m===1&&n<=6)?'xmas':m===10?'halloween':m===2&&n<=15?'valentine':(m===3&&n>=15)||(m===4&&n<=25)?'spring':null};
+const HOLIDECOR=(h,on)=>{if(!h)return '';
+  const icon={xmas:PA('M1560 445L1540 478H1550L1532 505H1588L1570 478H1580Z','#3fae56',S3)+STAR(1560,443,9,'#ffd23f',S3),halloween:EL(1560,480,28,23,'#ff8a3d',S3)+R(1555,450,10,14,'#3fae56',3,S3)+C(1550,476,4,INK)+C(1570,476,4,INK),valentine:PA(heart(1560,478,1.5),'#ff5fa2',S3),spring:EL(1560,480,20,27,'#c9a7ff',S3)+LN('M1542 478q18 -10 36 0','#ffd23f',5)}[h];
+  let o=C(1560,475,52,on?'#ffd23f':'#fff6e6',ST)+icon+T(1560,562,20,on?'Tap to take down':'Holiday!','#c93a7a');
+  if(!on)return o;
+  const col={xmas:['#e5484d','#3fae56','#ffd23f'],halloween:['#ff8a3d','#7a4fd6','#3a3560'],valentine:['#ff5fa2','#e5484d','#ffb3d5'],spring:['#c9a7ff','#9fe8d5','#ffe07a']}[h];
+  o+=LN('M20 60Q240 190 470 70T930 70T1390 70T1840 70',h==='xmas'?'#2f8f4a':'#8a8fa8',h==='xmas'?18:5)+rng(22,i=>C(60+i*82,112+Math.sin(i*1.25)*34,15,col[i%3],'class="flick" '+S3));
+  if(h==='xmas')o+=PA('M1760 440L1700 540H1728L1672 630H1718L1660 715H1860L1802 630H1848L1792 540H1820Z','#3fae56',ST)+R(1740,715,40,22,'#8c6a44',4,S3)+STAR(1760,430,28,'#ffd23f',S3)+[[1742,540],[1786,600],[1724,660],[1800,685],[1758,625]].map(([x,y],i)=>C(x,y,11,col[i%2?0:2],S3)).join('')+rng(28,i=>C((i*131)%1840+10,(i*89)%420-190,i%3?4:6,'#fff','stroke="#bfe9ff" stroke-width="2"'));
+  else o+=[1720,1800].map((x,i)=>h==='halloween'?EL(x,700,40,34,'#ff8a3d',ST)+R(x-6,654,12,18,'#3fae56',4,S3)+C(x-12,694,5,INK)+C(x+12,694,5,INK)+LN(`M${x-14} 712q14 12 28 0`,INK,5):h==='valentine'?PA(heart(x,650+i*40,2.6),col[i],ST)+LN(`M${x} ${685+i*40}V735`,'#8a8fa8',4):EL(x,700,28,36,col[i],ST)+LN(`M${x-26} 696q26 -14 52 0`,'#fff',6)).join('');
+  return o};
 /* the surprise gift line: press the button and five presents a day roll along the belt */
-{const G1=SCENES.giftshop,gbg=G1.bg;G1.wide=3560;
-G1.hots.push({id:'line',x:2470,y:470+OY,w:150,h:265,label:'Red button: get today\'s five surprise gifts'});
-G1.bg=s=>{const used=s.day===new Date().toDateString();return gbg(s)
-  +R(2620,30,780,100,'#7a4fd6',24,ST)+T(3010,96,44,'SURPRISE GIFTS','#ffd23f')+[2650,3370].map(x=>STAR(x,80,20,'#fff6e6',S3)).join('')
-  +R(2880,610,480,44,'#3a3560',22,ST)+rng(9,i=>C(2906+i*54,632,15,'#c3ccdf',S3)+C(2906+i*54,632,5,INK))+LN('M2890 606H3350','#9aa7c7',10)+[2930,3300].map(x=>R(x,654,26,81,'#6b4de6',6,S3)).join('')
+{const G1=SCENES.giftshop;G1.wide=1860;G1.fg=()=>'';G1.hots=[];G1.surfaces=[{id:'floor',x1:0,x2:4000,y:735+OY}];
+if(holidayNow())G1.hots.push({id:'holiday',x:1505,y:420+OY,w:110,h:150,label:'Holiday button: decorate for the holiday'});
+G1.hots.push({id:'book',x:1150,y:240+OY,w:300,h:190,label:'My gifts: every gift you have had'});
+G1.hots.push({id:'mail',x:120,y:430+OY,w:280,h:305,label:'Mailman: say hello'});
+G1.hots.push({id:'line',x:565,y:395+OY,w:165,h:185,label:'Gold button: get today\'s five surprise gifts'});
+G1.bg=s=>{const used=s.day===new Date().toDateString();return room('#fff0f6','#f3e6ff','#ff5fa2')+TILES('#e6d6f7')
+  /* the mailman's little counter */
+  +R(130,300,260,56,'#3d8bff',14,ST)+T(260,338,28,'MAIL','#fff6e6')+R(206,540,108,120,'#2f6fd0',30,ST)+C(260,500,46,'#f9d2b0',ST)+PA('M212 482Q214 436 260 436Q306 436 308 482Z','#2f6fd0',ST)+R(204,476,112,16,'#1f4f9c',8,S3)+C(260,460,9,'#ffd23f',S3)+C(244,506,5,INK)+C(276,506,5,INK)+LN('M244 524q16 13 32 0',INK,4)+C(232,520,7,'#ff9ecb','opacity=".7"')+C(288,520,7,'#ff9ecb','opacity=".7"')+PA('M248 544L260 566L272 544Z','#fff6e6',S3)+C(188,598,13,'#f9d2b0',S3)+C(332,598,13,'#f9d2b0',S3)+LN('M214 560Q186 570 188 594M306 560Q334 570 332 594','#2f6fd0',16)
+  +R(120,606,280,129,'#c98845',12,ST)+R(108,592,304,28,'#e7a566',10,ST)+R(150,640,90,60,'#fff6e6',6,S3)+LN('M150 646L195 676L240 646',INK,3)+R(290,650,70,50,'#ff8ac0',6,S3)+LN('M325 650V700M290 672H360','#ffd23f',7)+R(140,560,60,34,'#fff6e6',4,S3)+LN('M140 562L170 580L200 562',INK,3)
+  /* every gift that has ever come */
+  +R(1150,240,300,190,'#7a4fd6',26,ST)+R(1166,256,268,158,'#c9a7ff',18,S3)+T(1300,296,30,'MY GIFTS','#fff6e6')+[[1220,'#ff5fa2'],[1300,'#6fd0ff'],[1380,'#5fd068']].map(([x,c])=>R(x-28,338,56,48,c,8,S3)+R(x-6,338,12,48,'#ffd23f')+R(x-32,326,64,18,c,6,S3)+PA(`M${x} 326q-18-18-22-4q4 8 22 4q18 4 22-4q-4-14-22 4z`,'#ffd23f',S3)).join('')+T(1300,408,18,'Tap to open','#3a3560')
+  +HOLIDECOR(holidayNow(),s.holiday)
+  +'<g transform="translate(-1900 0)">'
+  
+  +R(2880,610,700,44,'#3a3560',22,ST)+rng(13,i=>C(2906+i*54,632,15,'#c3ccdf',S3)+C(2906+i*54,632,5,INK))+LN('M2890 606H3570','#9aa7c7',10)+[2930,3230,3520].map(x=>R(x,654,26,81,'#6b4de6',6,S3)).join('')
   +(s.box?'<g class="giftbelt">'+['#ff5fa2','#6fd0ff','#5fd068','#ff8a3d','#c9a7ff'].map((c,i)=>{const x=2540+i*72;return R(x,552,58,54,c,8,ST)+R(x+23,552,12,54,'#ffd23f')+R(x-5,540,68,18,c,6,ST)+PA(`M${x+29} 540q-22-20-26-4q4 9 26 4q22 5 26-4q-4-16-26 4z`,'#ffd23f',S3)}).join('')+'</g>':'')
-  +R(2640,200,240,535,'#25c2b0',30,ST)+R(2668,232,184,130,'#dff7ff',20,ST)+[['#ff5fa2',2710,290],['#ffd23f',2760,320],['#c9a7ff',2810,276],['#5fd068',2734,262],['#6fd0ff',2800,330]].map(([c,x,y])=>STAR(x,y,20,c,S3)).join('')
-  +[0,1,2,3].map(i=>C(2690+i*47,400,13,['#ff5fa2','#ffd23f','#5fd068','#6fd0ff'][i],s.box?'class="flick" '+S3:S3)).join('')
-  +R(2764,470,116,140,'#2b2350',14)+[0,1,2,3].map(i=>R(2768+i*28,470,24,56,i%2?'#ff8ac0':'#fff6e6',8,S3)).join('')
-  +R(2525,590,40,145,'#8c93b0',8,ST)+R(2495,572,100,32,'#ffd23f',12,ST)+PA(used?'M2504 572q0-34 41-34q41 0 41 34z':'M2504 572q0-62 41-62q41 0 41 62z',used?'#9aa7c7':'#e5484d',ST)
-  +T(2545,700,0,'','')+T(2545,470,26,used?'Tomorrow!':'PRESS!',used?'#7a4fd6':'#e5484d')}}
+  +[2670,2840].map(x=>R(x,640,28,95,'#7d8394',6,S3)).join('')+R(2630,430,270,214,'#aab0bd',26,ST)+R(2744,474,156,136,'#3a3f4d',10,ST)
+  +[0,1,2,3,4].map(i=>`<rect ${s.box?`class="flap" style="animation-delay:-${i*.09}s"`:''} x="${2750+i*30}" y="478" width="26" height="112" rx="10" fill="${i%2?'#8c93a3':'#c3c8d2'}" stroke="${INK}" stroke-width="3"/>`).join('')
+  +R(2736,462,172,22,'#7d8394',10,ST)
+  +R(2470,400,150,170,'#ffd23f',26,ST)+R(2482,412,126,146,'#ffe27a',18,'stroke="#e0a81a" stroke-width="4"')+[[2488,418],[2602,418],[2488,552],[2602,552]].map(([x,y])=>C(x,y,6,'#e0a81a',S3)).join('')
+  +C(2545,485,used?50:56,used?'#d8b24a':'#ffc61a',ST)+C(2545,485,used?38:44,used?'#e3c36a':'#ffd23f','stroke="#e0a81a" stroke-width="4"')
+  +R(2522,478,46,34,'#e5484d',5,S3)+R(2518,466,54,14,'#ff5fa2',4,S3)+R(2540,466,10,46,'#fff6e6')+PA('M2545 466q-22-20-24-4q4 8 24 4q20 4 24-4q-2-16-24 4z','#fff6e6',S3)
+  +T(2545,385,26,used?'Tomorrow!':'PRESS!',used?'#7a4fd6':'#e0a81a')+'</g>'}}
 /* a rainbow slide hides behind a big bush in the park */
 {const P=SCENES.park,pbg=P.bg;
 P.surfaces.push({id:'rtop',x1:1626,x2:1716,y:400+OY},{id:'rslide',x1:1716,x2:1770,y:400+OY,slide:{x:1840}});
@@ -3044,6 +3073,8 @@ if(S.pack<20)extra20(S);
 if(S.pack<21)extra21(S);
 if(S.pack<22)extra22(S);
 for(const k in SCENES){S.st[k]=S.st[k]||{};delete S.st[k].open}
+giftClear();
+if(!S.giftBook&&S.st.giftshop&&S.st.giftshop.day)S.giftBook=[...new Set(S.ents.filter(e=>e.t==='item'&&e.scene==='giftshop'&&Object.values(GIFTKINDS).flat().includes(e.kind)).map(e=>e.kind))];
 if(!S.petRooms){S.petRooms=1;[['dog','petpuppy',720],['dog','petpuppy',1150],['ball','petpuppy',880],['cat','petkitten',780],['cat','petkitten',1100],['bunny','petbunny',660],['bunny','petbunny',1180],['parrot','petbird',420],['parrot','petbird',1300],['cat','petsalon',800],['bow','petsalon',1260]].forEach(([kind,scene,x])=>S.ents.push({id:'e'+S.nid++,t:'item',kind,scene,x,y:OY+735,surf:'floor'}))}
 /* home-made lands and friends' names ride along in the saved game; a land that is not in it is not a place */
 S.lands=(Array.isArray(S.lands)?S.lands:[]).filter(L=>L&&SCENES[L.id]&&SCENES[L.id].land).slice(0,6);
@@ -3518,15 +3549,18 @@ Object.assign(ACT,{
 /* what the Gift shop's tap spots do */
 Object.assign(ACT,{
   'giftshop.wrap':()=>{[659,784,988].forEach((f,i)=>setTimeout(()=>tone(f,.12,'triangle',.09),i*110));spawn('gift',2160,OY+400)},
+  'giftshop.mail':()=>{tune([784,988,784],120,'triangle');fx(260,OY+380,pick(['Mail for you!','Hello! Press the gold button.','A parcel today?','Have a lovely day!']),'say')},
+  'giftshop.holiday':()=>{[1047,1319,1568].forEach((f,i)=>setTimeout(()=>tone(f,.18,'sine',.09),i*120));S.st.giftshop.holiday=!S.st.giftshop.holiday;refresh()},
+  'giftshop.book':()=>globalThis.openGiftBook(),
   'giftshop.line':()=>{const st=S.st.giftshop,today=new Date().toDateString();if(st.box)return;
-    if(st.day===today){tone(300,.2,'triangle',.1,180);fx(2545,OY+430,'Come back tomorrow for a new one!','say');return}
+    if(st.day===today){tone(300,.2,'triangle',.1,180);fx(645,OY+350,'Come back tomorrow for a new one!','say');return}
     st.day=today;const cats=Object.keys(GIFTKINDS).sort(()=>Math.random()-.5).slice(0,5),kinds=cats.map(c=>pick(GIFTKINDS[c].filter(k=>ITEMS[k]))).filter(Boolean);
     tune([523,659,784,1047],140,'square');[0,1,2,3,4].forEach(i=>setTimeout(()=>tone(160,.12,'sawtooth',.04,120),400+i*420));
     st.box=true;refresh();
-    setTimeout(()=>{st.box=false;const here=S.cur==='giftshop';
-      const made=kinds.map((kind,i)=>{const e={id:'e'+S.nid++,t:'item',kind,scene:here?'giftshop':'tray',x:here?2930+i*140:200+i*100,y:here?OY+520:H-14,surf:null};S.ents.push(e);
+    setTimeout(()=>{st.box=false;const here=S.cur==='giftshop';S.giftBook=[...new Set([...(S.giftBook||[]),...kinds])];
+      const made=kinds.map((kind,i)=>{const e={id:'e'+S.nid++,t:'item',kind,scene:here?'giftshop':'tray',x:here?1040+i*150:200+i*100,y:here?OY+520:H-14,surf:null};S.ents.push(e);
         if(/^bigcase/.test(kind))PCFILL.forEach(k=>ITEMS[k]&&S.ents.push({id:'e'+S.nid++,t:'item',kind:k,scene:'inpack',inPack:e.id,x:e.x,y:e.y}));return e});
-      if(here){refresh();made.forEach(e=>{animate(e,'pop');settle(e)});tune([784,988,1175,1568],110,'sine');fx(3200,OY+330,'Five surprises!','say')}else{bagSpread();renderEnts()}
+      if(here){refresh();made.forEach(e=>{animate(e,'pop');settle(e)});tune([784,988,1175,1568],110,'sine');fx(1300,OY+330,'Five surprises!','say')}else{bagSpread();renderEnts()}
       save()},2700)},
   'giftshop.till':()=>{ching(2340)();fx(2340,OY+380,'Thank you!','say')},
   'giftshop.pets':()=>{tone(520,.12,'square',.05,700);setTimeout(()=>tone(700,.1,'sine',.08,500),150);fx(1650,OY+500,'♥','note')},
@@ -3721,6 +3755,7 @@ function tidyKeep(old,me){
   const got=(old.gift&&old.gift.got||[]).filter(k=>ITEMS[k]);
   /* the special cake is eaten for good, so it only comes back if it was still there */
   for(const k of got)if(k!=='gift_cake'||old.ents.some(e=>e.kind===k))bag({t:'item',kind:k});
+  giftClear();
 }
 $('#tidy').addEventListener('click',ev=>{
   const b=ev.currentTarget;
@@ -3843,7 +3878,8 @@ try{(()=>{
   };
 
   document.head.insertAdjacentHTML('beforeend',`<style>
-@keyframes giftbelt{from{transform:translateX(0)}to{transform:translateX(420px)}}.giftbelt{animation:giftbelt 2.7s linear forwards}
+@keyframes flap{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}.flap{transform-box:fill-box;transform-origin:50% 0;animation:flap .42s ease-in-out infinite}
+@keyframes giftbelt{from{transform:translateX(0)}to{transform:translateX(640px)}}.giftbelt{animation:giftbelt 2.7s linear forwards}
 #giftbox{position:absolute;inset:0;z-index:40;background:rgba(43,35,80,.72);display:flex;align-items:center;justify-content:center;padding:16px}
 .gcard{background:#fff6e6;color:#2b2350;border:4px solid #2b2350;border-radius:28px;padding:20px 24px;max-width:480px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;box-shadow:0 8px 0 #2b2350}
 .gcard h2{margin:0;font-size:30px;line-height:1.1;color:#ff5fa2}
@@ -4548,6 +4584,16 @@ function takeOut(p,e,i){
   const host=p.on&&byId(p.on)||p;delete e.inPack;e.on=null;e.slot=null;e.surf=null;
   if(host.scene==='tray'){e.scene='tray';e.x=clamp(host.x+50+i*34,60,Math.max(60,VW-60));e.y=H-14}else{e.scene=S.cur;e.x=clamp(host.x+(i%2?-1:1)*(80+i*16),LX+40,WR-40);e.y=host.y-150}
 }
+globalThis.openGiftBook=function(){
+  if(!S.giftBook)S.giftBook=[...new Set(S.ents.filter(e=>e.t==='item'&&Object.values(GIFTKINDS).flat().includes(e.kind)&&(e.scene==='giftshop'||e.scene==='tray')).map(e=>e.kind))];
+  const L=S.giftBook.filter(k=>ITEMS[k]);
+  const m=modal('giftbook',`<h2>My gifts</h2><p>${L.length?'Tap a gift to get it out. You can do it as many times as you like.':'No gifts yet. Press the gold button to get your first ones.'}</p><div class="xrow">${L.map(k=>`<button class="xit" data-k="${k}" aria-label="Get ${k}">${isvg(k)}</button>`).join('')}</div><div class="grow"><button class="pill" data-x="1">Close</button></div>`);
+  m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;m.hidden=true;if(!t.dataset.k){tone(400,.1,'sine',.1,300);return}
+    const kind=t.dataset.k,e={id:'e'+S.nid++,t:'item',kind,scene:'giftshop',x:1050+Math.random()*600,y:OY+560};S.ents.push(e);
+    if(/^bigcase/.test(kind))PCFILL.forEach(k=>ITEMS[k]&&S.ents.push({id:'e'+S.nid++,t:'item',kind:k,scene:'inpack',inPack:e.id,x:e.x,y:e.y}));
+    renderEnts();animate(e,'pop');settle(e);tune([784,988],110,'sine');save()};
+  tone(500,.1,'sine',.1,800);
+};
 function openPack(p){
   const L=inside(p);
   const nm=p.kind==='suitcase'?'Suitcase':p.kind==='carrier'?'Pet carrier':/^bigcase/.test(p.kind)||p.kind==='pencilcase'?'Pencil case':'Backpack';
