@@ -2587,6 +2587,10 @@ const al=PACKS.pop(),own=PACKS.pop(),i=PACKS.findIndex(q=>q.title==='Unicorn fur
 ITEMS.knighthelm={w:100,h:74,type:'hat',svg:`<path d="M8 72Q4 14 50 14Q96 14 92 72L74 70Q74 46 50 46Q26 46 26 70Z" fill="#c3c8d2"/><rect x="22" y="38" width="56" height="10" rx="4" fill="#8c93a3"/><path d="M50 16Q44 2 66 2Q58 8 62 16Z" fill="#e5484d"/><circle cx="50" cy="30" r="5" fill="#ffd23f"/>`};
 ITEMS.royalcrown={w:92,h:64,type:'hat',svg:`<path d="M8 56L4 14L26 32L46 4L66 32L88 14L84 56Z" fill="#ffd23f"/><rect x="8" y="48" width="76" height="12" rx="5" fill="#e0a81a"/><circle cx="46" cy="38" r="7" fill="#e5484d"/><circle cx="26" cy="42" r="4" fill="#6fd0ff"/><circle cx="66" cy="42" r="4" fill="#5fd068"/>`};
 ITEMS.candyfloss={w:66,h:104,type:'food',svg:`<path d="M30 56L33 100" stroke="#c98845" stroke-width="7"/><g fill="#ffb3d5"><circle cx="20" cy="38" r="17"/><circle cx="46" cy="38" r="17"/><circle cx="33" cy="22" r="19"/><circle cx="33" cy="46" r="17"/></g><g stroke="#2b2350" stroke-width="2" fill="none"><path d="M24 34q3 -5 6 0M37 34q3 -5 6 0M30 41q3 4 6 0"/></g>`};
+/* Sparkle Academy uniforms */
+ITEMS.acshirt={w:84,h:64,type:'shirt',color:'#25c2b0',svg:`<path d="M26 6Q42 18 58 6L80 20L70 36L62 30V60H22V30L14 36L4 20Z" fill="#25c2b0"/><path d="M36 10L42 34L48 10Z" fill="#ffd23f"/><path d="M58 38l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#fff6e6" stroke-width="1.5"/>`};
+ITEMS.acskirt={w:84,h:60,type:'tutu',color:'#7a4fd6',svg:`<path d="M26 8H58L78 52Q42 64 6 52Z" fill="#7a4fd6"/><path d="M32 8L24 56M42 8V58M52 8L60 56" fill="none" stroke="#c9a7ff" stroke-width="3"/>`};
+ITEMS.potion={w:50,h:74,type:'toy',s:[900,.3,'sine',.08,1700],svg:`<path d="M18 4H32V26L46 60Q48 70 38 70H12Q2 70 4 60L18 26Z" fill="#eafaff"/><path d="M11 46H39L46 62Q46 68 38 68H12Q4 68 5 62Z" fill="#ff5fa2" stroke-width="2"/><circle cx="20" cy="54" r="4" fill="#fff" stroke="none"/><circle cx="30" cy="40" r="3" fill="#ffd23f" stroke="none"/><rect x="16" y="2" width="18" height="8" rx="3" fill="#a8683a"/>`};
 /* the gift shop now holds only the gift line: the old shop stock goes, anything the player brought stays on the floor */
 function giftClear(){
   if(!S.giftTidied){S.giftTidied=1;let m=0;for(const c of S.ents)if(c.t==='char'&&c.scene==='giftshop'&&!c.on){c.x=[1760,470,1700][m++%3];c.y=OY+735;c.surf='floor';c.lying=false}}
@@ -3182,6 +3186,27 @@ W.treehouse={name:'Secret treehouse',in:'themepark',icon:'lantern',pal:['#c98845
     +(s.secret?R(1700,240,280,495,'#3a3560',14,ST)+T(1840,320,30,'SECRET ROOM','#ffd23f')+rng(12,i=>STAR(1730+(i*79)%220,360+(i*53)%180,8,'#fff6b0'))+R(1750,610,180,110,'#c98845',12,ST)+PA('M1750 610Q1750 560 1840 560Q1930 560 1930 610Z','#ffd23f',ST)+C(1840,640,14,'#e5484d',S3)
       :R(1700,240,280,495,'#8c6a44',14,ST)+[330,440,550,660].map(y=>R(1716,y,248,12,'#e7a566')+rng(8,i=>R(1726+i*29,y-64-(i%3)*8,22,64+(i%3)*8,['#e5484d','#ffd23f','#5fd068','#6fd0ff','#c9a7ff'][i%5],4,S3))).join(''))
     +R(2060,600,220,135,'#c98845',12,ST)+R(2050,580,240,30,'#e7a566',10,ST)};}
+/* Sparkle Academy, the second high school, and its rooftop garden */
+{const beaker=(x,c,up)=>PA(`M${x-16} 420H${x+16}V470L${x+40} 530Q${x+44} 546 ${x+28} 546H${x-28}Q${x-44} 546 ${x-40} 530L${x-16} 470Z`,'#eafaff',ST)+PA(`M${x-30} 510H${x+30}L${x+38} 532Q${x+38} 542 ${x+28} 542H${x-28}Q${x-38} 542 ${x-38} 532Z`,c)+(up?rng(5,i=>`<circle class="rise" style="animation-delay:-${i*.3}s" cx="${x+(i%3-1)*12}" cy="400" r="${7+i%3*3}" fill="${c}" opacity=".8"/>`):'');
+W.academy={name:'Sparkle Academy',icon:'potion',pal:['#e3fbf6','#c9a27a'],dc:'#25c2b0',wide:4200,far:()=>'',
+  surfaces:[{...FLOOR},{id:'labtop',x1:200,x2:860,y:546},{id:'stage',x1:1120,x2:1900,y:660},{id:'desk',x1:2180,x2:2520,y:620},{id:'rack',x1:3420,x2:3960,y:330}],
+  hots:[{id:'potions',x:220,y:380,w:620,h:170,label:'Potions: make them bubble'},{id:'music',x:1180,y:220,w:660,h:380,label:'Music hall: play the show'},{id:'ladder',x:2980,y:120,w:150,h:615,label:'Library ladder: where does it go?'},{id:'uniform',x:3420,y:360,w:540,h:375,label:'Uniform rack: get a uniform'}],doors:[],
+  bg:s=>room('#e3fbf6','#c9a27a','#25c2b0')+TILES('#d9c9ff')+R(1500,-190,1200,100,'#25c2b0',26,ST)+T(2100,-122,52,'SPARKLE ACADEMY','#fff6e6')+[1540,2660].map(x=>STAR(x,-140,24,'#ffd23f',S3)).join('')
+    +[[200,'SCIENCE LAB',440],[1200,'MUSIC HALL',1500],[2100,'LIBRARY',2580],[3420,'UNIFORMS',3690]].map(([_,t,x])=>R(x-150,60,300,56,'#7a4fd6',16,ST)+T(x,99,28,t,'#fff6e6')).join('')
+    +R(200,546,660,30,'#fff6e6',8,ST)+R(220,576,620,159,'#9fe8d5',10,ST)+beaker(300,'#ff5fa2',s.fizz)+beaker(460,'#5fd068',s.fizz)+beaker(620,'#6fd0ff',s.fizz)+beaker(760,'#ffd23f',s.fizz)+R(300,160,460,180,'#3a5a4a',12,ST)+T(530,240,30,'sun + water = rainbow',' #fff6e6'.trim())+T(530,296,34,'★ ✦ ★','#ffd23f')
+    +R(1120,660,780,75,'#a8683a',10,ST)+PA('M1130 150H1220Q1190 400 1220 655H1130ZM1890 150H1800Q1830 400 1800 655H1890Z','#e5484d',ST)+R(1110,130,800,44,'#c93a3f',12,ST)
+    +R(1300,470,200,120,'#3a3560',20,ST)+R(1310,520,180,30,'#fff6e6',5,S3)+rng(9,i=>R(1320+i*20,520,9,18,INK,2))+LN('M1330 590V660M1470 590V660',INK,10)+EL(1680,600,70,56,'#ffd23f',ST)+EL(1680,576,70,22,'#fff6e6',ST)+LN('M1620 640L1600 660M1740 640L1760 660',INK,8)
+    +(s.show?[0,1,2,3,4,5].map(i=>T(1280+i*100,300+(i%2)*80,56,i%2?'♫':'♪',['#ff5fa2','#7a4fd6','#25c2b0'][i%3])).join(''):'')
+    +[2140,2700].map(x=>R(x,160,240,575,'#8c6a44',12,ST)+[190,330,470,610].map((y,j)=>rng(8,i=>R(x+14+i*27,y+(i*7+j)%24,22,110-(i*7+j)%24,['#e5484d','#ffd23f','#5fd068','#6fd0ff','#c9a7ff'][(i+j)%5],4,S3))+R(x+8,y+112,224,12,'#e7a566')).join('')).join('')
+    +R(2420,620,200,22,'#c98845',8,ST)+LN('M2440 642V735M2600 642V735','#8c6a44',12)+PA('M2450 620Q2500 590 2520 612Q2540 590 2590 620Z','#fff6e6',ST)
+    +LN('M3010 735V60M3100 735V60','#ffd23f',14)+rng(13,i=>LN(`M3010 ${700-i*52}H3100`,'#e0a81a',10))+T(3055,40,26,s.found?'▲ GARDEN':'?','#7a4fd6')
+    +R(3420,310,540,20,'#c98845',8,ST)+LN('M3440 420H3940','#8a8fa8',10)+[3480,3600,3720,3840].map((x,i)=>PA(`M${x} 440Q${x+40} 460 ${x+80} 440L${x+100} 470L${x+84} 488V590H${x-4}V488L${x-20} 470Z`,i%2?'#7a4fd6':'#25c2b0',ST)+STAR(x+56,500,12,'#ffd23f',S3)).join('')+T(3690,680,28,'TAP FOR A UNIFORM','#3a3560')};
+W.acroof={name:'Rooftop garden',in:'academy',icon:'flowers',pal:['#bfe9ff','#8ddb76'],dc:'#3fae56',wide:2200,far:()=>'',
+  surfaces:[{...FLOOR},{id:'bench',x1:600,x2:900,y:640},{id:'swing',x1:1500,x2:1640,y:620,anim:'swing'}],
+  hots:[{id:'flowers',x:1000,y:560,w:360,h:175,label:'Flower beds: water them'}],doors:[{to:'academy',...BACK,label:'Climb back down the ladder'}],
+  bg:s=>SKY('ac','#8fd3ff','#ffeefa')+C(1700,-80,60,'#ffd23f')+EL(600,-60,100,28,'#fff')+R(0,430,4000,200,'#c9a7ff')+rng(30,i=>R(i*140,330-(i*53)%120,110,300,['#ffb3d5','#9fe8d5','#bfe9ff'][i%3]))+R(0,560,4000,30,'#fff6e6')+rng(40,i=>R(i*90+30,570,14,60,'#e0a81a',4))+R(0,610,4000,180,'#8ddb76')+DR('acroof',s)
+    +R(600,640,300,24,'#c98845',9,ST)+LN('M630 664V735M870 664V735','#8c6a44',12)+R(1000,660,360,75,'#a8683a',16,ST)+rng(7,i=>LN(`M${1036+i*48} 662v-${s.bloom?90+(i%2)*30:30}`,'#3fae56',8)+(s.bloom?rng(6,j=>C(1036+i*48+Math.cos(j)*18,572-(i%2)*30+Math.sin(j)*18,12,['#ff5fa2','#ffd23f','#6fd0ff','#c9a7ff'][i%4]))+C(1036+i*48,572-(i%2)*30,10,'#fff6e6',S3):''))
+    +`<path d="M1460 735L1490 330H1650L1680 735" fill="none" stroke="#7a4fd6" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/><g class="swz" style="${swph()}"><path d="M1520 336V622M1620 336V622" stroke="${INK}" stroke-width="4"/>`+R(1500,620,140,22,'#ff8ac0',8,ST)+'</g>'+XJ('butterfly',1200,330,60,'bob')};}
 /* five more rooms for the pet shop */
 {const PR=(name,icon,wall,fl,ac,title,hots,surf,art)=>({name,in:'petshop',icon,pal:[wall,fl],dc:ac,wide:1800,far:()=>'',
   surfaces:[{...FLOOR},...surf],hots,doors:[{to:'petshop',...BACK,label:'Door back to the pet shop'}],
@@ -4124,6 +4149,7 @@ try{(()=>{
 @keyframes snowf{from{transform:translateY(-40px)}to{transform:translateY(720px)}}.snowf{animation:snowf 6s linear infinite}
 @keyframes claw{0%,100%{transform:translate(0,0)}25%{transform:translate(-24px,0)}55%{transform:translate(-24px,26px)}80%{transform:translate(22px,0)}}.claw.go{animation:claw 2s ease-in-out}@keyframes ride{0%,100%{transform:scaleX(1)}25%{transform:scaleX(.1)}50%{transform:scaleX(-1)}75%{transform:scaleX(-.1)}}.ride{transform-box:fill-box;transform-origin:50% 50%}.ride.go{animation:ride 1s linear 3}@keyframes dancer{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}.dancer{transform-box:fill-box;transform-origin:50% 50%}.dancer.go{animation:dancer .8s ease-in-out 4}
 @keyframes coast{from{offset-distance:0%}to{offset-distance:100%}}.coast{animation:coast 5s ease-in-out}@keyframes bigspin{to{transform:rotate(360deg)}}.bigspin{animation:bigspin 6s linear}
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-220px);opacity:0}}.rise{animation:rise 1.4s linear infinite}
 @keyframes flap{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}.flap{transform-box:fill-box;transform-origin:50% 0;animation:flap .42s ease-in-out infinite}
 @keyframes giftbelt{from{transform:translateX(0)}to{transform:translateX(640px)}}.giftbelt{animation:giftbelt 2.7s linear forwards}
 #tricksbox>*{background:#3d8bff!important;gap:5px!important;padding:8px 18px!important}#tricksbox h2{padding:4px 8px!important;margin:0}#tricksbox .pill{padding:2px 14px}
@@ -5112,6 +5138,11 @@ Object.assign(ACT,{
   'petshop.small':()=>{cyc('petshop','small',3);const k=['hamster','bunny','parrot'][S.st.petshop.small];spawn(k,280+Math.random()*220,OY+640)},
   'petshop.adopt':()=>{tune([659,784,988,1319],130,'sine');sayx(1280,380,'Adopted! Take good care of me.');[0,1,2].forEach(i=>setTimeout(()=>fx(1240+i*40,OY+420,'♥','note'),i*200))},
   'petshop.wash':()=>flip('petshop','wash',800),
+  'academy.potions':()=>{[0,1,2,3,4].forEach(i=>setTimeout(()=>tone(500+i*160,.15,'sine',.1,900+i*200),i*200));spawn('potion',260+Math.random()*560,OY+440);briefly('academy','fizz',3500)},
+  'academy.music':()=>{tune([523,587,659,784,880,784,659,784,1047],260,'triangle');briefly('academy','show',3200)},
+  'academy.ladder':()=>{S.st.academy.found=true;tune([392,523,659,784,1047],110,'sine');save();go('acroof')},
+  'academy.uniform':()=>{tone(880,.15,'triangle',.1,1320);spawn(pick(['acshirt','acskirt']),3460+Math.random()*440,OY+520)},
+  'acroof.flowers':()=>{tone(900,.3,'sine',.08,1500);flip('acroof','bloom',800)},
   'themepark.ride':()=>{if(S.st.themepark.ride)return;[0,1,2,3,4,5,6,7].forEach(i=>setTimeout(()=>tone(300+i*90,.12,'square',.04),i*380));briefly('themepark','ride',5000)},
   'themepark.wheel':()=>{if(S.st.themepark.wheel)return;tune([523,659,784,659,523],300,'triangle');briefly('themepark','wheel',6000)},
   'themepark.floss':()=>{tone(700,.2,'sine',.1,1200);spawn('candyfloss',2100+Math.random()*200,OY+440)},
@@ -5161,7 +5192,7 @@ Object.assign(ACT,{
   [k+'.fridge']:()=>{tone(300,.15,'triangle',.08,500);spawn(pick(['juice','choc','cookie','soda','apple']),1150+Math.random()*100,OY+500)}}));
 [0,1,2,3].forEach(i=>ACT['parlour.tub'+i]=()=>{const s=S.st.parlour;s.scoops=Array.isArray(s.scoops)?s.scoops:[];if(s.scoops.length>=4)s.scoops=[];s.scoops.push(i);tone(500+i*120,.12,'sine',.1,700+i*120);refresh()});
 SCENES.hotelroom.dark=SCENES.hotelroom2.dark=SCENES.viptower.dark=s=>s.night?.25:0;
-SPOT.myhouse=[8,-44];SPOT.themepark=[-26,52];SPOT.rink=[96,68];SPOT.petshop=[22,-27];SPOT.hotel=[78,22];
+SPOT.myhouse=[8,-44];SPOT.academy=[-44,8];SPOT.themepark=[-26,52];SPOT.rink=[96,68];SPOT.petshop=[22,-27];SPOT.hotel=[78,22];
 FAR_EXTRA.rink=['car','bench'];FAR_EXTRA.petshop=['car','flowers'];FAR_EXTRA.hotel=['car','planter'];
 BLD.rink=()=>`<ellipse cx="50" cy="84" rx="44" ry="12" fill="#fff"/><ellipse cx="50" cy="84" rx="38" ry="9" fill="#dff4ff" stroke="#2b2350" stroke-width="1.5"/><path d="M50 70L30 70Q42 56 38 50H46Q36 40 50 22Q64 40 54 50H62Q58 56 70 70Z" fill="#2c8a43" stroke="#2b2350" stroke-width="1.5"/><path d="M50 14l2 5 5 .5-4 3.5 1.2 5-4.2-2.8-4.2 2.8 1.2-5-4-3.5 5-.5z" fill="#ffd23f"/><circle cx="44" cy="44" r="2.5" fill="#e5484d"/><circle cx="56" cy="58" r="2.5" fill="#6fd0ff"/><circle cx="46" cy="62" r="2.5" fill="#ffd23f"/>`;
 BLD.petshop=()=>`<rect x="8" y="88" width="84" height="8" rx="2" fill="#dccfb8"/><rect x="16" y="42" width="68" height="48" rx="3" fill="#fff4d6"/><path d="M10 46H90L84 30H16Z" fill="#ff8a3d"/><rect x="22" y="56" width="30" height="24" rx="3" fill="#bfe9ff"/><rect x="60" y="58" width="16" height="32" rx="2" fill="#7a4fd6"/><ellipse cx="37" cy="72" rx="7" ry="6" fill="#c98845"/><circle cx="30" cy="63" r="3" fill="#c98845"/><circle cx="37" cy="60" r="3" fill="#c98845"/><circle cx="44" cy="63" r="3" fill="#c98845"/>`;
