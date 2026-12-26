@@ -3728,7 +3728,7 @@ $('#goR').addEventListener('click',()=>{camV=0;slide(camT+VW*.7)});
 /* nothing in the travel bag may sit on top of something else, or it looks as if it has vanished */
 function bagSpread(){
   const a=S.ents.filter(e=>e.scene==='tray'&&!e.on&&!e.drag&&!e.gone).sort((p,q)=>p.x-q.x),n=a.length;if(n<2)return;
-  const lo=60,hi=Math.max(60,VW-60),gap=Math.min(94,(hi-lo)/(n-1));
+  const lo=60,hi=Math.max(60,VW-60),gap=Math.min(24,(hi-lo)/(n-1));
   a.forEach((e,i)=>e.x=Math.max(clamp(e.x,lo,hi),i?a[i-1].x+gap:lo));
   a[n-1].x=Math.min(a[n-1].x,hi);for(let i=n-2;i>=0;i--)a[i].x=Math.min(a[i].x,a[i+1].x-gap);
 }
