@@ -3251,7 +3251,7 @@ function place(e){
   n.style.transform=`translate(${e.scene==='tray'?cam+clamp(e.x,50,Math.max(50,VW-50)):e.x}px,${e.y}px)`;
   n.style.zIndex=e.drag?8000:Math.round(e.y)+(e.t==='item'?1:0)+(e.scene==='tray'?1000:0);
   const k=e.t==='char'?SIZES[look(e).size]||1:1;
-  b.style.transform=(e.lying?'translate(118px,-62px) rotate(-90deg) ':'')+(e.drag?`scale(${1.08*k}) rotate(-4deg)`:`scale(${(e.scene==='tray'?.5:1)*k})`);
+  b.style.transform=(e.lying?'translate(118px,-62px) rotate(-90deg) ':'')+(e.drag?`scale(${1.08*k}) rotate(-4deg)`:`scale(${(e.scene==='tray'?(e.t==='item'?.8:.5):1)*k})`);
 }
 function renderEnts(){if(VW>200)bagSpread();layer.innerHTML='';nodes.clear();for(const e of S.ents)if(visible(e))add(e,layer)}
 function redraw(e){const n=nodes.get(e.id);if(!n)return;const a=n.querySelector('.art');if(a)a.outerHTML=e.t==='char'?charSVG(e):e.kind==='bpx'?bpxSVG(e):itemSVG(e.kind)}
@@ -3562,7 +3562,7 @@ $('#goR').addEventListener('click',()=>{camV=0;slide(camT+VW*.7)});
 /* nothing in the travel bag may sit on top of something else, or it looks as if it has vanished */
 function bagSpread(){
   const a=S.ents.filter(e=>e.scene==='tray'&&!e.on&&!e.drag&&!e.gone).sort((p,q)=>p.x-q.x),n=a.length;if(n<2)return;
-  const lo=60,hi=Math.max(60,VW-60),gap=Math.min(78,(hi-lo)/(n-1));
+  const lo=60,hi=Math.max(60,VW-60),gap=Math.min(94,(hi-lo)/(n-1));
   a.forEach((e,i)=>e.x=Math.max(clamp(e.x,lo,hi),i?a[i-1].x+gap:lo));
   a[n-1].x=Math.min(a[n-1].x,hi);for(let i=n-2;i>=0;i--)a[i].x=Math.min(a[i].x,a[i+1].x-gap);
 }
@@ -4483,9 +4483,10 @@ function openPack(p){
   const nm=p.kind==='suitcase'?'Suitcase':p.kind==='carrier'?'Pet carrier':/^bigcase/.test(p.kind)||p.kind==='pencilcase'?'Pencil case':'Backpack';
   const m=modal('packbox',`<h2>${nm}</h2><p>${L.length?(L.length===1?'1 thing is':L.length+' things are')+' inside. Tap one to take it out.':'It is empty. Drop things on it to put them in.'}</p>
     <div class="xrow">${L.map(e=>`<button class="xit" data-e="${e.id}" aria-label="Take out ${e.kind}">${isvg(e.kind)}</button>`).join('')}</div>
-    <div class="grow">${L.length>1?'<button class="pill" data-all="1">Take everything out</button>':''}<button class="pill" data-x="1">Close it</button></div>`);
+    <div class="grow">${p.scene==='tray'?'<button class="pill" data-out="1">Take the '+nm.toLowerCase()+' out of the travel bag</button>':''}${L.length>1?'<button class="pill" data-all="1">Take everything out</button>':''}<button class="pill" data-x="1">Close it</button></div>`);
   m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
     if(t.dataset.e||t.dataset.all){const out=t.dataset.all?L:L.filter(e=>e.id===t.dataset.e);out.forEach((e,i)=>takeOut(p,e,i));renderEnts();out.forEach(e=>{if(e.scene!=='tray')settle(e)});tone(700,.1,'sine',.1,1000);save();if(t.dataset.all)m.hidden=true;else openPack(p)}
+    else if(t.dataset.out){m.hidden=true;p.scene=S.cur;p.surf=null;p.x=cam+VW/2;p.y=OY+500;renderEnts();animate(p,'pop');settle(p);tone(700,.1,'sine',.1,1000);save()}
     else{m.hidden=true;tone(400,.1,'sine',.1,300)}};
   tone(500,.1,'sine',.1,800);
 }
