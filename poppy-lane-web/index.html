@@ -1502,7 +1502,7 @@ function fresh(){
    ['cup','cafe',470,'shelf'],['cup','cafe',540,'shelf'],['donut','cafe',700,'shelf'],['cupcake','cafe',840,'shelf'],['pizza','cafe',1180,'table'],['apple','cafe',1400,'table'],['toast','cafe',720,'counter'],
    ['icecream','park',950,'cart'],['duck','park',1210,'floor'],['guitar','park',1480,'picnic'],['donut','park',1330,'picnic'],['ball','park',430,'floor'],['watermelon','park',180,'deck']
   ].forEach(a=>it(...a));
-  extra(s);extra3(s);extra4(s);extra5(s);extra6(s);extra7(s);extra8(s);extra9(s);extra10(s);extra11(s);extra12(s);extra13(s);extra14(s);extra15(s);extra16(s);extra17(s);extra18(s);extra19(s);extra20(s);extra21(s);
+  extra(s);extra3(s);extra4(s);extra5(s);extra6(s);extra7(s);extra8(s);extra9(s);extra10(s);extra11(s);extra12(s);extra13(s);extra14(s);extra15(s);extra16(s);extra17(s);extra18(s);extra19(s);extra20(s);extra21(s);extra22(s);
   return s;
 }
 const DEF2={salon:{tap:false},shop:{},beach:{castle:1}};
@@ -2422,6 +2422,7 @@ function extra17(s){
   s.pack=17;
 }
 /* ---------- the high school, backpacks you can make and fill, and the Pipkins: seven little creatures to find ---------- */
+const CUBDEF=[['#ffe0ee','#ff5fa2','heart'],['#dff7f0','#25c2b0','cloud'],['#ece0ff','#7a4fd6','star'],['#fff3c4','#e0a81a','crown'],['#dff1ff','#3d8bff','rainbow'],['#ffe6d6','#ff8a3d','flower'],['#e6dcff','#5a37b0','moon'],['#fff0f8','#ff8ac0','sparkle']];
 const BPC=['#ff8ac0','#9fe8d5','#c9a7ff','#ffd23f','#6fd0ff','#3a3560'],BPB=['star','heart','flower','moon','bolt','crown'];
 const BPBADGE=(b,c)=>({star:`<path d="M38 50l4 8 9 1-6.5 6 1.6 9-8.1-4.4-8.1 4.4 1.6-9-6.5-6 9-1z" fill="#ffd23f" stroke-width="2"/>`,heart:`<path d="${heart(38,56,1.3)}" fill="#ff5fa2" stroke-width="2"/>`,
   flower:[0,72,144,216,288].map(a=>`<circle cx="38" cy="53" r="6" fill="#fff" stroke-width="2" transform="rotate(${a} 38 62)"/>`).join('')+`<circle cx="38" cy="62" r="5" fill="#ffd23f" stroke-width="2"/>`,
@@ -2429,6 +2430,16 @@ const BPBADGE=(b,c)=>({star:`<path d="M38 50l4 8 9 1-6.5 6 1.6 9-8.1-4.4-8.1 4.4
   crown:`<path d="M26 72L24 54l8 8 6-12 6 12 8-8-2 18z" fill="#ffd23f" stroke-width="2"/>`}[b]);
 BPC.forEach((c,ci)=>BPB.forEach((b,bi)=>{ITEMS['bp'+ci+bi]={w:76,h:88,type:'back',by:-64,pack:1,svg:`<path d="M28 12Q28 3 38 3Q48 3 48 12" fill="none" stroke-width="5"/><path d="M10 32Q10 12 38 12Q66 12 66 32V78Q66 86 58 86H18Q10 86 10 78Z" fill="${c}"/><path d="M16 30Q38 20 60 30" fill="none" stroke="#fff6e6" stroke-width="3" stroke-dasharray="4 4"/><path d="M18 50Q18 44 24 44H52Q58 44 58 50V74Q58 80 52 80H24Q18 80 18 74Z" fill="#fff6e6" fill-opacity=".85"/>${BPBADGE(b,c)}<circle cx="38" cy="34" r="4" fill="#ffd23f" stroke-width="2"/>`}}));
 ITEMS.backpack.pack=1;
+const BPX={c:['#ff8ac0','#9fe8d5','#c9a7ff','#ffd23f','#6fd0ff','#3a3560','#ff8a3d','#5fd068','#e5484d','#fff6fb'],pc:['#fff6e6','#ffb3d5','#bfe9ff','#fff3b0','#d9c9ff','#c9f5c0','#3a3560','#ffd23f'],
+  b:['star','heart','flower','moon','bolt','crown','none'],pt:['plain','dots','stripes','hearts'],ch:['none','heart','star','pom'],top:['plain','bunny','cat','bow','crown'],st:['#fff6e6','#ffd23f','#ff5fa2','#3d8bff','#2b2350']};
+const bpxArt=d=>{d=Object.assign({c:0,pc:0,b:0,pt:0,ch:0,top:0,st:0},d);const c=BPX.c[d.c%10],pc=BPX.pc[d.pc%8],sc=BPX.st[d.st%5],b=BPX.b[d.b%7],pt=BPX.pt[d.pt%4],ch=BPX.ch[d.ch%4],tp=BPX.top[d.top%5];
+  return ({bunny:`<path d="M24 16Q18 -8 28 -6Q34 2 32 16ZM52 16Q58 -8 48 -6Q42 2 44 16Z" fill="${c}"/>`,cat:`<path d="M16 22L18 2L34 14ZM60 22L58 2L42 14Z" fill="${c}"/>`,bow:`<path d="M38 8L20 -2V16ZM38 8L56 -2V16Z" fill="#ff5fa2"/><circle cx="38" cy="8" r="5" fill="#ff8ac0"/>`,crown:`<path d="M24 12L22 -4L32 4L38 -8L44 4L54 -4L52 12Z" fill="#ffd23f"/>`,plain:`<path d="M28 12Q28 3 38 3Q48 3 48 12" fill="none" stroke-width="5"/>`})[tp]
+    +`<path d="M12 30Q4 50 12 76M64 30Q72 50 64 76" fill="none" stroke="${INK}" stroke-width="9"/><path d="M12 30Q4 50 12 76M64 30Q72 50 64 76" fill="none" stroke="${sc}" stroke-width="5"/><path d="M10 32Q10 12 38 12Q66 12 66 32V78Q66 86 58 86H18Q10 86 10 78Z" fill="${c}"/>`
+    +({dots:[[20,24],[34,20],[50,22],[58,34],[16,40],[60,60],[14,62]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff" fill-opacity=".8" stroke="none"/>`).join(''),stripes:[20,30,40,50].map(x=>`<path d="M${x} 14V44" stroke="#fff" stroke-opacity=".6" stroke-width="4" fill="none"/>`).join(''),hearts:[[20,26],[38,22],[56,28]].map(([x,y])=>`<path d="${heart(x,y,.5)}" fill="#fff" fill-opacity=".85" stroke="none"/>`).join(''),plain:''})[pt]
+    +`<path d="M16 34Q38 26 60 34" fill="none" stroke="${sc}" stroke-width="3" stroke-dasharray="4 4"/><path d="M18 50Q18 44 24 44H52Q58 44 58 50V74Q58 80 52 80H24Q18 80 18 74Z" fill="${pc}"/>${b==='none'?'':BPBADGE(b)}<circle cx="38" cy="36" r="4" fill="#ffd23f" stroke-width="2"/>`
+    +({heart:`<path d="M62 40q8 4 6 12" fill="none" stroke-width="2"/><path d="${heart(68,56,.8)}" fill="#ff5fa2" stroke-width="2"/>`,star:`<path d="M62 40q8 4 6 12" fill="none" stroke-width="2"/><path d="M68 52l2 4.4 4.8.5-3.6 3.2 1 4.7-4.2-2.4-4.2 2.4 1-4.7-3.6-3.2 4.8-.5z" fill="#ffd23f" stroke-width="2"/>`,pom:`<path d="M62 40q8 4 6 10" fill="none" stroke-width="2"/><circle cx="68" cy="58" r="8" fill="#fff" stroke-width="2"/><circle cx="64" cy="54" r="4" fill="#fff" stroke-width="2"/><circle cx="72" cy="54" r="4" fill="#fff" stroke-width="2"/>`,none:''})[ch]};
+ITEMS.bpx={w:80,h:96,type:'back',by:-64,pack:1,svg:`<g transform="translate(0 8)">${bpxArt({})}</g>`};
+const bpxSVG=e=>`<svg class="art" viewBox="0 -8 80 96" width="80" height="96" style="left:-40px;top:-96px">${G(bpxArt(e.d))}</svg>`;
 Object.assign(ITEMS,{
   pompom:{w:72,h:72,type:'toy',hop:1,s:[1400,.08,'triangle',.05,1900],svg:rng(10,i=>`<path d="M36 36L${36+30*Math.cos(i*.628)} ${36+30*Math.sin(i*.628)}" stroke="${i%2?'#ff5fa2':'#ffd23f'}" stroke-width="9" fill="none"/>`)+`<circle cx="36" cy="36" r="10" fill="#ff8ac0"/>`},
   keycard:{w:60,h:42,type:'toy',svg:`<rect x="4" y="4" width="52" height="34" rx="6" fill="#c9a7ff"/><rect x="10" y="10" width="14" height="12" rx="3" fill="#ffd23f" stroke-width="2"/><path d="M30 14h20M30 22h14M10 30h40" stroke="#fff6e6" stroke-width="3" fill="none"/>`},
@@ -2468,7 +2479,7 @@ const BATH=(key,name,parent,wall,tile,trim,card)=>({name,in:parent,icon:'toothbr
 const HS={
 highschool:{name:'High school',icon:'bp05',pal:['#ffeef6','#d9b98f'],dc:'#7a4fd6',wide:3420,
   surfaces:[{...FLOOR},{id:'cub1',x1:150,x2:690,y:440},{id:'cub2',x1:150,x2:690,y:600},{id:'maker',x1:770,x2:1010,y:600},{id:'tr1',x1:1480,x2:1820,y:430},{id:'tr2',x1:1480,x2:1820,y:580},{id:'bench',x1:2900,x2:3120,y:650}],
-  hots:[{id:'maker',x:780,y:330,w:220,h:250,label:'Backpack maker: make your own backpack'},{id:'bell',x:2950,y:170,w:120,h:130,label:'School bell: ring it'}],
+  hots:[0,1,2,3,4,5,6,7].map(j=>({id:'cubby'+j,x:162+(j%4)*136,y:j<4?246:462,w:104,h:j<4?96:44,label:'Cubby '+(j+1)+': decorate it your way'})).concat([{id:'maker',x:780,y:330,w:220,h:250,label:'Backpack maker: make your own backpack'},{id:'bell',x:2950,y:170,w:120,h:130,label:'School bell: ring it'}]),
   doors:[{to:'hsclass',x:1060,y:316,w:140,h:324,label:'Door to the classroom'},{to:'hsart',x:1260,y:316,w:140,h:324,label:'Door to the art room'},{to:'hsgym',x:1900,y:316,w:140,h:324,label:'Door to the gym'},{to:'hscafe',x:2100,y:316,w:140,h:324,label:'Door to the lunch room'},
     {to:'hsbath',x:2340,y:316,w:140,h:324,label:'Door to the bathroom'},{to:'hsup',x:2620,y:316,w:140,h:324,label:'Elevator: go upstairs',art:false},{to:'hsrecess',x:3190,y:316,w:140,h:324,label:'Door to the recess grounds'}],
   far:()=>'',
@@ -2476,19 +2487,20 @@ highschool:{name:'High school',icon:'bp05',pal:['#ffeef6','#d9b98f'],dc:'#7a4fd6
     /* princess cubbies: eight fluffy cubbies, no two alike, each with gems and a little fluffy statue */
     +SIGN(420,'CUBBIES','#ff5fa2',220)+PA('M330 200L360 160L390 190L420 150L450 190L480 160L510 200Z','#ffd23f',ST)+C(420,150,8,'#ff5fa2',S3)
     +R(130,200,580,535,'#ffd9ec',26,ST)+R(144,214,552,504,'#fff6fb',16)
-    +[['#ffe0ee','#ff5fa2','heart'],['#dff7f0','#25c2b0','cloud'],['#ece0ff','#7a4fd6','star'],['#fff3c4','#e0a81a','crown'],['#dff1ff','#3d8bff','rainbow'],['#ffe6d6','#ff8a3d','flower'],['#e6dcff','#5a37b0','moon'],['#fff0f8','#ff8ac0','sparkle']].map(([bgc,ac,m],j)=>{
-      const x=150+(j%4)*136,y=j<4?236:458,w=128,h=j<4?204:142,cx=x+w/2,my=y+(j<4?52:34),gc=['#6fd0ff','#ff5fa2','#ffd23f','#5fd068','#c9a7ff'];
-      return R(x,y,w,h,bgc,16,S3)
-        +({heart:PA(heart(cx,my,2.2),ac,S3),cloud:EL(cx,my+6,34,14,'#fff',S3)+C(cx-12,my-4,14,'#fff',S3)+C(cx+10,my-8,17,'#fff',S3),star:STAR(cx,my,24,ac,S3)+STAR(cx-34,my+16,9,'#ffd23f')+STAR(cx+34,my-14,9,'#ffd23f'),
+    +CUBDEF.map((D,j)=>{const U=Object.assign({bg:D[0],ac:D[1],m:D[2],g:j},(s.cub||[])[j]),bgc=U.bg,ac=U.ac,m=U.m,tall=((s.cub||[])[j%4]||{}).long;if(tall&&j>3)return '';
+      const x=150+(j%4)*136,y=j<4?236:458,w=128,h=tall?364:j<4?204:142,cx=x+w/2,my=y+(j<4?52:34),gc=['#6fd0ff','#ff5fa2','#ffd23f','#5fd068','#c9a7ff'];
+      const pat={dots:rng(12,i=>C(x+18+(i%4)*31,y+36+Math.floor(i/4)*44,5,ac,'opacity=".35"')),stripes:rng(4,i=>R(x+10+i*30,y+4,14,h-8,ac,6,'opacity=".22"')),stars:rng(6,i=>STAR(x+22+(i%3)*42,y+44+Math.floor(i/3)*62,7,ac,'opacity=".4"')),hearts:rng(6,i=>PA(heart(x+22+(i%3)*42,y+44+Math.floor(i/3)*62,.7),ac,'opacity=".4"'))}[U.p]||'';
+      return R(x,y,w,h,bgc,16,S3)+pat+(U.li?rng(6,i=>C(x+14+i*20,y+26+(i%2)*6,5,['#ff5fa2','#ffd23f','#6fd0ff','#5fd068'][i%4],'class="flick" '+S3)):'')
+        +(({heart:PA(heart(cx,my,2.2),ac,S3),cloud:EL(cx,my+6,34,14,'#fff',S3)+C(cx-12,my-4,14,'#fff',S3)+C(cx+10,my-8,17,'#fff',S3),star:STAR(cx,my,24,ac,S3)+STAR(cx-34,my+16,9,'#ffd23f')+STAR(cx+34,my-14,9,'#ffd23f'),
           crown:PA(`M${cx-28} ${my+18}L${cx-32} ${my-12}L${cx-14} ${my+2}L${cx} ${my-22}L${cx+14} ${my+2}L${cx+32} ${my-12}L${cx+28} ${my+18}Z`,'#ffd23f',S3),
           rainbow:['#e5484d','#ffd23f','#5fd068','#6fd0ff'].map((c,i)=>LN(`M${cx-34+i*7} ${my+18}Q${cx} ${my-34+i*12} ${cx+34-i*7} ${my+18}`,c,7)).join(''),
           flower:rng(6,i=>`<circle cx="${cx}" cy="${my-14}" r="10" fill="#fff" stroke="${INK}" stroke-width="2.5" transform="rotate(${i*60} ${cx} ${my})"/>`)+C(cx,my,9,'#ffd23f',S3),
-          moon:PA(`M${cx+10} ${my-24}a26 26 0 1 0 14 42a21 21 0 0 1 -14 -42z`,'#fff3b0',S3)+STAR(cx-30,my-10,8,'#fff'),sparkle:[[-26,-8,14],[10,-14,20],[30,12,11]].map(([dx,dy,r])=>STAR(cx+dx,my+dy,r,ac,S3)).join('')})[m]
+          moon:PA(`M${cx+10} ${my-24}a26 26 0 1 0 14 42a21 21 0 0 1 -14 -42z`,'#fff3b0',S3)+STAR(cx-30,my-10,8,'#fff'),sparkle:[[-26,-8,14],[10,-14,20],[30,12,11]].map(([dx,dy,r])=>STAR(cx+dx,my+dy,r,ac,S3)).join('')})[m]||'')
         +rng(5,i=>C(x+14+i*25,y+4,15,'#fff',`stroke="${ac}" stroke-width="2.5"`))
-        +rng(3,i=>PA(`M${x+30+i*34} ${y-4}l9 9l-9 12l-9 -12z`,gc[(j+i)%5],`stroke="${INK}" stroke-width="2.5"`))
-        +R(x+w-30,y+h-14,22,8,'#ffd23f',3,`stroke="${INK}" stroke-width="2"`)+rng(8,i=>C(x+w-19+11*Math.cos(i*.785),y+h-27+11*Math.sin(i*.785),5,'#fff',`stroke="${ac}" stroke-width="2"`))+C(x+w-19,y+h-27,11,'#fff')
-        +PA(`M${x+w-27} ${y+h-36}l2 -9l5 7zM${x+w-11} ${y+h-36}l-2 -9l-5 7z`,'#fff',`stroke="${ac}" stroke-width="2"`)+C(x+w-23,y+h-29,1.8,INK)+C(x+w-15,y+h-29,1.8,INK)+PA(`M${x+w-19} ${y+h-25}l4 4l-4 5l-4 -5z`,gc[(j+2)%5],`stroke="${INK}" stroke-width="1.5"`)}).join('')
-    +[440,600].map(y=>R(146,y,548,14,'#ffb3d5',6)+FLUFF(146,y+8,548)).join('')+R(146,716,548,19,'#ffb3d5',6)
+        +rng(3,i=>PA(`M${x+30+i*34} ${y-4}l9 9l-9 12l-9 -12z`,gc[(U.g+i)%5],`stroke="${INK}" stroke-width="2.5"`))
+        +(U.st===0?'':R(x+w-30,y+h-14,22,8,'#ffd23f',3,`stroke="${INK}" stroke-width="2"`)+rng(8,i=>C(x+w-19+11*Math.cos(i*.785),y+h-27+11*Math.sin(i*.785),5,'#fff',`stroke="${ac}" stroke-width="2"`))+C(x+w-19,y+h-27,11,'#fff')
+        +PA(`M${x+w-27} ${y+h-36}l2 -9l5 7zM${x+w-11} ${y+h-36}l-2 -9l-5 7z`,'#fff',`stroke="${ac}" stroke-width="2"`)+C(x+w-23,y+h-29,1.8,INK)+C(x+w-15,y+h-29,1.8,INK)+PA(`M${x+w-19} ${y+h-25}l4 4l-4 5l-4 -5z`,gc[(U.g+2)%5],`stroke="${INK}" stroke-width="1.5"`))}).join('')
+    +[0,1,2,3].map(c=>((s.cub||[])[c]||{}).long?LN(`M${160+c*136} 446H${268+c*136}`,INK,7)+LN(`M${160+c*136} 446H${268+c*136}`,'#ffd23f',4)+rng(3,i=>LN(`M${182+c*136+i*32} 446v10q0 8 -8 8`,'#e0a81a',4)):R(146+c*136,440,c===3?140:136,14,'#ffb3d5',6)+FLUFF(146+c*136,448,136)).join('')+R(146,600,548,14,'#ffb3d5',6)+FLUFF(146,608,548)+R(146,716,548,19,'#ffb3d5',6)
     /* the most beautiful backpack of all, in its own cubby */
     +`<g transform="translate(576 508) scale(1.22)">${G(`<path d="M28 12Q28 3 38 3Q48 3 48 12" fill="none" stroke-width="5"/><path d="M10 32Q10 12 38 12Q66 12 66 32V78Q66 86 58 86H18Q10 86 10 78Z" fill="#c9a7ff"/><path d="M10 40Q38 30 66 40" fill="none" stroke="#ffd23f" stroke-width="4"/><path d="M18 52Q18 46 24 46H52Q58 46 58 52V74Q58 80 52 80H24Q18 80 18 74Z" fill="#ff8ac0"/><path d="M38 52l8 8l-8 12l-8 -12z" fill="#6fd0ff" stroke-width="2"/><path d="M22 60l4 4l-4 6l-4 -6zM54 60l4 4l-4 6l-4 -6z" fill="#ffd23f" stroke-width="1.5"/><path d="M38 20l2.4 5 5.4.7-4 3.7 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.7 5.4-.7z" fill="#ffd23f" stroke-width="2"/>`)}</g>`+STAR(588,520,9,'#fff',S3)+STAR(668,596,8,'#fff',S3)+STAR(676,530,6,'#ffd23f')
     /* backpack maker */
@@ -2502,7 +2514,11 @@ highschool:{name:'High school',icon:'bp05',pal:['#ffeef6','#d9b98f'],dc:'#7a4fd6
     +(s.open==='hsup'?R(2620,316,140,324,'#fff1dc')+R(2620,316,26,324,'#c3ccdf',0,S3)+R(2734,316,26,324,'#c3ccdf',0,S3):R(2620,316,70,324,'#c3ccdf',0,S3)+R(2690,316,70,324,'#c3ccdf',0,S3))+C(2800,470,10,'#ffd23f',S3)+T(2690,700,0,'','')
     /* bell and bench */
     +PA('M2960 280Q2960 200 3010 200Q3060 200 3060 280Z','#ffd23f',ST)+R(2946,276,128,16,'#e0a81a',8,S3)+C(3010,300,10,'#e0a81a',S3)+LN('M3010 200V176',INK,6)
-    +LN('M2930 672V735M3090 672V735','#a8683a',12)+R(2900,650,220,24,'#e7a566',10,ST)+R(3170,236,180,56,'#3fae56',14)+T(3260,274,26,'RECESS','#fff6e6')},
+    +LN('M2930 672V735M3090 672V735','#a8683a',12)+R(2900,650,220,24,'#e7a566',10,ST)+R(3170,236,180,56,'#3fae56',14)+T(3260,274,26,'RECESS','#fff6e6'),
+  fg:s=>CUBDEF.map((D,j)=>{const U=Object.assign({ac:D[1]},(s.cub||[])[j]),tall=((s.cub||[])[j%4]||{}).long;if(tall&&j>3)return '';const x=150+(j%4)*136,y=j<4?236:458,w=128,h=tall?364:j<4?204:142;
+    return U.d==='glass'?R(x+3,y+30,w-6,h-30,'#bfe9ff',10,`opacity=".38" stroke="${INK}" stroke-width="3"`)+LN(`M${x+20} ${y+h-30}L${x+50} ${y+50}`,'#fff',6,'opacity=".7"')+C(x+w-16,y+h/2+16,6,'#ffd23f',S3)
+      :U.d==='curtain'?PA(`M${x+2} ${y+28}H${x+44}Q${x+30} ${y+h*.6} ${x+2} ${y+h-4}Z`,U.ac,S3)+PA(`M${x+w-2} ${y+28}H${x+w-44}Q${x+w-30} ${y+h*.6} ${x+w-2} ${y+h-4}Z`,U.ac,S3)+C(x+16,y+h*.62,6,'#ffd23f',S3)+C(x+w-16,y+h*.62,6,'#ffd23f',S3)
+      :U.d==='door'?R(x+3,y+30,w-6,h-30,U.ac,10,S3)+R(x+16,y+44,w-32,h-62,'#fff',8,'opacity=".25"')+C(x+w-18,y+h/2+16,7,'#ffd23f',S3):''}).join('')},
 hsup:{name:'Upstairs hall',in:'highschool',icon:'tome0',pal:['#fff1dc','#c9a27a'],dc:'#9aa7c7',
   surfaces:[{...FLOOR},{id:'b1',x1:1220,x2:1640,y:400},{id:'b2',x1:1220,x2:1640,y:540},{id:'b3',x1:1220,x2:1640,y:680},{id:'sofa',x1:260,x2:500,y:650}],
   hots:[{id:'window',x:270,y:150,w:220,h:230,label:'Window: day or night'}],
@@ -2627,7 +2643,7 @@ function extra18(s){
   ch('hsclass',440,'floor',5,{},'tiara');ch('hsclass',750,'floor',18,{},'crown');ch('hsclass',1060,'floor',9,{size:0},'tiara');ch('hsclass',1240,'floor',22,{},'crown','glasses');
   ch('hsart',560,'floor',15,{});ch('hscafe',500,'floor',2,{},'chefhat');ch('hscafe',1060,'bench1',20,{size:0});ch('hsgym',820,'mat',7,{});ch('hsgym',380,'st1',16,{},'cap');
   ch('hsoffice',800,'chair',11,{},'glasses');ch('hshang',820,'sofa',23,{},'sunglasses');
-  [['bp01','highschool',215,'cub1'],['bp23','highschool',350,'cub1'],['bp35','highschool',487,'cub1'],['bp52','highschool',622,'cub1'],['bp44','highschool',215,'cub2'],['bp13','highschool',487,'cub2'],['trophy','highschool',1540,'tr1'],['trophy','highschool',1700,'tr1'],['ball','highschool',1560,'tr2'],['gradcap','highschool',1740,'tr2'],
+  [['trophy','highschool',1540,'tr1'],['trophy','highschool',1700,'tr1'],['ball','highschool',1560,'tr2'],['gradcap','highschool',1740,'tr2'],
    ['storybook','hsup',1300,'b1'],['globe','hsup',1500,'b1'],['book','hsup',1340,'b2'],['storybook','hsup',1560,'b2'],['teddy','hsup',380,'sofa'],
    ['notebook','hsclass',400,'d1'],['pencil','hsclass',500,'d1'],['notebook','hsclass',720,'d2'],['pencilcase','hsclass',800,'d2'],['laptop','hsclass',1060,'d3'],['apple','hsclass',1340,'teacher'],['globe','hsclass',1520,'teacher'],
    ['crayons','hsart',1180,'a1'],['markers','hsart',1300,'a1'],['paintpot','hsart',1420,'a1'],['palette','hsart',1540,'a1'],['pencil','hsart',1180,'a2'],['stickers','hsart',1280,'a2'],['paintpot','hsart',1400,'a2'],['eraser','hsart',1520,'a2'],['notebook','hsart',1200,'a3'],['crayons','hsart',1340,'a3'],['palette','hsart',330,'table'],['paintpot','hsart',460,'table'],
@@ -2907,6 +2923,11 @@ function extra21(s){
   grow(chars('hsclass').find(c=>wears(c,'glasses')));grow(chars('hotel').find(c=>wears(c,'tophat')));grow(chars('pizzeria').find(c=>wears(c,'chefhat')));grow(chars('diner').find(c=>wears(c,'chefhat')));grow(chars('petshop').find(c=>c.look.size!==0));
   s.pack=21;
 }
+/* pack 22: the cubbies start empty so everyone makes their own backpack; a ready-made one is taken away only if it is still in its cubby and has nothing inside */
+function extra22(s){
+  s.ents=s.ents.filter(e=>!(e.t==='item'&&/^bp\d\d$/.test(e.kind)&&e.scene==='highschool'&&(e.surf==='cub1'||e.surf==='cub2')&&!e.on&&!s.ents.some(o=>o.inPack===e.id)));
+  s.pack=22;
+}
 let S;
 /* lands the player made are places too, so they are set up before the saved game is checked */
 try{const j0=JSON.parse(localStorage.getItem(KEY));if(j0&&Array.isArray(j0.lands))j0.lands.slice(0,6).forEach(L=>{try{if(L&&/^L\d+$/.test(L.id)&&!SCENES[L.id])addLand(L)}catch(e){}})}catch(e){}
@@ -2933,6 +2954,7 @@ if(S.pack<18)extra18(S);
 if(S.pack<19)extra19(S);
 if(S.pack<20)extra20(S);
 if(S.pack<21)extra21(S);
+if(S.pack<22)extra22(S);
 for(const k in SCENES){S.st[k]=S.st[k]||{};delete S.st[k].open}
 /* home-made lands and friends' names ride along in the saved game; a land that is not in it is not a place */
 S.lands=(Array.isArray(S.lands)?S.lands:[]).filter(L=>L&&SCENES[L.id]&&SCENES[L.id].land).slice(0,6);
@@ -3180,7 +3202,7 @@ function renderBG(){
 function mk(e){
   const n=document.createElement('div');n.className='ent';n.dataset.id=e.id;
   const I=ITEMS[e.kind];
-  n.innerHTML=`<div class="body"><div class="anim${e.drag?'':e.bounce?' boing':e.swim?' bob':e.anim?' '+e.anim:''}"${!e.drag&&e.anim==='rock'?` style="${ph()}"`:!e.drag&&/^swing/.test(e.anim||'')?` style="${swph()}"`:!e.drag&&e.anim==='dance'?` style="--dd:-${(parseInt(e.id.slice(1))*733)%4000}ms"`:''}>${e.t==='char'?charSVG(e)+'<div class="hit" style="left:-70px;top:-250px;width:140px;height:250px"></div>':itemSVG(e.kind)+`<div class="hit" style="left:${-I.w/2-8}px;top:${-I.h-8}px;width:${I.w+16}px;height:${I.h+16}px"></div>`}</div></div>`;
+  n.innerHTML=`<div class="body"><div class="anim${e.drag?'':e.bounce?' boing':e.swim?' bob':e.anim?' '+e.anim:''}"${!e.drag&&e.anim==='rock'?` style="${ph()}"`:!e.drag&&/^swing/.test(e.anim||'')?` style="${swph()}"`:!e.drag&&e.anim==='dance'?` style="--dd:-${(parseInt(e.id.slice(1))*733)%4000}ms"`:''}>${e.t==='char'?charSVG(e)+'<div class="hit" style="left:-70px;top:-250px;width:140px;height:250px"></div>':(e.kind==='bpx'?bpxSVG(e):itemSVG(e.kind))+`<div class="hit" style="left:${-I.w/2-8}px;top:${-I.h-8}px;width:${I.w+16}px;height:${I.h+16}px"></div>`}</div></div>`;
   return n;
 }
 function add(e,parent){
@@ -3202,7 +3224,7 @@ function place(e){
   b.style.transform=(e.lying?'translate(118px,-62px) rotate(-90deg) ':'')+(e.drag?`scale(${1.08*k}) rotate(-4deg)`:`scale(${(e.scene==='tray'?.5:1)*k})`);
 }
 function renderEnts(){layer.innerHTML='';nodes.clear();for(const e of S.ents)if(visible(e))add(e,layer)}
-function redraw(e){const n=nodes.get(e.id);if(!n)return;const a=n.querySelector('.art');if(a)a.outerHTML=e.t==='char'?charSVG(e):itemSVG(e.kind)}
+function redraw(e){const n=nodes.get(e.id);if(!n)return;const a=n.querySelector('.art');if(a)a.outerHTML=e.t==='char'?charSVG(e):e.kind==='bpx'?bpxSVG(e):itemSVG(e.kind)}
 function animate(e,cls){const n=nodes.get(e.id);if(!n)return;const a=n.querySelector('.anim');a.classList.remove(cls);void a.offsetWidth;a.classList.add(cls)}
 function fx(x,y,t,cls,dx){const s=document.createElement('span');s.className='fx '+cls;s.textContent=t;s.style.left=x+'px';s.style.top=y+'px';if(dx!=null)s.style.setProperty('--dx',dx+'px');fxL.appendChild(s);setTimeout(()=>s.remove(),1700)}
 function refresh(){renderBG();renderEnts();save()}
@@ -4376,16 +4398,40 @@ document.head.insertAdjacentHTML('beforeend',`<style>.xbox{position:absolute;ins
 .xit svg,.xsw svg{width:100%;height:100%}#dcv{background:#fff;border:4px solid #2b2350;border-radius:14px;touch-action:none;width:100%;max-width:480px;cursor:crosshair}
 .xpip{width:92px;border:0;background:none;cursor:pointer;font:inherit;color:inherit;font-weight:800;font-size:15px}.xpip svg{width:84px;height:84px;display:block;margin:0 auto}</style>`);
 const modal=(id,html)=>{let m=$('#'+id);if(!m){$('#map').parentNode.insertAdjacentHTML('beforeend',`<section id="${id}" class="xbox" hidden><div class="gcard"></div></section>`);m=$('#'+id);m.addEventListener('click',ev=>{if(ev.target===m)m.hidden=true})}m.firstChild.innerHTML=html;m.hidden=false;return m};
-const isvg=k=>`<svg viewBox="-4 -4 ${ITEMS[k].w+8} ${ITEMS[k].h+8}">${G(ITEMS[k].svg)}</svg>`;
+const isvg=(k,e)=>k==='bpx'&&e?`<svg viewBox="-4 -12 88 104">${G(bpxArt(e.d))}</svg>`:`<svg viewBox="-4 -4 ${ITEMS[k].w+8} ${ITEMS[k].h+8}">${G(ITEMS[k].svg)}</svg>`;
 /* make your own backpack: pick a colour and a badge */
-const mk2={c:0,b:0};
+const mk2={c:0,pc:0,b:0,pt:0,ch:0,top:0,st:0};
 function openMaker2(){
-  const m=modal('bpbox',`<h2>Make a backpack</h2><div style="width:130px;height:150px">${isvg('bp'+mk2.c+mk2.b)}</div><p>Pick a colour</p><div class="xrow">${BPC.map((c,i)=>`<button class="xsw" data-c="${i}" aria-pressed="${i===mk2.c}" aria-label="Colour ${i+1}" style="background:${c}"></button>`).join('')}</div>
-    <p>Pick a badge</p><div class="xrow">${BPB.map((b,i)=>`<button class="xsw" data-b="${i}" aria-pressed="${i===mk2.b}" aria-label="${b}"><svg viewBox="18 42 40 40">${G(BPBADGE(b))}</svg></button>`).join('')}</div>
+  const row=(k,label,n,draw)=>`<p>${label}</p><div class="xrow">${Array.from({length:n},(_,i)=>`<button class="xsw" data-k="${k}" data-v="${i}" aria-pressed="${mk2[k]===i}" aria-label="${label} ${i+1}" style="width:44px;height:44px;${draw(i)[0]}">${draw(i)[1]}</button>`).join('')}</div>`;
+  const word=t=>['',`<span style="font-weight:800;font-size:11px;color:#2b2350">${t}</span>`];
+  const m=modal('bpbox',`<h2>Make a backpack</h2><div style="width:120px;height:140px"><svg viewBox="-4 -12 88 104">${G(bpxArt(mk2))}</svg></div>
+    ${row('c','Bag colour',10,i=>['background:'+BPX.c[i],''])}${row('pc','Pocket colour',8,i=>['background:'+BPX.pc[i],''])}${row('st','Strap colour',5,i=>['background:'+BPX.st[i],''])}
+    ${row('b','Badge',7,i=>BPX.b[i]==='none'?word('none'):['',`<svg viewBox="18 42 40 40">${G(BPBADGE(BPX.b[i]))}</svg>`])}${row('pt','Pattern',4,i=>word(BPX.pt[i]))}${row('top','On top',5,i=>word(['handle','bunny','cat','bow','crown'][i]))}${row('ch','Key charm',4,i=>word(BPX.ch[i]))}
     <div class="grow"><button class="pill" data-go="1">Make it</button><button class="pill" data-x="1">Close</button></div>`);
-  m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;if(t.dataset.c){mk2.c=+t.dataset.c;tone(700,.08,'triangle',.1);openMaker2()}else if(t.dataset.b){mk2.b=+t.dataset.b;tone(800,.08,'triangle',.1);openMaker2()}
-    else if(t.dataset.go){m.hidden=true;tune([659,784,1047],100);if(S.cur==='highschool')spawn('bp'+mk2.c+mk2.b,820+Math.random()*140,OY+500);else spawn('bp'+mk2.c+mk2.b,cam+VW/2,OY+500)}else m.hidden=true};
+  m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
+    if(t.dataset.k){mk2[t.dataset.k]=+t.dataset.v;tone(700+mk2[t.dataset.k]*30,.08,'triangle',.1);const sc=m.firstChild.scrollTop;openMaker2();$('#bpbox').firstChild.scrollTop=sc}
+    else if(t.dataset.go){m.hidden=true;tune([659,784,1047],100);const e={id:'e'+S.nid++,t:'item',kind:'bpx',scene:S.cur,x:S.cur==='highschool'?820+Math.random()*140:cam+VW/2,y:OY+500,d:Object.assign({},mk2)};S.ents.push(e);renderEnts();animate(e,'pop');setTimeout(()=>{if(!e.drag&&!e.on&&e.scene===S.cur)settle(e)},260);save()}else m.hidden=true};
 }
+/* every cubby can be decorated: its wall colour, its fluffy trim, its picture and its gems */
+function openCubby(j){
+  const st=S.st.highschool;st.cub=Array.isArray(st.cub)?st.cub:[];if(j>3&&(st.cub[j-4]||{}).long)j-=4;const D=CUBDEF[j],U=st.cub[j]=Object.assign({bg:D[0],ac:D[1],m:D[2],g:j},st.cub[j]);
+  const BG=['#ffe0ee','#dff7f0','#ece0ff','#fff3c4','#dff1ff','#ffe6d6','#fff','#3a3560','#ffd23f','#c9f5c0'],AC=['#ff5fa2','#25c2b0','#7a4fd6','#e0a81a','#3d8bff','#ff8a3d','#e5484d','#3fae56','#ff8ac0','#2b2350'],MO=['heart','cloud','star','crown','rainbow','flower','moon','sparkle','none'],GM=['#6fd0ff','#ff5fa2','#ffd23f','#5fd068','#c9a7ff'];
+  const sw=(k,v,on,inner='',bg='#fff')=>`<button class="xsw" data-k="${k}" data-v="${v}" aria-pressed="${on}" aria-label="${k} ${v}" style="background:${bg};width:44px;height:44px">${inner}</button>`;
+  const m=modal('cubbox',`<h2>Decorate cubby ${j+1}</h2><p>Wall colour</p><div class="xrow">${BG.map(c=>sw('bg',c,U.bg===c,'',c)).join('')}</div><p>Fluffy trim and picture colour</p><div class="xrow">${AC.map(c=>sw('ac',c,U.ac===c,'',c)).join('')}</div>
+    <p>Picture</p><div class="xrow">${MO.map(k=>sw('m',k,U.m===k,`<span style="font-weight:800;font-size:${k==='none'?12:20}px;color:#2b2350">${{heart:'♥',cloud:'☁',star:'★',crown:'♛',rainbow:'◠',flower:'✿',moon:'☾',sparkle:'✦',none:'none'}[k]}</span>`)).join('')}</div>
+    <p>Gems</p><div class="xrow">${GM.map((c,i)=>sw('g',i,U.g%5===i,'',c)).join('')}</div>
+    <p>Size</p><div class="grow"><button class="pill" data-k="long" data-v="0" aria-pressed="${!((st.cub[j%4]||{}).long)}">Short cubby</button><button class="pill" data-k="long" data-v="1" aria-pressed="${!!((st.cub[j%4]||{}).long)}">Long cubby</button></div>
+    <p>Wall pattern</p><div class="grow">${[['none','Plain'],['dots','Dots'],['stripes','Stripes'],['stars','Stars'],['hearts','Hearts']].map(([v,t])=>`<button class="pill" data-k="p" data-v="${v}" aria-pressed="${(U.p||'none')===v}">${t}</button>`).join('')}</div>
+    <p>Door</p><div class="grow">${[['none','No door'],['glass','Glass door'],['curtain','Curtains'],['door','Closed door']].map(([v,t])=>`<button class="pill" data-k="d" data-v="${v}" aria-pressed="${(U.d||'none')===v}">${t}</button>`).join('')}</div>
+    <p>Extras</p><div class="grow"><button class="pill" data-k="li" data-v="${U.li?0:1}" aria-pressed="${!!U.li}">Fairy lights</button><button class="pill" data-k="st" data-v="${U.st===0?1:0}" aria-pressed="${U.st!==0}">Fluffy statue</button><button class="pill" data-sup="1">Add a pencil case and school supplies</button></div><div class="grow"><button class="pill" data-reset="1">Back to how it was</button><button class="pill" data-x="1">Done</button></div>`);
+  m.style.alignItems='flex-end';
+  m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
+    if(t.dataset.k==='long'){const top=j%4,T=st.cub[top]=Object.assign({bg:CUBDEF[top][0],ac:CUBDEF[top][1],m:CUBDEF[top][2],g:top},st.cub[top]);T.long=+t.dataset.v;tone(760,.08,'triangle',.1);refresh();openCubby(T.long?top:j);return}
+    if(t.dataset.k){U[t.dataset.k]=['g','li','st'].includes(t.dataset.k)?+t.dataset.v:t.dataset.v;tone(760,.08,'triangle',.1);refresh();openCubby(j)}
+    else if(t.dataset.sup){m.hidden=true;const cx=214+(j%4)*136,sf=j<4&&!U.long?'cub1':'cub2',q=surf('highschool',sf);tune([659,784,988],100);['pencilcase','notebook','pencil','eraser','markers','crayons'].filter(k=>ITEMS[k]).forEach((k,i)=>{const e={id:'e'+S.nid++,t:'item',kind:k,scene:'highschool',x:cx-36+(i%3)*36,y:q.y-(i>2?40:0),surf:sf};S.ents.push(e)});renderEnts();save()}
+    else if(t.dataset.reset){st.cub[j]=null;tone(400,.1,'triangle',.1,300);refresh();openCubby(j)}else{m.hidden=true;tune([784,1047],100)}};
+}
+[0,1,2,3,4,5,6,7].forEach(j=>ACT['highschool.cubby'+j]=()=>openCubby(j));
 /* a backpack holds any number of things: drop a thing on it to put it in, tap it to open it and take things out */
 const inside=p=>S.ents.filter(e=>e.inPack===p.id);
 function takeOut(p,e,i){
