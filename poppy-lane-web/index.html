@@ -3996,7 +3996,7 @@ try{(()=>{
 @keyframes snowf{from{transform:translateY(-40px)}to{transform:translateY(720px)}}.snowf{animation:snowf 6s linear infinite}
 @keyframes flap{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}.flap{transform-box:fill-box;transform-origin:50% 0;animation:flap .42s ease-in-out infinite}
 @keyframes giftbelt{from{transform:translateX(0)}to{transform:translateX(640px)}}.giftbelt{animation:giftbelt 2.7s linear forwards}
-#tricksbox>*{background:#3d8bff!important}
+#tricksbox>*{background:#3d8bff!important;gap:5px!important;padding:8px 18px!important}#tricksbox h2{padding:4px 8px!important;margin:0}#tricksbox .pill{padding:2px 14px}
 #calfull[hidden]{display:none!important}
 #emptybag{position:absolute;right:24px;top:20px;font-size:28px;padding:10px 26px}
 #outfitbox{z-index:60}
@@ -4657,12 +4657,12 @@ BLD.diner=()=>`<rect x="8" y="88" width="84" height="8" rx="2" fill="#dccfb8"/><
 {
 const sayx=(x,y,t)=>fx(x,OY+y,t,'say');
 document.head.insertAdjacentHTML('beforeend',`<style>.xbox{position:absolute;inset:0;z-index:40;background:rgba(43,35,80,.72);display:flex;align-items:center;justify-content:center;padding:16px}
-.xbox .gcard{max-height:94%;overflow:auto}.xrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.xbox .gcard{max-height:min(94%,82vh);overflow:auto;touch-action:pan-y;overscroll-behavior:contain;justify-content:flex-start}.xbox .gcard>*{flex:0 0 auto}.xrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .xsw{width:52px;height:52px;border-radius:50%;border:4px solid #2b2350;cursor:pointer;padding:0;background:#fff;display:flex;align-items:center;justify-content:center}
 .xsw[aria-pressed=true]{outline:5px solid #ff5fa2;outline-offset:2px}.xit{width:84px;height:84px;border-radius:18px;border:4px solid #2b2350;background:#fff;cursor:pointer;padding:4px}
 .xit svg,.xsw svg{width:100%;height:100%}#dcv{background:#fff;border:4px solid #2b2350;border-radius:14px;touch-action:none;width:100%;max-width:480px;cursor:crosshair}
 .xpip{width:84px;border:0;background:none;cursor:pointer;font:inherit;color:inherit;font-weight:800;font-size:15px}.xpip svg{width:70px;height:70px;display:block;margin:0 auto}</style>`);
-const modal=(id,html)=>{let m=$('#'+id);if(!m){$('#map').parentNode.insertAdjacentHTML('beforeend',`<section id="${id}" class="xbox" hidden><div class="gcard"></div></section>`);m=$('#'+id);m.addEventListener('click',ev=>{if(ev.target===m)m.hidden=true})}m.firstChild.innerHTML=html;m.hidden=false;return m};
+const modal=(id,html)=>{let m=$('#'+id);if(!m){$('#map').parentNode.insertAdjacentHTML('beforeend',`<section id="${id}" class="xbox" hidden><div class="gcard"></div></section>`);m=$('#'+id);m.addEventListener('click',ev=>{if(ev.target===m)m.hidden=true});for(const t of ['wheel','touchstart','touchmove','pointerdown','pointermove'])m.addEventListener(t,ev=>ev.stopPropagation(),{passive:true})}m.firstChild.innerHTML=html;m.hidden=false;return m};
 const isvg=(k,e)=>k==='bpx'&&e?`<svg viewBox="-4 -12 88 104">${G(bpxArt(e.d))}</svg>`:`<svg viewBox="-4 -4 ${ITEMS[k].w+8} ${ITEMS[k].h+8}">${G(ITEMS[k].svg)}</svg>`;
 /* make your own backpack: pick a colour and a badge */
 const mk2={c:0,pc:0,b:0,pt:0,ch:0,top:0,st:0};
@@ -4789,8 +4789,8 @@ function joinEvent(i){
 }
 /* each trick is shown as a moving picture: a finger takes the first thing to the second, and the third is what happens */
 const SPARK='<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1Q23 16 39 20Q23 24 20 39Q17 24 1 20Q17 16 20 1Z" fill="#fff" stroke="#2b2350" stroke-width="2.5" stroke-linejoin="round"/></svg>';
-const TPIC=inner=>`<svg width="74" height="74" viewBox="0 0 80 80" stroke="#2b2350" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${inner}</svg>`;
-const TITEM=k=>{const I=ITEMS[k];return I?`<svg width="74" height="74" viewBox="-6 -6 ${I.w+12} ${I.h+12}" stroke="#2b2350" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${I.svg}</svg>`:''};
+const TPIC=inner=>`<svg width="46" height="46" viewBox="0 0 80 80" stroke="#2b2350" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${inner}</svg>`;
+const TITEM=k=>{const I=ITEMS[k];return I?`<svg width="46" height="46" viewBox="-6 -6 ${I.w+12} ${I.h+12}" stroke="#2b2350" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${I.svg}</svg>`:''};
 const TART={
   friend:TPIC('<circle cx="40" cy="30" r="20" fill="#f9d2b0"/><path d="M19 28Q20 6 40 6Q60 6 61 28Q50 16 40 18Q30 16 19 28Z" fill="#6b3f22"/><circle cx="33" cy="32" r="2.5" fill="#2b2350"/><circle cx="47" cy="32" r="2.5" fill="#2b2350"/><path d="M33 40q7 6 14 0" fill="none"/><path d="M22 76Q24 52 40 52Q56 52 58 76Z" fill="#ff8ac0"/>'),
   bush:TPIC('<circle cx="24" cy="52" r="20" fill="#3fae56"/><circle cx="54" cy="54" r="20" fill="#5cc46a"/><circle cx="40" cy="36" r="20" fill="#4fb860"/>'),
@@ -4807,7 +4807,7 @@ function openTricks(){
   const k=Math.floor(Date.now()/864e5/3),three=[0,1,2].map(i=>TRICKS[(k*3+i)%TRICKS.length]());
   const m=modal('tricksbox',`<h2 style="line-height:0;background:#3d8bff;border-radius:999px;padding:10px;display:inline-block">${SPARK}</h2>${three.map(([a,b,how])=>{
     const first=how==='drag'?b:a,second=how==='drag'?a:b;
-    return `<div class="trow" style="background:#dff1ff;border-radius:20px;padding:8px 14px;margin:8px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;min-width:250px">${first}<span style="font-size:34px;font-weight:800;color:#3d8bff">➜</span>${second}<span class="thand ${how}" style="position:absolute;left:44px;top:46px;font-size:36px">👆</span></div>`}).join('')}<div class="grow"><button class="pill" data-x="1" aria-label="Close">✕</button></div>`);
+    return `<div class="trow" style="background:#dff1ff;border-radius:14px;padding:0 14px;margin:0;display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;min-width:250px">${first}<span style="font-size:34px;font-weight:800;color:#3d8bff">➜</span>${second}<span class="thand ${how}" style="position:absolute;left:34px;top:20px;font-size:26px">👆</span></div>`}).join('')}<div class="grow"><button class="pill" data-x="1" aria-label="Close">✕</button></div>`);
   m.onclick=ev=>{if(ev.target.closest('button'))m.hidden=true};
   tone(880,.1,'sine',.1,1200);
 }
@@ -4934,7 +4934,7 @@ setIce();
 const WISH=['teddy','doll','robot','unicorn','ball','kite','skateboard','guitar','rocket','bunny','dragon','crayons'].filter(k=>ITEMS[k]);
 function openWish(){
   const s=S.st.rink;s.wishes=Array.isArray(s.wishes)?s.wishes:[];let m=$('#wishbox');
-  if(!m){$('#map').parentNode.insertAdjacentHTML('beforeend','<section id="wishbox" class="xbox" hidden><div class="gcard"></div></section>');m=$('#wishbox');m.addEventListener('click',ev=>{if(ev.target===m)m.hidden=true})}
+  if(!m){$('#map').parentNode.insertAdjacentHTML('beforeend','<section id="wishbox" class="xbox" hidden><div class="gcard"></div></section>');m=$('#wishbox');m.addEventListener('click',ev=>{if(ev.target===m)m.hidden=true});for(const t of ['wheel','touchstart','touchmove','pointerdown','pointermove'])m.addEventListener(t,ev=>ev.stopPropagation(),{passive:true})}
   m.firstChild.innerHTML=`<h2>Wish list for Santa</h2><p>Dear Santa, I would like... (pick up to three)</p><div class="xrow">${WISH.map(k=>`<button class="xit" data-k="${k}" aria-label="${k}" aria-pressed="${s.wishes.includes(k)}" style="${s.wishes.includes(k)?'outline:5px solid #ff5fa2;outline-offset:2px':''}"><svg viewBox="-4 -4 ${ITEMS[k].w+8} ${ITEMS[k].h+8}">${G(ITEMS[k].svg)}</svg></button>`).join('')}</div>
     <div class="grow"><button class="pill" data-post="1">Post it to Santa</button><button class="pill" data-x="1">Close</button></div>`;m.hidden=false;
   m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
