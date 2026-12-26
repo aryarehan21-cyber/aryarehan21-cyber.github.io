@@ -3953,8 +3953,10 @@ try{(()=>{
 @keyframes snowf{from{transform:translateY(-40px)}to{transform:translateY(720px)}}.snowf{animation:snowf 6s linear infinite}
 @keyframes flap{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}.flap{transform-box:fill-box;transform-origin:50% 0;animation:flap .42s ease-in-out infinite}
 @keyframes giftbelt{from{transform:translateX(0)}to{transform:translateX(640px)}}.giftbelt{animation:giftbelt 2.7s linear forwards}
+#tricksbox>*{background:#3d8bff!important}
 #emptybag{position:absolute;right:24px;top:20px;font-size:28px;padding:10px 26px}
 #outfitbox{z-index:60}
+@keyframes tdrag{0%,15%{transform:translate(0,0)}65%,100%{transform:translate(150px,0)}}@keyframes ttap{0%,40%,100%{transform:translate(0,8px)}20%{transform:translate(0,-8px) scale(1.15)}}.thand.drag{animation:tdrag 2s ease-in-out infinite}.thand.tap{animation:ttap 1.4s ease-in-out infinite}
 #giftbox{position:absolute;inset:0;z-index:40;background:rgba(43,35,80,.72);display:flex;align-items:center;justify-content:center;padding:16px}
 .gcard{background:#fff6e6;color:#2b2350;border:4px solid #2b2350;border-radius:28px;padding:20px 24px;max-width:480px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;box-shadow:0 8px 0 #2b2350}
 .gcard h2{margin:0;font-size:30px;line-height:1.1;color:#ff5fa2}
@@ -4717,18 +4719,31 @@ function openCalendar(){
   m.onclick=ev=>{if(ev.target.closest('button'))m.hidden=true};
   tone(700,.1,'sine',.1,1000);
 }
-/* the Cool tricks button: three things to try, a new set every three days */
-const TRICKS=['Make your own backpack at the Backpack maker in the high school.','Make a blue or purple pencil case at the Backpack maker too.','Tap a big bush in the Park to find a secret rainbow slide.',
-  'On the Gold Hotel rooftop pool, tap the red BOOM box for fireworks.','Press the gold button in the Gift shop for five surprise gifts.','Tap the top of a cubby to change its colours, lights and door.',
-  'Drop things on a pencil case or backpack to pack them.','Tap the Pipkins button and press Go there to find a hidden friend.','Drop a dress on a friend to change their clothes.',
-  'Open Packs and dress a friend in wings and glasses.','Build a bedroom: get a furniture pack and set it out.','Drop a friend on the rainbow slide and watch them go.'];
+/* each trick is shown as a moving picture: a finger takes the first thing to the second, and the third is what happens */
+const SPARK='<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1Q23 16 39 20Q23 24 20 39Q17 24 1 20Q17 16 20 1Z" fill="#fff" stroke="#2b2350" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+const TPIC=inner=>`<svg width="74" height="74" viewBox="0 0 80 80" stroke="#2b2350" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${inner}</svg>`;
+const TITEM=k=>{const I=ITEMS[k];return I?`<svg width="74" height="74" viewBox="-6 -6 ${I.w+12} ${I.h+12}" stroke="#2b2350" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${I.svg}</svg>`:''};
+const TART={
+  friend:TPIC('<circle cx="40" cy="30" r="20" fill="#f9d2b0"/><path d="M19 28Q20 6 40 6Q60 6 61 28Q50 16 40 18Q30 16 19 28Z" fill="#6b3f22"/><circle cx="33" cy="32" r="2.5" fill="#2b2350"/><circle cx="47" cy="32" r="2.5" fill="#2b2350"/><path d="M33 40q7 6 14 0" fill="none"/><path d="M22 76Q24 52 40 52Q56 52 58 76Z" fill="#ff8ac0"/>'),
+  bush:TPIC('<circle cx="24" cy="52" r="20" fill="#3fae56"/><circle cx="54" cy="54" r="20" fill="#5cc46a"/><circle cx="40" cy="36" r="20" fill="#4fb860"/>'),
+  slide:TPIC('<path d="M18 74V20H34V74" fill="none"/><path d="M34 22Q56 26 60 56T76 70" fill="none" stroke="#e5484d" stroke-width="6"/><path d="M34 29Q50 33 54 58T74 76" fill="none" stroke="#ffd23f" stroke-width="6"/><path d="M34 36Q45 40 48 60T68 78" fill="none" stroke="#6fd0ff" stroke-width="6"/>'),
+  boom:TPIC('<rect x="18" y="44" width="44" height="30" rx="6" fill="#e5484d"/><path d="M26 44V24M40 44V20M54 44V24" stroke="#6fd0ff" stroke-width="9"/>'),
+  fire:TPIC([[26,28,'#ff5fa2'],[56,24,'#ffd23f'],[42,56,'#6fd0ff']].map(([x,y,c])=>[0,1,2,3,4,5,6,7].map(i=>`<path d="M${x+Math.cos(i*.785)*7} ${y+Math.sin(i*.785)*7}L${x+Math.cos(i*.785)*19} ${y+Math.sin(i*.785)*19}" stroke="${c}" stroke-width="5"/>`).join('')).join('')),
+  gold:TPIC('<rect x="10" y="10" width="60" height="60" rx="12" fill="#ffd23f"/><rect x="26" y="36" width="28" height="22" rx="3" fill="#e5484d"/><rect x="23" y="28" width="34" height="10" rx="3" fill="#ff5fa2"/><rect x="36" y="28" width="8" height="30" fill="#fff6e6"/>'),
+  gifts:TPIC([[6,44,'#ff5fa2'],[44,44,'#6fd0ff'],[25,10,'#5fd068']].map(([x,y,c])=>`<rect x="${x}" y="${y}" width="30" height="28" rx="5" fill="${c}"/><rect x="${x+12}" y="${y}" width="6" height="28" fill="#ffd23f"/>`).join('')),
+  cubby:TPIC('<rect x="12" y="8" width="56" height="66" rx="8" fill="#ffe0ee"/>'+[0,1,2,3].map(i=>`<circle cx="${19+i*14}" cy="12" r="8" fill="#ff5fa2" stroke="#fff"/>`).join('')),
+  paint:TPIC('<rect x="12" y="8" width="56" height="66" rx="8" fill="#d8f8d8"/>'+[0,1,2,3].map(i=>`<circle cx="${19+i*14}" cy="12" r="8" fill="#3fae56" stroke="#fff"/>`).join('')+'<path d="M40 30l6 12 13 2-10 9 2 13-11-6-11 6 2-13-10-9 13-2z" fill="#ffd23f"/>')};
+const TRICKS=[()=>[TART.friend,TITEM('sgown0'),'drag'],()=>[TITEM('ball'),TITEM('bigcase'),'drag'],()=>[TART.bush,TART.slide,'tap'],()=>[TART.boom,TART.fire,'tap'],
+  ()=>[TART.gold,TART.gifts,'tap'],()=>[TART.cubby,TART.paint,'tap'],()=>[TITEM('pk_uni_wings'),TART.friend,'drag'],()=>[TITEM('teddy'),TITEM('backpack'),'drag'],()=>[TITEM('pk_kitty_hat'),TART.friend,'drag']];
 function openTricks(){
-  const k=Math.floor(Date.now()/864e5/3),three=[0,1,2].map(i=>TRICKS[(k*3+i)%TRICKS.length]);
-  const m=modal('tricksbox',`<h2>Cool tricks</h2>${three.map((t,i)=>`<p><b>${i+1}.</b> ${t}</p>`).join('')}<p>New tricks come every three days.</p><div class="grow"><button class="pill" data-x="1">Close</button></div>`);
+  const k=Math.floor(Date.now()/864e5/3),three=[0,1,2].map(i=>TRICKS[(k*3+i)%TRICKS.length]());
+  const m=modal('tricksbox',`<h2 style="line-height:0;background:#3d8bff;border-radius:999px;padding:10px;display:inline-block">${SPARK}</h2>${three.map(([a,b,how])=>{
+    const first=how==='drag'?b:a,second=how==='drag'?a:b;
+    return `<div class="trow" style="background:#dff1ff;border-radius:20px;padding:8px 14px;margin:8px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;min-width:250px">${first}<span style="font-size:34px;font-weight:800;color:#3d8bff">➜</span>${second}<span class="thand ${how}" style="position:absolute;left:44px;top:46px;font-size:36px">👆</span></div>`}).join('')}<div class="grow"><button class="pill" data-x="1" aria-label="Close">✕</button></div>`);
   m.onclick=ev=>{if(ev.target.closest('button'))m.hidden=true};
   tone(880,.1,'sine',.1,1200);
 }
-setTimeout(()=>{let after=$('#packsb');for(const [id,label,f] of [['calb','Calendar',openCalendar],['tricksb','Cool tricks',openTricks]]){const b=document.createElement('button');b.className='pill';b.id=id;b.textContent=label;b.addEventListener('click',f);after?after.after(b):$('header').append(b);after=b}},0);
+setTimeout(()=>{let after=$('#packsb');for(const [id,label,f] of [['calb','Calendar',openCalendar],['tricksb','Cool tricks',openTricks]]){const b=document.createElement('button');b.className='pill';b.id=id;b.textContent=label;if(id==='tricksb'){b.innerHTML='<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1Q23 16 39 20Q23 24 20 39Q17 24 1 20Q17 16 20 1Z" fill="#fff" stroke="#2b2350" stroke-width="2.5" stroke-linejoin="round"/></svg>';b.setAttribute('aria-label',label);b.title=label;b.style.cssText='background:#3d8bff;padding:2px 12px;line-height:0'}b.addEventListener('click',f);after?after.after(b):$('header').append(b);after=b}},0);
 /* the Packs button: pick a pack, then take one thing or the whole pack */
 function openPacks(sel){
   const K=sel==null?null:PACKS[sel];
