@@ -2512,10 +2512,11 @@ G1.bg=s=>{const used=s.day===new Date().toDateString();return room('#fff0f6','#f
   +[2670,2840].map(x=>R(x,640,28,95,'#7d8394',6,S3)).join('')+R(2630,430,270,214,'#aab0bd',26,ST)+R(2744,474,156,136,'#3a3f4d',10,ST)
   +[0,1,2,3,4].map(i=>`<rect ${s.box?`class="flap" style="animation-delay:-${i*.09}s"`:''} x="${2750+i*30}" y="478" width="26" height="112" rx="10" fill="${i%2?'#8c93a3':'#c3c8d2'}" stroke="${INK}" stroke-width="3"/>`).join('')
   +R(2736,462,172,22,'#7d8394',10,ST)
-  +R(2470,400,150,170,'#ffd23f',26,ST)+R(2482,412,126,146,'#ffe27a',18,'stroke="#e0a81a" stroke-width="4"')+[[2488,418],[2602,418],[2488,552],[2602,552]].map(([x,y])=>C(x,y,6,'#e0a81a',S3)).join('')
-  +C(2545,485,used?50:56,used?'#d8b24a':'#ffc61a',ST)+C(2545,485,used?38:44,used?'#e3c36a':'#ffd23f','stroke="#e0a81a" stroke-width="4"')
-  +R(2522,478,46,34,'#e5484d',5,S3)+R(2518,466,54,14,'#ff5fa2',4,S3)+R(2540,466,10,46,'#fff6e6')+PA('M2545 466q-22-20-24-4q4 8 24 4q20 4 24-4q-2-16-24 4z','#fff6e6',S3)
-  +T(2545,385,26,used?'Tomorrow!':'PRESS!',used?'#7a4fd6':'#e0a81a')+'</g>'}}
+  +(()=>{const K=used?['#b8bcc6','#d3d6de','#8c93a3','#a5aab6','#c3c7d0','#8c93a3','#aab0bd','#eef0f4']:['#ffd23f','#ffe27a','#e0a81a','#ffc61a','#ffd23f','#e5484d','#ff5fa2','#fff6e6'];
+    return R(2470,400,150,170,K[0],26,ST)+R(2482,412,126,146,K[1],18,`stroke="${K[2]}" stroke-width="4"`)+[[2488,418],[2602,418],[2488,552],[2602,552]].map(([x,y])=>C(x,y,6,K[2],S3)).join('')
+    +C(2545,485,used?50:56,K[3],ST)+C(2545,485,used?38:44,K[4],`stroke="${K[2]}" stroke-width="4"`)
+    +R(2522,478,46,34,K[5],5,S3)+R(2518,466,54,14,K[6],4,S3)+R(2540,466,10,46,K[7])+PA('M2545 466q-22-20-24-4q4 8 24 4q20 4 24-4q-2-16-24 4z',K[7],S3)
+    +T(2545,385,26,used?'Tomorrow!':'PRESS!',used?'#6b7280':'#e0a81a')})()+'</g>'}}
 /* a rainbow slide hides behind a big bush in the park */
 {const P=SCENES.park,pbg=P.bg;
 P.surfaces.push({id:'rtop',x1:1626,x2:1716,y:400+OY},{id:'rslide',x1:1716,x2:1770,y:400+OY,slide:{x:1840}});
@@ -3138,6 +3139,11 @@ if(S.pack<22)extra22(S);
 for(const k in SCENES){S.st[k]=S.st[k]||{};delete S.st[k].open}
 giftClear();
 if(!S.giftBook&&S.st.giftshop&&S.st.giftshop.day)S.giftBook=[...new Set(S.ents.filter(e=>e.t==='item'&&e.scene==='giftshop'&&Object.values(GIFTKINDS).flat().includes(e.kind)).map(e=>e.kind))];
+/* asked for on 26 December: empty the travel bag of things (not people) one time only */
+if(!S.bagEmptied&&Date.now()<Date.parse('2026-12-28')){S.bagEmptied=1;
+  const gone=new Set(S.ents.filter(e=>e.t==='item'&&e.scene==='tray'&&!e.on).map(e=>e.id));
+  for(let more=true;more;){more=false;for(const e of S.ents)if(!gone.has(e.id)&&e.t==='item'&&(gone.has(e.inPack)||gone.has(e.on))){gone.add(e.id);more=true}}
+  S.ents=S.ents.filter(e=>!gone.has(e.id))}
 if(!S.petRooms){S.petRooms=1;[['dog','petpuppy',720],['dog','petpuppy',1150],['ball','petpuppy',880],['cat','petkitten',780],['cat','petkitten',1100],['bunny','petbunny',660],['bunny','petbunny',1180],['parrot','petbird',420],['parrot','petbird',1300],['cat','petsalon',800],['bow','petsalon',1260]].forEach(([kind,scene,x])=>S.ents.push({id:'e'+S.nid++,t:'item',kind,scene,x,y:OY+735,surf:'floor'}))}
 /* home-made lands and friends' names ride along in the saved game; a land that is not in it is not a place */
 S.lands=(Array.isArray(S.lands)?S.lands:[]).filter(L=>L&&SCENES[L.id]&&SCENES[L.id].land).slice(0,6);
