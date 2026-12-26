@@ -2469,6 +2469,24 @@ const HOLIDECOR=(h,on)=>{if(!h)return '';
   const icon={xmas:PA('M1560 445L1540 478H1550L1532 505H1588L1570 478H1580Z','#3fae56',S3)+STAR(1560,443,9,'#ffd23f',S3),halloween:EL(1560,480,28,23,'#ff8a3d',S3)+R(1555,450,10,14,'#3fae56',3,S3)+C(1550,476,4,INK)+C(1570,476,4,INK),valentine:PA(heart(1560,478,1.5),'#ff5fa2',S3),spring:EL(1560,480,20,27,'#c9a7ff',S3)+LN('M1542 478q18 -10 36 0','#ffd23f',5)}[h];
   let o=C(1560,475,52,on?'#ffd23f':'#fff6e6',ST)+icon+T(1560,562,20,on?'Tap to take down':'Holiday!','#c93a7a');
   if(!on)return o;
+  if(h==='xmas'){
+    const wreath=(x,y,r)=>C(x,y,r,'none',`stroke="#2f8f4a" stroke-width="${r*.45}"`)+rng(8,i=>C(x+Math.cos(i*.785)*r,y+Math.sin(i*.785)*r,r*.13,i%2?'#e5484d':'#ffd23f',S3))+PA(`M${x} ${y+r}l-${r*.8} -${r*.3}v${r*.6}zM${x} ${y+r}l${r*.8} -${r*.3}v${r*.6}z`,'#e5484d',S3);
+    const sock=(x,y,c)=>LN(`M${x+14} ${y-40}V${y}`,'#8a8fa8',3)+PA(`M${x} ${y}h30v44q10 6 8 18q-4 14-18 12l-22-14q-8-12 2-20z`,c,S3)+R(x-4,y-10,38,16,'#fff',5,S3);
+    const cane=(x,y)=>LN(`M${x} ${y+80}V${y}q0-22 22-22t20 24`,'#e5484d',13)+LN(`M${x} ${y+80}V${y}q0-22 22-22t20 24`,'#fff',13,'stroke-dasharray="10 12"');
+    const gift=(x,y,w,c,rb)=>R(x,y,w,w*.8,c,5,S3)+R(x+w*.42,y,w*.16,w*.8,rb)+PA(`M${x+w/2} ${y}q-${w*.4}-${w*.3}-${w*.3} 0q${w*.1} ${w*.1} ${w*.3} 0q${w*.45} ${w*.1} ${w*.3}-${w*.06}q-${w*.1}-${w*.24}-${w*.3} ${w*.06}z`,rb,S3);
+    o+=R(0,-240,1860,850,'#e5484d',0,'opacity=".12" stroke="none"')
+    +LN('M0 20Q155 130 310 30T620 30T930 30T1240 30T1550 30T1860 30','#2f8f4a',30)+rng(36,i=>C(30+i*52,70+Math.sin(i*1.05)*22,13,['#e5484d','#ffd23f','#6fd0ff','#5fd068'][i%4],'class="flick" '+S3))+rng(7,i=>PA(`M${i*310} 30l-30 -18v36zM${i*310} 30l30 -18v36z`,'#e5484d',S3))
+    +R(560,118,640,88,'#e5484d',22,ST)+T(880,176,48,'MERRY CHRISTMAS!','#fff6e6')+[585,1175].map(x=>STAR(x,162,22,'#ffd23f',S3)).join('')
+    +R(760,230,230,180,'#1d2a6b',16,ST)+C(942,270,22,'#fff6e6')+rng(18,i=>C(778+(i*47)%200,245+(i*31)%140,4,'#fff'))+PA('M762 408Q820 372 878 392T988 384V408Z','#fff')+LN('M875 232V408M762 320H988','#fff6e6',10)
+    +wreath(480,290,48)+wreath(1540,290,48)+sock(1010,250,'#3fae56')+sock(1070,262,'#e5484d')+sock(690,250,'#e5484d')+sock(630,262,'#3fae56')
+    +PA('M1760 250L1690 390H1722L1662 500H1710L1650 600H1710L1668 715H1852L1810 600H1870L1810 500H1858L1798 390H1830Z','#2f8f4a',ST)+R(1736,715,48,22,'#8c6a44',4,S3)+STAR(1760,240,40,'#ffd23f',S3)
+    +LN('M1700 400Q1762 440 1820 392M1678 508Q1770 560 1846 496M1678 610Q1760 672 1850 602','#ffd23f',9)+rng(14,i=>C(1700+(i*53)%124,370+(i*89)%320,12,['#e5484d','#6fd0ff','#ff5fa2','#ffd23f'][i%4],'class="flick" '+S3))
+    +gift(1660,690,56,'#ff5fa2','#ffd23f')+gift(1795,682,66,'#6fd0ff','#e5484d')+gift(1722,704,40,'#c9a7ff','#fff')
+    +C(470,690,46,'#fff',ST)+C(470,620,34,'#fff',ST)+R(440,562,60,34,'#3a3560',6,S3)+R(428,590,84,12,'#3a3560',5,S3)+C(459,614,4,INK)+C(481,614,4,INK)+PA('M470 622l30 8l-30 6z','#ff8a3d',S3)+R(440,646,60,16,'#e5484d',7,S3)+[678,702].map(y=>C(470,y,6,'#3a3560')).join('')
+    +cane(120,480)+cane(372,480)+cane(1105,650)+cane(1330,650)
+    +PA('M214 470Q232 404 286 414Q322 424 328 476Q296 446 262 452Z','#e5484d',ST)+R(204,464,112,20,'#fff',9,S3)+C(330,478,15,'#fff',S3)
+    +rng(46,i=>`<circle class="snowf" style="animation-delay:-${(i*.37%6).toFixed(2)}s;animation-duration:${5+i%4}s" cx="${(i*197)%1860}" cy="${-220+(i*83)%300}" r="${4+i%3*2}" fill="#fff" stroke="#bfe9ff" stroke-width="2"/>`);
+    return o}
   const col={xmas:['#e5484d','#3fae56','#ffd23f'],halloween:['#ff8a3d','#7a4fd6','#3a3560'],valentine:['#ff5fa2','#e5484d','#ffb3d5'],spring:['#c9a7ff','#9fe8d5','#ffe07a']}[h];
   o+=LN('M20 60Q240 190 470 70T930 70T1390 70T1840 70',h==='xmas'?'#2f8f4a':'#8a8fa8',h==='xmas'?18:5)+rng(22,i=>C(60+i*82,112+Math.sin(i*1.25)*34,15,col[i%3],'class="flick" '+S3));
   if(h==='xmas')o+=PA('M1760 440L1700 540H1728L1672 630H1718L1660 715H1860L1802 630H1848L1792 540H1820Z','#3fae56',ST)+R(1740,715,40,22,'#8c6a44',4,S3)+STAR(1760,430,28,'#ffd23f',S3)+[[1742,540],[1786,600],[1724,660],[1800,685],[1758,625]].map(([x,y],i)=>C(x,y,11,col[i%2?0:2],S3)).join('')+rng(28,i=>C((i*131)%1840+10,(i*89)%420-190,i%3?4:6,'#fff','stroke="#bfe9ff" stroke-width="2"'));
@@ -3923,6 +3941,7 @@ try{(()=>{
   };
 
   document.head.insertAdjacentHTML('beforeend',`<style>
+@keyframes snowf{from{transform:translateY(-40px)}to{transform:translateY(720px)}}.snowf{animation:snowf 6s linear infinite}
 @keyframes flap{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}.flap{transform-box:fill-box;transform-origin:50% 0;animation:flap .42s ease-in-out infinite}
 @keyframes giftbelt{from{transform:translateX(0)}to{transform:translateX(640px)}}.giftbelt{animation:giftbelt 2.7s linear forwards}
 #giftbox{position:absolute;inset:0;z-index:40;background:rgba(43,35,80,.72);display:flex;align-items:center;justify-content:center;padding:16px}
