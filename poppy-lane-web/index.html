@@ -2413,10 +2413,27 @@ globalThis.GIFTKINDS={dress:['sgown0','sgown1','sgown2','sgown3'],jewellery:['pe
   stuffie:['plush0','plush1','plush2'],vanity:['vanity'],stickers:['stickerbook'],purse:['spurse0','spurse1'],rainbow:['rainbowtoy'],dollhouse:['dollhouse'],slime:['slime3']};
 /* clothes and furniture packs: one picture for each theme, drawn onto the same set of things */
 globalThis.PACKS=[];
+/* little cute extras: a sleepy happy face, a heart and a twinkle */
+const CFACE=(x,y,d=9)=>`<g stroke="${INK}" stroke-width="2" fill="none"><path d="M${x-d-3} ${y}q3 -5 6 0M${x+d-3} ${y}q3 -5 6 0M${x-3} ${y+4}q3 4 6 0"/></g><circle cx="${x-d-4}" cy="${y+5}" r="3" fill="#ff9ecb" stroke="none"/><circle cx="${x+d+4}" cy="${y+5}" r="3" fill="#ff9ecb" stroke="none"/>`;
+const CHEART=(x,y,z=.7,c='#ff5fa2')=>`<path d="${heart(x,y,z)}" fill="${c}" stroke-width="1.5"/>`,CSPARK=(x,y,r=7)=>`<path d="M${x} ${y-r}Q${x+r*.15} ${y-r*.15} ${x+r} ${y}Q${x+r*.15} ${y+r*.15} ${x} ${y+r}Q${x-r*.15} ${y+r*.15} ${x-r} ${y}Q${x-r*.15} ${y-r*.15} ${x} ${y-r}Z" fill="#ffe066" stroke-width="1.2"/>`;
 {const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,Ci=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`,Re=(x,y,w,h,f,r=6,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
 const M={
- kitty:(x,y,r)=>P(`M${x-r} ${y-r*.2}L${x-r*.85} ${y-r*1.2}L${x-r*.25} ${y-r*.75}Z M${x+r} ${y-r*.2}L${x+r*.85} ${y-r*1.2}L${x+r*.25} ${y-r*.75}Z`,'#ffb26b')+Ci(x,y,r,'#ffb26b')+Ci(x-r*.38,y-r*.1,r*.14,INK,'stroke="none"')+Ci(x+r*.38,y-r*.1,r*.14,INK,'stroke="none"')+Ci(x,y+r*.18,r*.1,'#ff5fa2','stroke="none"')+P(`M${x-r*.3} ${y+r*.4}q${r*.15} ${r*.2} ${r*.3} 0q${r*.15} ${r*.2} ${r*.3} 0M${x-r*.6} ${y+r*.2}h${-r*.55}M${x+r*.6} ${y+r*.2}h${r*.55}`,'none','stroke-width="1.8"'),
- uni:(x,y,r)=>P(`M${x-r*.22} ${y-r*.8}L${x} ${y-r*1.7}L${x+r*.22} ${y-r*.8}Z`,'#ffd23f')+Ci(x,y,r,'#fff')+P(`M${x-r} ${y}Q${x-r*1.1} ${y-r*1.2} ${x} ${y-r}Q${x-r*.4} ${y-r*.5} ${x-r*.5} ${y}Z`,'#c9a7ff')+Ci(x-r*.1,y,r*.14,INK,'stroke="none"')+Ci(x+r*.5,y,r*.14,INK,'stroke="none"')+Ci(x+r*.55,y+r*.38,r*.18,'#ff9ecb','stroke="none"'),
+ kitty:(x,y,r)=>{const w=Math.max(1,r*.1),st=`stroke="${INK}" stroke-width="${w}"`,m=d=>P(d,'none',st),
+   eye=ex=>`<ellipse cx="${ex}" cy="${y+r*.08}" rx="${r*.2}" ry="${r*.26}" fill="${INK}" stroke="none"/>`+Ci(ex+r*.07,y-r*.02,r*.09,'#fff','stroke="none"')+Ci(ex-r*.07,y+r*.18,r*.045,'#fff','stroke="none"');
+  return P(`M${x-r*1.05} ${y-r*.15}Q${x-r*1.05} ${y-r*1.35} ${x-r*.7} ${y-r*1.15}L${x-r*.2} ${y-r*.75}ZM${x+r*1.05} ${y-r*.15}Q${x+r*1.05} ${y-r*1.35} ${x+r*.7} ${y-r*1.15}L${x+r*.2} ${y-r*.75}Z`,'#ffd9b0',st)
+  +P(`M${x-r*.85} ${y-r*.6}L${x-r*.75} ${y-r*.98}L${x-r*.45} ${y-r*.72}ZM${x+r*.85} ${y-r*.6}L${x+r*.75} ${y-r*.98}L${x+r*.45} ${y-r*.72}Z`,'#ff9ecb','stroke="none"')
+  +`<ellipse cx="${x}" cy="${y+r*.05}" rx="${r*1.15}" ry="${r*.92}" fill="#ffd9b0" ${st}/>`+eye(x-r*.48)+eye(x+r*.48)
+  +Ci(x-r*.75,y+r*.42,r*.2,'#ff9ecb','stroke="none" opacity=".85"')+Ci(x+r*.75,y+r*.42,r*.2,'#ff9ecb','stroke="none" opacity=".85"')
+  +P(`M${x-r*.09} ${y+r*.3}h${r*.18}l${-r*.09} ${r*.11}z`,'#ff5fa2','stroke="none"')+m(`M${x-r*.22} ${y+r*.46}q${r*.11} ${r*.15} ${r*.22} 0q${r*.11} ${r*.15} ${r*.22} 0`)
+  +m(`M${x-r*1.05} ${y+r*.2}h${-r*.35}M${x-r*1.02} ${y+r*.42}l${-r*.32} ${r*.1}M${x+r*1.05} ${y+r*.2}h${r*.35}M${x+r*1.02} ${y+r*.42}l${r*.32} ${r*.1}`)},
+ uni:(x,y,r)=>{const w=Math.max(1,r*.1),st=`stroke="${INK}" stroke-width="${w}"`,m=d=>P(d,'none',st),
+   eye=ex=>`<ellipse cx="${ex}" cy="${y+r*.1}" rx="${r*.19}" ry="${r*.25}" fill="#4a2b7a" stroke="none"/>`+Ci(ex+r*.07,y,r*.09,'#fff','stroke="none"')+Ci(ex-r*.06,y+r*.2,r*.045,'#fff','stroke="none"');
+  return P(`M${x-r*.9} ${y-r*.35}Q${x-r*1.1} ${y-r*1.3} ${x-r*.4} ${y-r*.8}ZM${x+r*.9} ${y-r*.35}Q${x+r*1.1} ${y-r*1.3} ${x+r*.4} ${y-r*.8}Z`,'#fff',st)
+  +P(`M${x-r*.2} ${y-r*.8}L${x} ${y-r*1.7}L${x+r*.2} ${y-r*.8}Z`,'#ffd23f',st)+m(`M${x-r*.12} ${y-r*1.08}l${r*.22} ${-r*.08}M${x-r*.07} ${y-r*1.35}l${r*.12} ${-r*.05}`)
+  +`<ellipse cx="${x}" cy="${y+r*.08}" rx="${r}" ry="${r*.95}" fill="#fff" ${st}/>`
+  +Ci(x-r*.55,y-r*.72,r*.32,'#ff8ac0',st)+Ci(x-r*.95,y-r*.3,r*.3,'#c9a7ff',st)+Ci(x-r*1.02,y+r*.25,r*.26,'#6fd0ff',st)+Ci(x-r*.12,y-r*.82,r*.27,'#ffd3e8',st)
+  +eye(x-r*.34)+eye(x+r*.48)+m(`M${x-r*.55} ${y-r*.14}l${-r*.14} ${-r*.1}M${x+r*.7} ${y-r*.14}l${r*.14} ${-r*.1}`)
+  +Ci(x-r*.58,y+r*.46,r*.18,'#ff9ecb','stroke="none" opacity=".85"')+Ci(x+r*.72,y+r*.46,r*.18,'#ff9ecb','stroke="none" opacity=".85"')+m(`M${x-r*.08} ${y+r*.48}q${r*.15} ${r*.18} ${r*.3} 0`)},
  rain:(x,y,r)=>['#e5484d','#ffd23f','#5fd068','#6fd0ff'].map((c,i)=>P(`M${x-r+i*r*.22} ${y+r*.5}A${r-i*r*.22} ${r-i*r*.22} 0 0 1 ${x+r-i*r*.22} ${y+r*.5}`,'none',`stroke="${c}" stroke-width="${Math.max(2,r*.22)}"`)).join(''),
  castle:(x,y,r)=>P(`M${x-r} ${y+r*.8}V${y-r*.6}h${r*.45}v${r*.35}h${r*.3}v${-r*.75}h${r*.5}v${r*.75}h${r*.3}v${-r*.35}h${r*.45}V${y+r*.8}Z`,'#c9a7ff')+Re(x-r*.22,y+r*.15,r*.44,r*.65,'#7a4fd6',r*.2),
  bow:(x,y,r)=>P(`M${x} ${y}L${x-r} ${y-r*.7}V${y+r*.7}ZM${x} ${y}L${x+r} ${y-r*.7}V${y+r*.7}Z`,'#6fd0ff')+Ci(x,y,r*.28,'#3d8bff'),
@@ -2425,27 +2442,45 @@ const M={
  candy:(x,y,r)=>P(`M${x-r*.6} ${y}L${x-r*1.25} ${y-r*.55}V${y+r*.55}ZM${x+r*.6} ${y}L${x+r*1.25} ${y-r*.55}V${y+r*.55}Z`,'#ffd23f')+Ci(x,y,r*.7,'#ff5fa2')+P(`M${x-r*.35} ${y}q${r*.1} ${-r*.45} ${r*.35} ${-r*.35}q${r*.35} ${r*.2} 0 ${r*.45}`,'none','stroke="#fff" stroke-width="2.5"'),
  flower:(x,y,r)=>[0,1,2,3,4].map(i=>Ci(x+Math.cos(i*1.256-1.57)*r*.6,y+Math.sin(i*1.256-1.57)*r*.6,r*.42,'#ff8ac0')).join('')+Ci(x,y,r*.38,'#ffd23f')};
 const pack=(key,title,kind,main,trim,list)=>{const ids=list.map(([n,w,h,type,art,extra])=>{const id='pk_'+key+'_'+n;ITEMS[id]=Object.assign({w,h,type:type||'toy',svg:art},extra||{});return id});PACKS.push({key:key+kind,title,kind,ids,c:main})};
-const clothes=(k,title,a,b)=>pack(k,title,'clothes',a,b,[
-  ['gown',80,92,'gown',P('M28 4L36 12L44 4L52 8L48 34L74 84Q40 96 6 84L32 34L28 8Z',a)+Re(28,30,24,8,b,3)+P('M14 76Q40 88 66 76','none',`stroke="${b}" stroke-width="5"`)+M[k](40,60,13),{color:a,trim:b}],
-  ['top',84,64,'shirt',P('M26 6Q42 18 58 6L80 20L70 36L62 30V60H22V30L14 36L4 20Z',b)+M[k](42,38,11),{color:b}],
-  ['hat',84,56,'hat',P('M8 52Q10 14 42 14Q74 14 76 52Z',a)+Re(4,46,76,10,b,5)+M[k](42,28,13)],
-  ['neck',64,50,'neck',P('M6 6Q32 40 58 6','none',`stroke="${b}" stroke-width="5"`)+M[k](32,32,11)],
-  ['shoe',76,42,'shoe',P('M6 14H26Q30 24 34 26V36H6Z M42 14H62Q66 24 70 26V36H42Z',a)+M[k](16,26,6)+M[k](52,26,6),{color:a}],
-  ['wings',150,100,'back',P('M75 50Q40 -8 8 14Q-2 46 40 54Q6 66 22 88Q52 100 75 58Z M75 50Q110 -8 142 14Q152 46 110 54Q144 66 128 88Q98 100 75 58Z',b,'opacity=".95"')+M[k](36,32,12)+M[k](114,32,12)],
-  ['glasses',92,38,'face',Ci(24,19,16,'#dff7ff')+Ci(68,19,16,'#dff7ff')+P('M40 17q6 -6 12 0','none')+M[k](8,8,7)+M[k](84,8,7)],
-  ['purse',70,72,'',P('M20 30Q20 6 35 6Q50 6 50 30','none',`stroke="${b}" stroke-width="6"`)+P('M10 28H60L66 66Q66 70 60 70H10Q4 70 4 66Z',a)+M[k](35,49,13)]]);
-const furniture=(k,title,a,b)=>pack(k,title,'furniture',a,b,[
-  ['bed',180,110,'',Re(6,20,30,84,a,12)+Re(30,62,144,30,'#fff6e6',8)+Re(70,56,104,36,b,10)+Re(36,52,34,20,'#fff',8)+Re(24,92,10,14,a,3)+Re(158,92,10,14,a,3)+M[k](21,34,15)+M[k](122,74,13)],
-  ['chair',84,116,'',Re(14,20,56,60,a,22)+Re(8,70,68,18,b,8)+Re(14,88,9,24,a,3)+Re(61,88,9,24,a,3)+M[k](42,48,17)],
-  ['table',120,84,'',Re(6,18,108,16,a,8)+Re(16,34,10,46,b,3)+Re(94,34,10,46,b,3)+Re(34,34,52,20,b,5)+M[k](60,44,9)+Re(52,4,16,14,'#fff',4)],
-  ['lamp',70,130,'',P('M12 48L22 8H48L58 48Z',a)+Re(31,48,8,66,'#c9c2e8',3)+Re(18,112,34,12,b,5)+M[k](35,30,12),{s:[900,.08,'triangle',.08,1300]}],
-  ['shelf',110,130,'',Re(8,22,94,104,a,10)+Re(16,30,78,42,'#fff6e6',5)+Re(16,80,78,38,'#fff6e6',5)+M[k](55,14,13)+M[k](36,54,11)+Re(60,44,26,26,b,4)+Re(24,92,40,24,b,4)],
-  ['rug',170,44,'',`<ellipse cx="85" cy="26" rx="80" ry="16" fill="${b}"/><ellipse cx="85" cy="26" rx="58" ry="10" fill="${a}" stroke="none"/>`+M[k](85,26,11)],
-  ['sofa',190,104,'',Re(16,14,158,58,a,22)+Re(6,44,30,48,a,12)+Re(154,44,30,48,a,12)+Re(32,62,126,28,b,8)+Re(22,90,12,12,a,3)+Re(156,90,12,12,a,3)+M[k](68,40,15)+M[k](122,40,15)],
-  ['mirror',100,140,'',`<ellipse cx="50" cy="52" rx="36" ry="42" fill="${a}"/><ellipse cx="50" cy="52" rx="27" ry="33" fill="#dff7ff"/>`+P('M34 38q8-14 20-14','none','stroke="#fff" stroke-width="4"')+M[k](50,12,12)+Re(12,96,76,20,b,8)+Re(18,116,8,22,a,3)+Re(74,116,8,22,a,3)],
-  ['tent',170,150,'',P('M85 16L10 146H160Z',b)+P('M85 16L58 146H112Z',a)+P('M85 66L68 146H102Z','#3a3560')+M[k](85,18,13)+M[k](42,112,11)+M[k](128,112,11),{s:[500,.15,'sine',.08,800]}],
-  ['chest',120,84,'',P('M10 34Q10 8 60 8Q110 8 110 34Z',b)+Re(10,34,100,46,a,8)+Re(52,28,16,18,'#ffd23f',4)+M[k](32,58,11)+M[k](88,58,11),{s:[700,.12,'triangle',.08,1100]}],
-  ['cake',80,96,'',Re(10,50,60,38,a,8)+Re(18,28,44,24,b,8)+Re(6,86,68,8,'#fff6e6',3)+M[k](40,18,12)+M[k](40,68,10)]]);
+const clothes=(k,title,a,b)=>{const m=(x,y,r)=>M[k](x,y,k==='kitty'||k==='uni'?r*Math.max(1,Math.min(1.45,(y+8)/(r*1.6))):r);return pack(k,title,'clothes',a,b,[
+  ['gown',80,92,'gown',P('M28 4L36 12L44 4L52 8L48 34L74 84Q40 96 6 84L32 34L28 8Z',a)+Re(28,30,24,8,b,3)+P('M14 76Q40 88 66 76','none',`stroke="${b}" stroke-width="5"`)+m(40,60,13),{color:a,trim:b}],
+  ['top',84,64,'shirt',P('M26 6Q42 18 58 6L80 20L70 36L62 30V60H22V30L14 36L4 20Z',b)+m(42,38,11),{color:b}],
+  ['hat',84,56,'hat',P('M8 52Q10 14 42 14Q74 14 76 52Z',a)+Re(4,46,76,10,b,5)+m(42,28,13)],
+  ['neck',64,50,'neck',P('M6 6Q32 40 58 6','none',`stroke="${b}" stroke-width="5"`)+m(32,32,11)],
+  ['shoe',76,42,'shoe',P('M6 14H26Q30 24 34 26V36H6Z M42 14H62Q66 24 70 26V36H42Z',a)+m(16,26,6)+m(52,26,6),{color:a}],
+  ['wings',150,100,'back',P('M75 50Q40 -8 8 14Q-2 46 40 54Q6 66 22 88Q52 100 75 58Z M75 50Q110 -8 142 14Q152 46 110 54Q144 66 128 88Q98 100 75 58Z',b,'opacity=".95"')+m(36,32,12)+m(114,32,12)],
+  ['glasses',92,38,'face',Ci(24,19,16,'#dff7ff')+Ci(68,19,16,'#dff7ff')+P('M40 17q6 -6 12 0','none')+m(8,8,7)+m(84,8,7)],
+  ['purse',70,72,'',P('M20 30Q20 6 35 6Q50 6 50 30','none',`stroke="${b}" stroke-width="6"`)+P('M10 28H60L66 66Q66 70 60 70H10Q4 70 4 66Z',a)+m(35,49,13)],
+  ['partydress',84,96,'gown',P('M30 4H54L52 32H32Z',b)+P('M32 30H52L66 54Q42 66 18 54Z',a)+P('M22 52H62L78 90Q42 100 6 90Z',b)+[18,30,42,54,66].map(x=>Ci(x,92,6,a)).join('')+CHEART(42,30)+CSPARK(24,74)+CSPARK(62,70,5)+m(42,74,10),{color:b,trim:a}],
+  ['pyjama',84,66,'shirt',P('M26 6Q42 18 58 6L80 20L70 36L62 30V60H22V30L14 36L4 20Z',a)+CFACE(42,34,10)+CSPARK(30,50,5)+CHEART(54,44,.5,'#fff'),{color:a}],
+  ['ears',90,54,'hat',P('M10 50Q45 14 80 50','none',`stroke="${b}" stroke-width="8"`)+m(24,26,13)+m(66,26,13)+CHEART(45,28,.8)],
+  ['bowclip',84,46,'hat',P('M42 24Q10 0 6 22Q10 46 42 26Q74 46 78 22Q74 0 42 24Z',a)+Ci(42,24,9,b)+CSPARK(20,20,6)+CSPARK(64,28,6)],
+  ['backpack',76,88,'back',P('M28 12Q28 3 38 3Q48 3 48 12','none','stroke-width="5"')+Re(10,12,56,74,a,18)+Re(18,48,40,32,b,8)+m(38,32,12)+CFACE(38,60,9),{by:-64}],
+  ['boots',76,56,'shoe',P('M8 4H30V34Q40 38 38 50H8Z M46 4H68V34Q78 38 76 50H46Z',b)+Re(6,2,26,10,'#fff',5)+Re(44,2,26,10,'#fff',5)+CHEART(19,26)+CHEART(57,26),{color:b}],
+  ['scarf',70,56,'neck',P('M6 10Q35 28 64 10L60 24Q35 40 10 24Z',a)+P('M40 30L52 52H38L32 32Z',a)+m(22,24,9)],
+  ['mask',92,38,'face',P('M4 14Q26 0 46 16Q66 0 88 14Q84 38 62 32Q52 26 46 26Q40 26 30 32Q8 38 4 14Z',a)+Ci(27,19,8,'#dff7ff')+Ci(65,19,8,'#dff7ff')+CSPARK(46,8,6)]])};
+const furniture=(k,title,a,b)=>{const m=(x,y,r)=>M[k](x,y,k==='kitty'||k==='uni'?r*Math.max(1,Math.min(1.45,(y+8)/(r*1.6))):r);return pack(k,title,'furniture',a,b,[
+  ['bed',180,110,'',Re(6,20,30,84,a,12)+Re(30,62,144,30,'#fff6e6',8)+Re(70,56,104,36,b,10)+Re(36,52,34,20,'#fff',8)+Re(24,92,10,14,a,3)+Re(158,92,10,14,a,3)+m(21,34,15)+m(122,74,13)],
+  ['chair',84,116,'',Re(14,20,56,60,a,22)+Re(8,70,68,18,b,8)+Re(14,88,9,24,a,3)+Re(61,88,9,24,a,3)+m(42,48,17)],
+  ['table',120,84,'',Re(6,18,108,16,a,8)+Re(16,34,10,46,b,3)+Re(94,34,10,46,b,3)+Re(34,34,52,20,b,5)+m(60,44,9)+Re(52,4,16,14,'#fff',4)],
+  ['lamp',70,130,'',P('M12 48L22 8H48L58 48Z',a)+Re(31,48,8,66,'#c9c2e8',3)+Re(18,112,34,12,b,5)+m(35,30,12),{s:[900,.08,'triangle',.08,1300]}],
+  ['shelf',110,130,'',Re(8,22,94,104,a,10)+Re(16,30,78,42,'#fff6e6',5)+Re(16,80,78,38,'#fff6e6',5)+m(55,14,13)+m(36,54,11)+Re(60,44,26,26,b,4)+Re(24,92,40,24,b,4)],
+  ['rug',170,44,'',`<ellipse cx="85" cy="26" rx="80" ry="16" fill="${b}"/><ellipse cx="85" cy="26" rx="58" ry="10" fill="${a}" stroke="none"/>`+m(85,26,11)],
+  ['sofa',190,104,'',Re(16,14,158,58,a,22)+Re(6,44,30,48,a,12)+Re(154,44,30,48,a,12)+Re(32,62,126,28,b,8)+CFACE(95,74,11)+Re(22,90,12,12,a,3)+Re(156,90,12,12,a,3)+m(68,40,15)+m(122,40,15)],
+  ['mirror',100,140,'',`<ellipse cx="50" cy="52" rx="36" ry="42" fill="${a}"/><ellipse cx="50" cy="52" rx="27" ry="33" fill="#dff7ff"/>`+P('M34 38q8-14 20-14','none','stroke="#fff" stroke-width="4"')+CFACE(50,58,8)+CSPARK(84,26)+m(50,12,12)+Re(12,96,76,20,b,8)+Re(18,116,8,22,a,3)+Re(74,116,8,22,a,3)],
+  ['tent',170,150,'',P('M85 16L10 146H160Z',b)+P('M85 16L58 146H112Z',a)+P('M85 66L68 146H102Z','#3a3560')+CHEART(85,56)+CSPARK(30,50)+CSPARK(140,60,6)+m(85,18,13)+m(42,112,11)+m(128,112,11),{s:[500,.15,'sine',.08,800]}],
+  ['chest',120,84,'',P('M10 34Q10 8 60 8Q110 8 110 34Z',b)+Re(10,34,100,46,a,8)+Re(52,28,16,18,'#ffd23f',4)+CFACE(60,64,7)+CSPARK(16,20)+m(32,58,11)+m(88,58,11),{s:[700,.12,'triangle',.08,1100]}],
+  ['cake',80,96,'',Re(10,50,60,38,a,8)+Re(18,28,44,24,b,8)+Re(6,86,68,8,'#fff6e6',3)+m(40,18,12)+CFACE(40,68,11)+CSPARK(70,30)],
+  ['window',120,130,'',Re(8,14,104,104,'#fff6e6',14)+Re(18,24,84,84,'#bfe9ff',8)+P('M60 24V108M18 66H102','none')+Ci(80,44,12,'#ffd23f')+CFACE(80,44,5)+P('M8 14Q30 60 12 112L4 112V14Z M112 14Q90 60 108 112L116 112V14Z',a)+m(60,14,13)],
+  ['plush',90,104,'',Ci(45,76,24,a)+Ci(45,80,13,b)+Ci(20,86,9,a)+Ci(70,86,9,a)+Ci(30,98,9,a)+Ci(60,98,9,a)+m(45,38,24)+CHEART(45,74,.8)],
+  ['desk',140,110,'',Re(8,56,124,14,a,6)+Re(16,70,10,36,b,3)+Re(114,70,10,36,b,3)+Re(84,70,30,26,b,4)+Re(38,16,60,38,'#3a3560',6)+Re(43,21,50,28,'#bfe9ff',3)+m(68,35,10)+Re(60,52,16,6,'#3a3560',2)+Re(104,36,14,20,'#fff',4)+CHEART(111,44,.5)],
+  ['bath',160,100,'',P('M14 46H146L136 82Q134 90 122 90H38Q26 90 24 82Z','#fff')+Re(8,38,144,14,a,7)+Re(28,90,14,8,b,3)+Re(118,90,14,8,b,3)+[30,50,72,96,118].map((x,i)=>Ci(x,34-(i%2)*8,12-(i%3)*2,'#dff7ff')).join('')+CFACE(80,66,13)+m(132,22,11)],
+  ['tv',130,100,'',Re(8,12,114,72,a,14)+Re(18,22,94,52,'#dff7ff',8)+m(65,48,19)+Re(34,84,10,12,b,3)+Re(86,84,10,12,b,3)+CSPARK(30,34)+CHEART(100,62)],
+  ['fridge',80,140,'',Re(10,8,60,124,a,16)+P('M10 56H70','none')+Re(56,26,6,20,'#fff',3)+Re(56,66,6,30,'#fff',3)+m(34,32,13)+CFACE(34,96,9)],
+  ['tea',120,70,'',Re(8,52,104,12,b,6)+P('M40 24H74L70 52H44Z',a)+P('M74 30Q90 30 88 40Q86 46 72 44','none','stroke-width="5"')+P('M40 34L24 26','none','stroke-width="6"')+Re(48,16,18,10,b,4)+CFACE(57,38,7)+Re(12,40,18,12,'#fff',4)+Re(94,40,18,12,'#fff',4)+CHEART(57,8,.7)],
+  ['swing',130,150,'',P('M10 146L40 10H90L120 146M40 10H90','none',`stroke="${a}" stroke-width="10"`)+P('M50 14V100M80 14V100','none')+Re(38,98,54,16,b,8)+m(65,66,17)+CSPARK(20,30)+CSPARK(112,48,6)],
+  ['plant',70,100,'',P('M20 62H50L46 94H24Z',b)+P('M35 62Q10 50 14 30Q34 34 35 56Q36 24 56 24Q60 50 35 62Z','#5fd068')+m(35,20,12)+CFACE(35,76,7)],
+  ['balloons',80,130,'',P('M24 56L40 124M56 52L40 124M40 34V124','none','stroke-width="1.5"')+`<ellipse cx="22" cy="42" rx="17" ry="21" fill="${a}"/><ellipse cx="58" cy="38" rx="17" ry="21" fill="${b}"/><ellipse cx="40" cy="22" rx="18" ry="20" fill="#ff9ecb"/>`+CFACE(40,22,7)+m(58,38,9)]])};
 clothes('kitty','Super cute kitty clothes','#ff8ac0','#ffd3e8');furniture('kitty','Super cute kitty furniture','#ff8ac0','#ffd3e8');
 clothes('uni','Unicorn clothes','#b98cff','#ffd3e8');furniture('uni','Unicorn furniture','#b98cff','#e2d4ff');
 clothes('rain','Rainbow clothes','#3d8bff','#ffd23f');furniture('rain','Rainbow furniture','#25c2b0','#ffd23f');
