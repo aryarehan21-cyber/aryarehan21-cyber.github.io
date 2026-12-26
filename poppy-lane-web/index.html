@@ -2446,11 +2446,13 @@ Object.assign(ITEMS,{
 });
 /* a Pipkin: a small fluffy creature. i says which one; peek hides all but its ears and eyes; nap shuts its eyes */
 const PIPS=[['Bibi','#ffb3d5','highschool','High school: in a backpack'],['Momo','#9fe8d5','cinema','Mall: on a cinema seat'],['Zuzu','#ffd23f','hscafe','High school lunch room: in the snack machine'],['Lulu','#6fd0ff','pool','Swimming pool: on a ring'],
-  ['Pogo','#c9a7ff','undersea','Beach, under the sea: by the mermaid treasure chest'],['Tiki','#ffb26b','beach','Beach: in the sandcastle'],['Nini','#b9f0a8','highschool','High school: asleep in the cubbies']];
+  ['Pogo','#c9a7ff','undersea','Beach, under the sea: by the mermaid treasure chest'],['Tiki','#ffb26b','beach','Beach: in the sandcastle'],['Nini','#b9f0a8','highschool','High school: asleep in the cubbies'],
+  ['Coco','#ff9ecb','hotelgarden','A secret one! Riddle: where roses grow, beside a golden carriage.',1],['Fifi','#bfe9ff','rink','A secret one! Riddle: up in the biggest tree, beside the ice.',1],['Dodo','#ffe07a','vipcandy','A secret one! Riddle: somewhere very sweet, for royals only.',1],
+  ['Mimi','#d9c9ff','hsart','A secret one! Riddle: where the paints and crayons live.',1],['Zaza','#9fe8d5','rainforest','A secret one! Riddle: in a little house up in a tree, where it is warm and rainy.',1]];
 const PIPA=(i,cx,cy,r,peek,nap)=>{const c=PIPS[i][1],k=r/30,st=`stroke="${INK}" stroke-width="${3/k}"`,
   top=[`<path d="M-16 -22Q-24 -58 -8 -54Q-2 -40 -6 -24ZM16 -22Q24 -58 8 -54Q2 -40 6 -24Z" fill="${c}" ${st}/>`,`<path d="M-24 -16L-22 -42L-6 -26ZM24 -16L22 -42L6 -26Z" fill="${c}" ${st}/>`,`<path d="M0 -28V-46" fill="none" ${st}/><circle cx="0" cy="-50" r="6" fill="#ff5fa2" ${st}/>`,
     `<path d="M0 -28Q-4 -44 -18 -46Q-10 -34 0 -28Q6 -46 20 -44Q10 -32 0 -28Z" fill="#5fd068" ${st}/>`,`<path d="M-4 -28L0 -52L6 -28Z" fill="#fff6e6" ${st}/>`,`<path d="M0 -30L-18 -44V-22ZM0 -30L18 -44V-22Z" fill="#ff5fa2" ${st}/><circle cx="0" cy="-30" r="5" fill="#ff8ac0" ${st}/>`,
-    `<path d="M-26 -6Q-46 -24 -40 0Q-34 8 -26 4ZM26 -6Q46 -24 40 0Q34 8 26 4Z" fill="#fff6e6" ${st}/>`][i],
+    `<path d="M-26 -6Q-46 -24 -40 0Q-34 8 -26 4ZM26 -6Q46 -24 40 0Q34 8 26 4Z" fill="#fff6e6" ${st}/>`][(i*3+(i>6?1:0))%7],
   body=top+rng(10,j=>`<circle cx="${(27*Math.cos(j*.628)).toFixed(1)}" cy="${(27*Math.sin(j*.628)).toFixed(1)}" r="9" fill="${c}" ${st}/>`)+`<circle cx="0" cy="0" r="27" fill="${c}"/>`
     +(nap?`<path d="M-15 -4q5 5 10 0M5 -4q5 5 10 0" fill="none" ${st}/>`:`<circle cx="-10" cy="-5" r="5" fill="${INK}"/><circle cx="10" cy="-5" r="5" fill="${INK}"/><circle cx="-8.5" cy="-7" r="1.8" fill="#fff"/><circle cx="11.5" cy="-7" r="1.8" fill="#fff"/>`)
     +`<path d="M-5 6q5 5 10 0" fill="none" ${st}/><circle cx="-17" cy="6" r="4.5" fill="#ff9ecb"/><circle cx="17" cy="6" r="4.5" fill="#ff9ecb"/>`;
@@ -2475,7 +2477,7 @@ const BATH=(key,name,parent,wall,tile,trim,card)=>({name,in:parent,icon:'toothbr
     +R(1420,200,160,150,'#fff',20,ST)+R(1456,330,88,26,'#c3ccdf',8,S3)+C(1500,260,26,'#c3ccdf',S3)+(s.blow?LN('M1470 370v60M1500 370v70M1530 370v60','#9fd3e6',6):'')
     +R(1400,420,200,16,'#c98845',6,S3)+LN('M1430 436v24M1570 436v24','#c98845',10)
     +PA('M1420 640H1590L1570 735H1440Z','#e7a566',ST)+LN('M1432 670H1578M1438 704H1572','#c98845',4)+[['#ff8ac0',1460],['#fff',1505],['#9fe8d5',1550]].map(([c,x])=>C(x,632,22,c,S3)).join('')
-    +(card&&s.card?XJ('keycard',1505,600,64)+STAR(1550,574,10,'#ffd23f',S3):'')});
+    +'' });
 const HS={
 highschool:{name:'High school',icon:'bp05',pal:['#ffeef6','#d9b98f'],dc:'#7a4fd6',wide:3420,
   surfaces:[{...FLOOR},{id:'cub1',x1:150,x2:690,y:440},{id:'cub2',x1:150,x2:690,y:600},{id:'maker',x1:770,x2:1010,y:600},{id:'tr1',x1:1480,x2:1820,y:430},{id:'tr2',x1:1480,x2:1820,y:580},{id:'bench',x1:2900,x2:3120,y:650}],
@@ -4396,7 +4398,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>.xbox{position:absolute;ins
 .xsw{width:52px;height:52px;border-radius:50%;border:4px solid #2b2350;cursor:pointer;padding:0;background:#fff;display:flex;align-items:center;justify-content:center}
 .xsw[aria-pressed=true]{outline:5px solid #ff5fa2;outline-offset:2px}.xit{width:84px;height:84px;border-radius:18px;border:4px solid #2b2350;background:#fff;cursor:pointer;padding:4px}
 .xit svg,.xsw svg{width:100%;height:100%}#dcv{background:#fff;border:4px solid #2b2350;border-radius:14px;touch-action:none;width:100%;max-width:480px;cursor:crosshair}
-.xpip{width:92px;border:0;background:none;cursor:pointer;font:inherit;color:inherit;font-weight:800;font-size:15px}.xpip svg{width:84px;height:84px;display:block;margin:0 auto}</style>`);
+.xpip{width:84px;border:0;background:none;cursor:pointer;font:inherit;color:inherit;font-weight:800;font-size:15px}.xpip svg{width:70px;height:70px;display:block;margin:0 auto}</style>`);
 const modal=(id,html)=>{let m=$('#'+id);if(!m){$('#map').parentNode.insertAdjacentHTML('beforeend',`<section id="${id}" class="xbox" hidden><div class="gcard"></div></section>`);m=$('#'+id);m.addEventListener('click',ev=>{if(ev.target===m)m.hidden=true})}m.firstChild.innerHTML=html;m.hidden=false;return m};
 const isvg=(k,e)=>k==='bpx'&&e?`<svg viewBox="-4 -12 88 104">${G(bpxArt(e.d))}</svg>`:`<svg viewBox="-4 -4 ${ITEMS[k].w+8} ${ITEMS[k].h+8}">${G(ITEMS[k].svg)}</svg>`;
 /* make your own backpack: pick a colour and a badge */
@@ -4506,29 +4508,29 @@ Object.assign(ACT,{
 for(const b of ['hsbath','hsbath2']){
   ['stall1','stall2'].forEach(k=>ACT[b+'.'+k]=()=>flip(b,k,240));['tap1','tap2'].forEach(k=>ACT[b+'.'+k]=()=>flip(b,k,700));
   ACT[b+'.dryer']=()=>{tone(160,1,'sawtooth',.05,220);briefly(b,'blow',1200)};
-  ACT[b+'.towels']=()=>{if(!S.st.hsbath.card){S.st.hsbath.card=true;S.st[b].card=true;tune([784,988,1319],120);sayx(1505,540,'You found a secret card!');refresh()}else{tone(500,.1,'sine',.08);sayx(1505,560,'Tap the exit map in the gym!')}};
+  ACT[b+'.towels']=()=>{const has=S.ents.some(e=>e.kind==='keycard'&&!e.gone);if(!S.st.hsbath.card||!has){S.st.hsbath.card=true;tune([784,988,1319],120);sayx(1505,540,has?'You found a secret card!':'A secret card! Take it to the gym map.');refresh();spawn('keycard',1480+Math.random()*60,OY+560)}else{tone(500,.1,'sine',.08);sayx(1505,560,'Tap the exit map in the gym!')}};
 }
 SPOT.highschool=[40,62];FAR_EXTRA.highschool=['bus','busstop'];
 BLD.highschool=()=>`<rect x="6" y="88" width="88" height="8" rx="2" fill="#dccfb8"/><rect x="10" y="44" width="80" height="46" rx="3" fill="#ffeef6"/><rect x="38" y="26" width="24" height="64" rx="3" fill="#ffd9ec"/><path d="M34 28L50 12L66 28Z" fill="#7a4fd6"/><circle cx="50" cy="38" r="7" fill="#fff6e6" stroke="#2b2350" stroke-width="1.5"/><path d="M50 34v4l3 2" fill="none" stroke="#2b2350" stroke-width="1.5"/>`+[16,26,68,78].map(x=>`<rect x="${x}" y="52" width="7" height="10" rx="1" fill="#bfe9ff"/><rect x="${x}" y="70" width="7" height="10" rx="1" fill="#bfe9ff"/>`).join('')+`<rect x="44" y="68" width="12" height="22" rx="2" fill="#7a4fd6"/><path d="M50 12V4" stroke="#2b2350" stroke-width="2"/><path d="M50 4L60 7L50 10Z" fill="#ff5fa2"/>`;
 /* the Pipkins */
 S.pips=S.pips&&typeof S.pips==='object'?S.pips:{};
-const PIPAT=[['highschool',622,518,24],['cinema',1290,618,24],['hscafe',1898,590,22],['pool',1790,712,22,()=>EL(1790,724,54,16,'#ffd23f',`stroke="${INK}" stroke-width="3"`)+EL(1790,722,26,7,'#4fc9f5')],['undersea',972,676,22],['beach',625,690,22],['highschool',350,590,24]];
+const PIPAT=[['highschool',622,518,24],['cinema',1290,618,24],['hscafe',1898,590,22],['pool',1790,712,22,()=>EL(1790,724,54,16,'#ffd23f',`stroke="${INK}" stroke-width="3"`)+EL(1790,722,26,7,'#4fc9f5')],['undersea',972,676,22],['beach',625,690,22],['highschool',350,590,24],['hotelgarden',2020,640,20],['rink',2236,566,20],['vipcandy',520,300,22],['hsart',1590,180,22],['rainforest',380,348,18]];
 const pipN=()=>PIPS.filter((_,i)=>S.pips[i]).length;
 $('#dress').insertAdjacentHTML('beforebegin','<button class="pill" id="pipb"></button>');
-const pipLabel=()=>{$('#pipb').textContent='Pipkins '+pipN()+'/7'};pipLabel();
+const pipLabel=()=>{$('#pipb').textContent='Pipkins '+pipN()+'/'+PIPS.length};pipLabel();
 function findPip(i,x,y){
   if(S.pips[i]){tone(900,.12,'sine',.1,1300);fx(x,OY+y-90,PIPS[i][0]+'!','say');return}
   S.pips[i]=true;tune([784,988,1175,1568],110,'sine');fx(x,OY+y-100,'You found '+PIPS[i][0]+'!','say');pipLabel();refresh();
-  if(pipN()===7)setTimeout(()=>{tune([523,659,784,1047,1319],140);openPips()},1200);
+  if(pipN()===PIPS.length)setTimeout(()=>{tune([523,659,784,1047,1319],140);openPips()},1200);
 }
 PIPAT.forEach(([sc,x,y,r,pre],i)=>{const scn=SCENES[sc];if(!scn)return;const bg0=scn.bg;
   scn.bg=s=>bg0(s)+(pre?pre():'')+(S.pips[i]?PIPA(i,x,y-r*.75,r,false,false)+STAR(x+r*1.1,y-r*1.9,r*.32,'#ffd23f',`stroke="${INK}" stroke-width="2"`):PIPA(i,x,y,r,true,i===6));
   scn.hots.push({id:'pip'+i,x:x-r*1.5,y:y-r*2.1+OY,w:r*3,h:r*2.4,label:'Something is hiding here'});
   ACT[sc+'.pip'+i]=()=>findPip(i,x,y)});
 function openPips(sel){
-  const m=modal('pipbox',`<h2>Pipkins</h2><p>${pipN()===7?'You found all seven!':'Seven little friends are hiding. Tap a picture to see where to look.'}</p>
+  const m=modal('pipbox',`<h2>Pipkins</h2><p>${pipN()===PIPS.length?'You found every one of them!':'Twelve little friends are hiding, and five of them are secret. Tap a picture to see where to look.'}</p>
     <div class="xrow">${PIPS.map((p,i)=>`<button class="xpip" data-i="${i}" aria-label="${S.pips[i]?p[0]:'Not found yet'}"><svg viewBox="-50 -62 100 100">${S.pips[i]?PIPA(i,0,0,30,false,false):`<circle cx="0" cy="-10" r="40" fill="#e9e2d2" stroke="#2b2350" stroke-width="3"/><text x="0" y="8" font-size="50" font-weight="800" text-anchor="middle" fill="#9aa7c7">?</text>`}</svg>${S.pips[i]?p[0]:'???'}</button>`).join('')}</div>
-    ${sel!=null?`<p><b>Look here:</b> ${PIPS[sel][3]}</p>`:''}<div class="grow">${sel!=null?`<button class="pill" data-goto="${PIPS[sel][2]}">Go there</button>`:''}<button class="pill" data-x="1">Close</button></div>`);
+    ${sel!=null?`<p><b>Look here:</b> ${PIPS[sel][3]}</p>`:''}<div class="grow">${sel!=null&&!PIPS[sel][4]?`<button class="pill" data-goto="${PIPS[sel][2]}">Go there</button>`:''}<button class="pill" data-x="1">Close</button></div>`);
   m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;if(t.dataset.i){tone(700,.08,'triangle',.1);openPips(+t.dataset.i)}else if(t.dataset.goto){m.hidden=true;if(!$('#map').hidden)$('#mapb').click();go(t.dataset.goto)}else m.hidden=true};
 }
 $('#pipb').addEventListener('click',()=>openPips());
