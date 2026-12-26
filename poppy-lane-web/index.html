@@ -219,6 +219,9 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.dance .armL,.dance .armR{animation:none}}
 .dleaf{transform-box:fill-box;animation:dswing .4s ease-out}
 @keyframes dswing{from{transform:scaleX(var(--s,-3.2))}}
+.pgturn{transform-box:fill-box;transform-origin:0 50%;animation:pgturn .9s ease-in forwards}
+@keyframes pgturn{to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.pgturn{display:none}}
 .dsign{transform-box:fill-box;transform-origin:50% 50%;animation:dhint 1s ease-in-out infinite alternate}
 @keyframes dhint{to{transform:scale(1.14)}}
 .fx.bub{color:#fff;-webkit-text-stroke:2px #6fb7ff;font-size:38px}
@@ -1496,7 +1499,7 @@ function fresh(){
    ['cup','cafe',470,'shelf'],['cup','cafe',540,'shelf'],['donut','cafe',700,'shelf'],['cupcake','cafe',840,'shelf'],['pizza','cafe',1180,'table'],['apple','cafe',1400,'table'],['toast','cafe',720,'counter'],
    ['icecream','park',950,'cart'],['duck','park',1210,'floor'],['guitar','park',1480,'picnic'],['donut','park',1330,'picnic'],['ball','park',430,'floor'],['watermelon','park',180,'deck']
   ].forEach(a=>it(...a));
-  extra(s);extra3(s);extra4(s);extra5(s);extra6(s);extra7(s);extra8(s);extra9(s);extra10(s);extra11(s);extra12(s);extra13(s);extra14(s);extra15(s);
+  extra(s);extra3(s);extra4(s);extra5(s);extra6(s);extra7(s);extra8(s);extra9(s);extra10(s);extra11(s);extra12(s);extra13(s);extra14(s);extra15(s);extra16(s);
   return s;
 }
 const DEF2={salon:{tap:false},shop:{},beach:{castle:1}};
@@ -2051,13 +2054,33 @@ const XGLOBE=i=>[
   'M-100 -30Q-60 -70 -20 -40Q-10 0 -50 30Q-90 20 -100 -30ZM10 -70Q70 -100 100 -40Q60 -10 30 -30Q0 -40 10 -70ZM20 20Q70 10 80 60Q40 90 10 60Z',
   'M-40 -100Q30 -110 60 -70Q20 -40 -30 -60ZM-90 0Q-40 -30 -10 10Q-20 70 -60 80Q-100 50 -90 0ZM50 -10Q90 -20 110 20Q80 50 50 30Z',
   'M-110 -50Q-70 -60 -60 -20Q-80 20 -116 10ZM-20 -40Q40 -70 70 -20Q60 40 10 50Q-40 30 -20 -40ZM-50 60Q-10 60 0 100Q-40 110 -60 90Z'][i%4];
+/* a picture of a book on the wall; when the show starts the cover turns into a moving picture of its animal */
+const XBK=(x,y,i,live)=>{const k=['lion','elephant','penguin','toucan'][i],c=['#ff8a3d','#25c2b0','#3d8bff','#ff5fa2'][i],sky=['#ffcf8a','#cdeeb5','#bfe9ff','#bfeeb0'][i],gr=['#d99a4e','#7fc46a','#fff','#5fd068'][i];
+  return R(x,y,170,210,'#5a4632',10)+(live?R(x+12,y+12,146,186,sky)+R(x+12,y+150,146,48,gr)+C(x+130,y+44,16,'#fff3b0')+XI(k,x+85,y+118,118,i%2?'swimfish':'bob')
+    :R(x+12,y+12,146,186,c,6)+R(x+12,y+12,20,186,INK,0,'opacity=".22"')+R(x+46,y+30,98,24,'#fff6e6',6)+LN(`M${x+56} ${y+42}H${x+134}`,c,5)+C(x+95,y+122,46,'#fff6e6')+XI(k,x+95,y+122,66)+LN(`M${x+50} ${y+182}H${x+140}`,'#fff6e6',5,'opacity=".7"'))+R(x+12,y+12,146,186,'none',0,`stroke="${INK}" stroke-width="3"`)};
+/* the films on the big screen in the animal room */
+const XFILM=i=>[
+  ()=>R(0,0,620,400,'#ffcf8a')+C(500,90,50,'#fff3b0')+R(0,290,620,110,'#d99a4e')+LN('M90 290V170M90 190Q50 170 40 186M90 180Q130 160 146 178','#7a5230',10)+EL(90,160,70,22,'#5fa04a')+XI('elephant',250,250,190,'swimfish')+XI('elephant',450,280,120,'swimfish'),
+  ()=>R(0,0,620,400,'#bfe9ff')+EL(130,90,80,26,'#fff')+EL(470,150,90,28,'#fff')+PA('M0 400Q150 300 310 360T620 330V400Z','#5fd068')+XI('toucan',200,170,130,'bob')+XI('parrot',420,230,120,'bob')+XI('butterfly',320,110,70,'bob'),
+  ()=>R(0,0,620,400,'#cfeeff')+PA('M0 220L120 110L210 200L340 80L620 240V400H0Z','#eaf7ff')+R(0,300,620,100,'#fff')+PA('M380 330H620V400H380Z','#6fc3f0')+XI('penguin',150,270,130,'bob')+XI('penguin',280,290,100,'bob')+XI('seal',480,300,130,'swimfish'),
+  ()=>R(0,0,620,400,'#ffb98a')+C(310,250,90,'#ffe07a')+R(0,290,620,110,'#b9783c')+XI('giraffe',130,230,250,'bob')+XI('lion',340,290,150,'swimfish')+XI('monkey',520,300,100,'bob'),
+][i%4]();
+/* the map of the museum by the lunch table: tap it and one room after another lights up */
+const XPLAN=i=>{const rooms=[['Hall',3590,250,120,60,'#bfe3dc'],['Ocean',3590,180,70,60,'#8fc8f0'],['Forest',3670,180,70,60,'#a9dc8f'],['Animals',3750,180,80,60,'#ffd9a0'],['Lunch',3720,250,110,60,'#ffc2a0']];
+  return rooms.map(([n,x,y,w,h,c],j)=>R(x,y,w,h,c,6,`stroke="${j===i%5?'#e5484d':INK}" stroke-width="${j===i%5?6:3}"`)+T(x+w/2,y+h/2+7,18,n,INK)).join('')+STAR(rooms[i%5][1]+rooms[i%5][3]-14,rooms[i%5][2]+14,13,'#e5484d')+T(3710,352,22,rooms[i%5][0]+' is here!','#e5484d')};
+/* the map of the world: tap it and an animal shows where it lives */
+const XWORLD=i=>{const at=[['penguin',4255,505],['lion',4270,330],['panda',4330,250],['llama',4195,400],['kangaroo',4335,440],['seal',4200,195]][i%6];
+  return PA('M4160 200Q4200 180 4230 210Q4240 260 4200 290Q4160 270 4160 200ZM4190 330Q4230 320 4230 380Q4220 440 4200 450Q4180 400 4190 330Z','#a9dc8f')+PA('M4250 290Q4290 280 4300 330Q4290 380 4270 390Q4250 350 4250 290Z','#f3cf82')+PA('M4270 190Q4330 180 4356 230Q4350 280 4310 270Q4270 250 4270 190ZM4310 410Q4350 400 4356 440Q4330 460 4310 440Z','#a9dc8f')+R(4144,490,222,46,'#fff',6)
+    +(ITEMS[at[0]]?C(at[1],at[2],30,'#fff6e6',`stroke="#e5484d" stroke-width="5"`)+XI(at[0],at[1],at[2],44):'')};
 const XMAP=i=>[['M60 150Q120 60 190 110T300 70','300 70'],['M300 170Q220 190 180 120T50 70','50 70'],['M40 100Q130 150 180 80T320 160','320 160']][i%3];
 const EXPL={
-explorers:{name:'Explorers Museum',icon:'binoculars',pal:['#eaf4f1','#cfae84'],dc:'#2e8f86',wide:2780,
-  surfaces:[{...FLOOR},{id:'whale',x1:620,x2:1000,y:150},{id:'stand',x1:950,x2:1060,y:600},{id:'tent',x1:1840,x2:2050,y:722,bed:true},{id:'m1',x1:2390,x2:2500,y:560},{id:'m2',x1:2490,x2:2590,y:430},{id:'m3',x1:2580,x2:2690,y:300}],
+explorers:{name:'Explorers Museum',icon:'binoculars',pal:['#eaf4f1','#cfae84'],dc:'#2e8f86',wide:4420,
+  surfaces:[{...FLOOR,x2:6000},{id:'lunch',x1:3610,x2:4010,y:590},{id:'bench',x1:3630,x2:3990,y:672},{id:'whale',x1:620,x2:1000,y:150},{id:'stand',x1:950,x2:1060,y:600},{id:'tent',x1:1840,x2:2050,y:722,bed:true},{id:'m1',x1:2390,x2:2500,y:560},{id:'m2',x1:2490,x2:2590,y:430},{id:'m3',x1:2580,x2:2690,y:300}],
   hots:[{id:'photo',x:70,y:140,w:270,h:250,label:'Big photo: swap it'},{id:'camera',x:140,y:480,w:130,h:255,label:'Camera: take a photo'},{id:'globe',x:680,y:370,w:240,h:250,label:'Globe: spin'},{id:'whale',x:1020,y:110,w:110,h:150,label:'Whale: sing'},
-    {id:'map',x:1100,y:170,w:380,h:250,label:'Map: a new trip'},{id:'dig',x:1090,y:620,w:400,h:115,label:'Dig pit: dig something up'},{id:'tent',x:1870,y:440,w:140,h:130,label:'Tent: open or close'},{id:'fire',x:2160,y:630,w:130,h:105,label:'Camp fire'},{id:'flag',x:2620,y:170,w:110,h:120,label:'Flag: hooray'}],
-  doors:[{to:'deepsea',x:400,y:316,w:140,h:324,label:'Door to the ocean room'},{to:'rainforest',x:1560,y:316,w:140,h:324,label:'Door to the rainforest room'}],
+    {id:'map',x:1100,y:170,w:380,h:250,label:'Map: a new trip'},{id:'dig',x:1090,y:620,w:400,h:115,label:'Dig pit: dig something up'},{id:'tent',x:1870,y:440,w:140,h:130,label:'Tent: open or close'},{id:'fire',x:2160,y:630,w:130,h:105,label:'Camp fire'},{id:'flag',x:2620,y:170,w:110,h:120,label:'Flag: hooray'},
+    {id:'books',x:2830,y:110,w:170,h:450,label:'Magic books: start the show'},{id:'books2',x:3260,y:110,w:170,h:450,label:'Magic books: start the show'},{id:'bigbook',x:3044,y:304,w:172,h:336,label:'Big book: it turns into a door'},
+    {id:'plan',x:3560,y:150,w:300,h:250,label:'Map of the museum: where is it?'},{id:'pic',x:3900,y:170,w:190,h:210,label:'Picture: swap it'},{id:'world',x:4130,y:150,w:250,h:400,label:'Map of the world: who lives there?'}],
+  doors:[{to:'deepsea',x:400,y:316,w:140,h:324,label:'Door to the ocean room'},{to:'rainforest',x:1560,y:316,w:140,h:324,label:'Door to the rainforest room'},{to:'wild',x:3060,y:316,w:140,h:324,label:'Door to the animal room',art:false,hot:false}],
   far:()=>'',
   bg:s=>{const [route,end]=XMAP(s.map||0),[ex,ey]=end.split(' ').map(Number);return room('#eaf4f1','#cfae84','#2e8f86')+PLANKS('#b8935f')+DR('explorers',s)
     +R(1070,56,440,84,'#2e8f86',22)+T(1290,111,38,'EXPLORERS MUSEUM','#fff6e6')
@@ -2085,7 +2108,31 @@ explorers:{name:'Explorers Museum',icon:'binoculars',pal:['#eaf4f1','#cfae84'],d
     /* the mountain */
     +PA('M2330 735L2390 560H2470L2490 430H2570L2580 300H2700L2740 735Z','#a9b1cc',`stroke="${INK}" stroke-width="4"`)+PA('M2580 300H2700L2710 400Q2680 380 2660 404Q2630 376 2600 404Z','#fff')+PA('M2490 430H2570L2575 470Q2540 452 2500 474Z','#fff')
     +[[2420,640],[2500,690],[2540,560],[2600,620],[2640,500],[2680,660],[2450,700],[2610,720]].map(([x,y],j)=>C(x,y,11,['#ff5fa2','#ffd23f','#5fd068','#6fd0ff'][j%4],`stroke="${INK}" stroke-width="3"`)).join('')
-    +LN('M2670 300V184',INK,6)+PA('M2672 186L2732 206L2672 228Z','#ff5fa2',`stroke="${INK}" stroke-width="3"`)}},
+    +LN('M2670 300V184',INK,6)+PA('M2672 186L2732 206L2672 228Z','#ff5fa2',`stroke="${INK}" stroke-width="3"`)
+    /* the magic books by the way in: pictures of books that turn into moving animals, and a big book whose page turns into a door */
+    +R(2960,40,350,56,'#7a4fd6',18)+T(3135,80,30,'THE MAGIC BOOKS','#fff6e6')+XBK(2830,110,0,s.books)+XBK(2830,350,1,s.books)+XBK(3260,110,2,s.books)+XBK(3260,350,3,s.books)
+    +R(3040,300,180,344,INK,14)+(s.books===2?DOOR(SCENES.explorers.doors[2],s.open==='wild')+(s.turn?`<g class="pgturn">${R(3060,316,140,324,'#fff6e6')+rng(7,i=>LN(`M3080 ${360+i*36}H3180`,'#d9cfb8',5))}</g>`:'')
+      :R(3044,304,172,336,'#7a4fd6',12)+R(3044,304,22,336,'#5a37b0',8)+R(3206,314,8,316,'#fff6e6',3)+(s.books?R(3072,316,130,312,'#bfe9ff',6)+R(3072,560,130,68,'#e8b060')+C(3170,356,20,'#fff3b0')+XI('giraffe',3136,480,230,'bob')
+        :R(3080,340,112,40,'#fff6e6',8)+T(3136,370,26,'WILD','#7a4fd6')+XI('giraffe',3136,500,180)+STAR(3090,420,12,'#ffd23f')+STAR(3184,600,12,'#ffd23f')))
+    /* the lunch table, where friends eat the food they bring, with a map of the museum, a picture and a map of the world on the wall */
+    +R(4000,-240,500,872,'#eaf4f1')+R(4000,640,500,150,'#cfae84')+R(4000,632,500,12,'#2e8f86')+LN('M4180 644V790M4370 644V790','#b8935f',4)
+    +R(3700,56,220,60,'#ff8a3d',18)+T(3810,98,32,'LUNCH TABLE','#fff6e6')
+    +R(3560,150,300,250,'#8c6a44',12)+R(3574,164,272,222,'#fff6e6',6)+XPLAN(s.plan||0)
+    +R(3900,170,190,210,'#5a4632',10)+`<svg x="3912" y="182" width="166" height="186" viewBox="38 18 166 186">${XPHOTO((s.pic||0)+3)}</svg>`+R(3912,182,166,186,'none',0,`stroke="${INK}" stroke-width="3"`)
+    +R(4130,150,250,400,'#8c6a44',12)+R(4144,164,222,372,'#8fd3ff',6)+XWORLD(s.world||0)
+    +LN('M3640 612V735M3980 612V735','#a8683a',16)+R(3600,590,420,24,'#e7a566',10,`stroke="${INK}" stroke-width="4"`)+rng(6,i=>R(3610+i*68,592,34,20,i%2?'#ff8ac0':'#fff6e6',0,'opacity=".8"'))
+    +LN('M3660 690V735M3960 690V735','#a8683a',12)+R(3620,672,380,20,'#e7a566',9,`stroke="${INK}" stroke-width="4"`)}},
+wild:{name:'Animal room',in:'explorers',icon:'lion',pal:['#ffe2b0','#d9a05a'],dc:'#e0752b',dark:s=>s.night?.36:0,
+  surfaces:[{id:'floor',x1:0,x2:1380,y:735},{id:'pool',x1:1380,x2:1660,y:748,swim:true},{id:'floor2',x1:1660,x2:4000,y:735},{id:'rock',x1:925,x2:1060,y:610},{id:'branch',x1:1075,x2:1330,y:330}],
+  hots:[{id:'film',x:260,y:110,w:620,h:400,label:'Big screen: a new animal film'},{id:'sun',x:1430,y:70,w:150,h:150,label:'Sun: day or night'}],
+  doors:[{to:'explorers',...BACK,label:'Door to the museum'}],
+  bg:s=>room(s.night?'#3a3f8f':'#ffe2b0','#d9a05a','#e0752b')+(s.night?rng(40,i=>C(40+i*43,-200+(i*97)%330,i%4?3:5,'#fff3b0'))+C(1505,145,56,'#fff6e6')+C(1530,128,50,'#3a3f8f'):C(1505,145,60,'#ffd23f')+C(1505,145,84,'#ffd23f','opacity=".3"'))
+    +PA('M0 632Q300 520 620 600T1200 560T1750 600V632Z',s.night?'#55508f':'#f3c98a')+rng(14,i=>EL(70+i*125,700+(i%3)*26,30,7,'#c48a48'))+DR('wild',s)
+    +R(246,96,648,428,'#5a4632',22)+`<svg x="260" y="110" width="620" height="400" viewBox="0 0 620 400">${XFILM(s.film||0)}</svg>`+R(260,110,620,400,'none',0,`stroke="${INK}" stroke-width="4"`)+R(520,524,100,22,'#5a4632',6)
+    +PA('M905 735Q900 640 950 612H1040Q1080 650 1080 735Z','#a9b1cc',`stroke="${INK}" stroke-width="4"`)+LN('M940 660q20 -14 40 0','#8f97b5',6)
+    +LN('M1200 735Q1180 520 1210 330Q1220 250 1200 180','#8a5a33',46)+LN('M1210 350Q1140 350 1080 338M1210 350Q1280 352 1330 338','#8a5a33',24)+EL(1200,150,230,60,'#5fa04a')+EL(1110,110,140,44,'#6cb556')+EL(1300,112,130,40,'#6cb556')
+    +EL(1520,744,156,44,'#fff','opacity=".4"')+EL(1520,744,140,32,'#6fd0ff')+LN('M1460 738q16 -8 32 0t32 0','#fff',4,'opacity=".8"')+LN('M1640 735Q1630 690 1650 660M1650 735Q1660 700 1680 680','#5fa04a',8),
+  fg:s=>PA('M1386 744Q1520 724 1654 744Q1654 790 1520 790Q1386 790 1386 744Z','#6fd0ff','opacity=".5"')},
 deepsea:{name:'Ocean room',in:'explorers',icon:'turtle',pal:['#1d4f8f','#e8d6a8'],dc:'#2f8fd6',
   surfaces:[{id:'floor',x1:0,x2:270,y:735},{id:'pool',x1:270,x2:770,y:748,swim:true},{id:'floor2',x1:770,x2:4000,y:735},{id:'tower',x1:1200,x2:1330,y:390},{id:'deck',x1:1340,x2:1480,y:480}],
   hots:[{id:'window',x:266,y:106,w:540,h:330,label:'Sea window: bubbles'},{id:'jelly',x:810,y:110,w:190,h:230,label:'Jellyfish: glow'},{id:'chest',x:820,y:630,w:170,h:105,label:'Treasure chest: open it'},{id:'sub',x:1370,y:540,w:200,h:150,label:'Submarine: lights and ping'}],
@@ -2136,7 +2183,7 @@ rainforest:{name:'Rainforest room',in:'explorers',icon:'toucan',pal:['#bfe8b0','
     +PA('M1520 730A44 16 0 1 1 1608 730L1564 730Z','#5fd068',`stroke="${INK}" stroke-width="3"`)+C(1590,716,9,'#ff8ac0',`stroke="${INK}" stroke-width="2"`)+EL(1350,756,30,10,'#5fd068'),
   fg:s=>PA('M1286 744Q1460 722 1634 744Q1634 790 1460 790Q1286 790 1286 744Z','#6fd0ff','opacity=".5"')},
 };
-for(const k in EXPL){const sc=EXPL[k];sc.doors.forEach(d=>sc.hots.push({id:'door-'+d.to,x:d.x-8,y:d.y-8,w:d.w+16,h:d.h+12,label:d.label,to:d.to}));sc.surfaces.forEach(q=>q.y+=OY);sc.hots.forEach(h=>h.y+=OY);INDOOR[k]=1;CARD[k]=[sc.pal[0],sc.icon]}
+for(const k in EXPL){const sc=EXPL[k];sc.doors.forEach(d=>d.hot!==false&&sc.hots.push({id:'door-'+d.to,x:d.x-8,y:d.y-8,w:d.w+16,h:d.h+12,label:d.label,to:d.to}));sc.surfaces.forEach(q=>q.y+=OY);sc.hots.forEach(h=>h.y+=OY);INDOOR[k]=1;CARD[k]=[sc.pal[0],sc.icon]}
 Object.assign(SCENES,EXPL);
 }
 const DEF15={explorers:{photo:0,globe:0,map:0,tent:false,fire:true},deepsea:{glow:false,chest:false,lights:false},rainforest:{fall:true}};
@@ -2156,6 +2203,16 @@ function extra15(s){
    ['monkey','rainforest',780,'bridge'],['toucan','rainforest',470,'house'],['parrot','rainforest',1200,'nest'],['frog','rainforest',1420,'pond'],['butterfly','rainforest',560,'floor'],['banana','rainforest',480,'house'],['camera','rainforest',1010,'floor'],['turtle','rainforest',1560,'pond']
   ].forEach(a=>{if(ITEMS[a[0]])it(...a)});
   s.pack=15;
+}
+const DEF16={wild:{film:0,night:false},explorers:{books:0,plan:0,pic:0,world:0}};
+/* pack 16: the magic books in the Explorers Museum and the animal room behind the big book */
+function extra16(s){
+  for(const k in DEF16)s.st[k]=Object.assign({},DEF16[k],s.st[k]);
+  const it=(kind,sc,x,sf)=>{const q=surf(sc,sf),e={id:'e'+s.nid++,t:'item',kind,scene:sc,x,y:q.y,surf:sf};if(q.swim)e.swim=true;if(ITEMS[kind].type==='food')e.home={scene:sc,x,y:q.y,surf:sf};s.ents.push(e)};
+  [['lion','wild',995,'rock'],['elephant','wild',620,'floor'],['giraffe','wild',1290,'floor'],['monkey','wild',1130,'branch'],['parrot','wild',1280,'branch'],['duck','wild',1500,'pool'],['storybook','wild',220,'floor'],['binoculars','wild',800,'floor'],
+   ['storybook','explorers',2940,'floor'],['book','explorers',3300,'floor'],['storybook','explorers',3400,'floor'],
+   ['toast','explorers',3660,'lunch'],['apple','explorers',3740,'lunch'],['juice','explorers',3810,'lunch'],['banana','explorers',3880,'lunch'],['cookie','explorers',3960,'lunch'],['backpack','explorers',3700,'bench']].forEach(a=>{if(ITEMS[a[0]])it(...a)});
+  s.pack=16;
 }
 let S;
 /* lands the player made are places too, so they are set up before the saved game is checked */
@@ -2177,6 +2234,7 @@ if(S.pack<12)extra12(S);
 if(S.pack<13)extra13(S);
 if(S.pack<14)extra14(S);
 if(S.pack<15)extra15(S);
+if(S.pack<16)extra16(S);
 for(const k in SCENES){S.st[k]=S.st[k]||{};delete S.st[k].open}
 /* home-made lands and friends' names ride along in the saved game; a land that is not in it is not a place */
 S.lands=(Array.isArray(S.lands)?S.lands:[]).filter(L=>L&&SCENES[L.id]&&SCENES[L.id].land).slice(0,6);
@@ -3560,6 +3618,14 @@ Object.assign(ACT,{
   'rainforest.fall':()=>flip('rainforest','fall',330),
   'rainforest.lily':()=>{tone(150,.12,'square',.08,110);setTimeout(()=>tone(150,.12,'square',.08,110),200);fx(1564,OY+680,'Ribbit!','say');spawn('frog',1400+Math.random()*120,OY+700)},
 });
+{let showT=0;
+const show=()=>{const s=S.st.explorers;if(showT)return;
+  if(s.books===2){s.books=0;tone(500,.12,'triangle',.1,300);refresh();return}
+  s.books=1;tune([523,659,784,659,1047],160,'sine');fx(3135,OY+250,'Look, they are alive!','say');refresh();
+  showT=setTimeout(()=>{showT=0;s.books=2;s.turn=true;tone(300,.5,'triangle',.1,900);if(S.cur==='explorers'){refresh();fx(3135,OY+280,'A door!','say')}else save();setTimeout(()=>{s.turn=false},1000)},2800)};
+Object.assign(ACT,{'explorers.books':show,'explorers.books2':show,'explorers.bigbook':()=>{if(S.st.explorers.books===2&&!showT)through('wild');else show()},
+  'explorers.plan':()=>cyc('explorers','plan',5),'explorers.pic':()=>cyc('explorers','pic',3),'explorers.world':()=>cyc('explorers','world',6),
+  'wild.film':()=>cyc('wild','film',4),'wild.sun':()=>flip('wild','night',300)})}
 SPOT.explorers=[66,50];
 FAR_EXTRA.explorers=['car','plinth'];
 BLD.explorers=()=>`<rect x="8" y="88" width="84" height="8" rx="2" fill="#dccfb8"/><rect x="12" y="50" width="76" height="40" rx="2" fill="#eaf4f1"/><path d="M6 52L50 28L94 52Z" fill="#2e8f86"/><circle cx="50" cy="42" r="7" fill="#6fc3f0"/><path d="M46 40q4 -4 7 0q-2 5 -6 4z" fill="#7fd46a"/>`+[20,36,58,74].map(x=>`<rect x="${x}" y="56" width="6" height="32" rx="1" fill="#fff"/>`).join('')+`<rect x="44" y="66" width="12" height="22" rx="2" fill="#2e8f86"/><path d="M50 28V16" stroke="#2b2350" stroke-width="2"/><path d="M50 16L62 20L50 24Z" fill="#ff5fa2"/>`;
