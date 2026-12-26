@@ -2460,8 +2460,8 @@ Object.assign(ITEMS,{
 /* a Pipkin: a small fluffy creature. i says which one; peek hides all but its ears and eyes; nap shuts its eyes */
 const PIPS=[['Bibi','#ffb3d5','highschool','High school: in a backpack'],['Momo','#9fe8d5','cinema','Mall: on a cinema seat'],['Zuzu','#ffd23f','hscafe','High school lunch room: in the snack machine'],['Lulu','#6fd0ff','pool','Swimming pool: on a ring'],
   ['Pogo','#c9a7ff','undersea','Beach, under the sea: by the mermaid treasure chest'],['Tiki','#ffb26b','beach','Beach: in the sandcastle'],['Nini','#b9f0a8','highschool','High school: asleep in the cubbies'],
-  ['Coco','#ff9ecb','hotelgarden','A secret one! Riddle: where roses grow, beside a golden carriage.',1],['Fifi','#bfe9ff','rink','A secret one! Riddle: up in the biggest tree, beside the ice.',1],['Dodo','#ffe07a','vipcandy','A secret one! Riddle: somewhere very sweet, for royals only.',1],
-  ['Mimi','#d9c9ff','hsart','A secret one! Riddle: where the paints and crayons live.',1],['Zaza','#9fe8d5','rainforest','A secret one! Riddle: in a little house up in a tree, where it is warm and rainy.',1]];
+  ['Coco','#ff9ecb','hotelgarden','Gold Hotel garden: by the rose bed'],['Fifi','#bfe9ff','rink','Ice rink: in the big tree'],['Dodo','#ffe07a','vipcandy','Gold Hotel, VIP candy room: on top of the sweet shelf'],
+  ['Mimi','#d9c9ff','hsart','High school art room: on top of the art supplies'],['Zaza','#9fe8d5','rainforest','Explorers Museum, rainforest room: in the tree house']];
 const PIPA=(i,cx,cy,r,peek,nap)=>{const c=PIPS[i][1],k=r/30,st=`stroke="${INK}" stroke-width="${3/k}"`,
   top=[`<path d="M-16 -22Q-24 -58 -8 -54Q-2 -40 -6 -24ZM16 -22Q24 -58 8 -54Q2 -40 6 -24Z" fill="${c}" ${st}/>`,`<path d="M-24 -16L-22 -42L-6 -26ZM24 -16L22 -42L6 -26Z" fill="${c}" ${st}/>`,`<path d="M0 -28V-46" fill="none" ${st}/><circle cx="0" cy="-50" r="6" fill="#ff5fa2" ${st}/>`,
     `<path d="M0 -28Q-4 -44 -18 -46Q-10 -34 0 -28Q6 -46 20 -44Q10 -32 0 -28Z" fill="#5fd068" ${st}/>`,`<path d="M-4 -28L0 -52L6 -28Z" fill="#fff6e6" ${st}/>`,`<path d="M0 -30L-18 -44V-22ZM0 -30L18 -44V-22Z" fill="#ff5fa2" ${st}/><circle cx="0" cy="-30" r="5" fill="#ff8ac0" ${st}/>`,
@@ -4541,7 +4541,7 @@ PIPAT.forEach(([sc,x,y,r,pre],i)=>{const scn=SCENES[sc];if(!scn)return;const bg0
   scn.hots.push({id:'pip'+i,x:x-r*1.5,y:y-r*2.1+OY,w:r*3,h:r*2.4,label:'Something is hiding here'});
   ACT[sc+'.pip'+i]=()=>findPip(i,x,y)});
 function openPips(sel){
-  const m=modal('pipbox',`<h2>Pipkins</h2><p>${pipN()===PIPS.length?'You found every one of them!':'Twelve little friends are hiding, and five of them are secret. Tap a picture to see where to look.'}</p>
+  const m=modal('pipbox',`<h2>Pipkins</h2><p>${pipN()===PIPS.length?'You found every one of them!':'Twelve little friends are hiding. Tap a picture to see where to look, then go and find it.'}</p>
     <div class="xrow">${PIPS.map((p,i)=>`<button class="xpip" data-i="${i}" aria-label="${S.pips[i]?p[0]:'Not found yet'}"><svg viewBox="-50 -62 100 100">${S.pips[i]?PIPA(i,0,0,30,false,false):`<circle cx="0" cy="-10" r="40" fill="#e9e2d2" stroke="#2b2350" stroke-width="3"/><text x="0" y="8" font-size="50" font-weight="800" text-anchor="middle" fill="#9aa7c7">?</text>`}</svg>${S.pips[i]?p[0]:'???'}</button>`).join('')}</div>
     ${sel!=null?`<p><b>Look here:</b> ${PIPS[sel][3]}</p>`:''}<div class="grow">${sel!=null&&!PIPS[sel][4]?`<button class="pill" data-goto="${PIPS[sel][2]}">Go there</button>`:''}<button class="pill" data-x="1">Close</button></div>`);
   m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;if(t.dataset.i){tone(700,.08,'triangle',.1);openPips(+t.dataset.i)}else if(t.dataset.goto){m.hidden=true;if(!$('#map').hidden)$('#mapb').click();go(t.dataset.goto)}else m.hidden=true};
