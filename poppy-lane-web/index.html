@@ -3154,14 +3154,8 @@ W.myhouse={name:'My own house',icon:'dollhouse',pal:['#ffe0ee','#d9a066'],dc:'#e
     +PA('M0 -40L260 -230H3100L3360 -40Z',ROOFS[h.roof],ST)+rng(30,i=>LN(`M${150+i*105} -200l-30 130`,'#fff',5,'opacity=".25"'))
     +h.rooms.map((k,i)=>{const x=240+i*780;return LN(`M${x-10} -40V735`,ROOFS[h.roof],20)+T(x+390,40,34,KINDS.find(q=>q[0]===k)[1],h.wall===6?'#fff6e6':INK)+ART[k](x)}).join('')
     +R(40,300,160,200,'#ffd23f',24,ST)+PA('M70 400L120 355L170 400V460H70Z','#ff5fa2',S3)+R(108,420,24,40,'#fff6e6',4,S3)+T(120,338,24,'MAKE',INK)+T(120,490,20,'tap me',INK)}};
-globalThis.openHouse=function(){
-  const st=S.st.myhouse,h=Object.assign({},DEFH,st);h.rooms=h.rooms.slice();
-  const sw=(k,list)=>list.map((c,i)=>`<button class="xsw" data-k="${k}" data-v="${i}" aria-pressed="${h[k]===i}" aria-label="${k} ${i+1}" style="background:${c};width:40px;height:40px"></button>`).join('');
-  const m=modal('housebox',`<h2>Make your own house</h2><p>Walls</p><div class="xrow">${sw('wall',WALLS)}</div><p>Floor</p><div class="xrow">${sw('fl',FLOORS)}</div><p>Roof</p><div class="xrow">${sw('roof',ROOFS)}</div>${h.rooms.map((r,i)=>`<p>Room ${i+1}</p><div class="grow">${KINDS.map(([k,t])=>`<button class="pill" data-room="${i}" data-rk="${k}" aria-pressed="${r===k}" style="${r===k?'background:#ffd23f':''}">${t}</button>`).join('')}</div>`).join('')}<div class="grow"><button class="pill" data-x="1">Done</button></div>`);
-  m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
-    if(t.dataset.k)st[t.dataset.k]=+t.dataset.v;else if(t.dataset.rk){h.rooms[+t.dataset.room]=t.dataset.rk;st.rooms=h.rooms.slice()}else{m.hidden=true;return}
-    tone(760,.08,'triangle',.1);refresh();openHouse()};
-};}
+globalThis.HOUSE={WALLS,FLOORS,ROOFS,KINDS,DEFH};
+}
 /* five more rooms for the pet shop */
 {const PR=(name,icon,wall,fl,ac,title,hots,surf,art)=>({name,in:'petshop',icon,pal:[wall,fl],dc:ac,wide:1800,far:()=>'',
   surfaces:[{...FLOOR},...surf],hots,doors:[{to:'petshop',...BACK,label:'Door back to the pet shop'}],
@@ -4864,6 +4858,15 @@ function openOutfits(few){
 }
 {const b=document.createElement('button');b.className='pill';b.id='outfitsb';b.textContent='Outfits';b.addEventListener('click',()=>openOutfits());setTimeout(()=>{($('#tricksb')||$('#pipb'))?($('#tricksb')||$('#pipb')).after(b):$('header').append(b)},30);
   const wait=setInterval(()=>{const h=$('#hello');if(P&&(!h||h.hidden)){clearInterval(wait);setTimeout(()=>openOutfits(),700)}},300)}
+globalThis.openHouse=function(){
+  const {WALLS,FLOORS,ROOFS,KINDS,DEFH}=HOUSE;
+  const st=S.st.myhouse,h=Object.assign({},DEFH,st);h.rooms=h.rooms.slice();
+  const sw=(k,list)=>list.map((c,i)=>`<button class="xsw" data-k="${k}" data-v="${i}" aria-pressed="${h[k]===i}" aria-label="${k} ${i+1}" style="background:${c};width:40px;height:40px"></button>`).join('');
+  const m=modal('housebox',`<h2>Make your own house</h2><p>Walls</p><div class="xrow">${sw('wall',WALLS)}</div><p>Floor</p><div class="xrow">${sw('fl',FLOORS)}</div><p>Roof</p><div class="xrow">${sw('roof',ROOFS)}</div>${h.rooms.map((r,i)=>`<p>Room ${i+1}</p><div class="grow">${KINDS.map(([k,t])=>`<button class="pill" data-room="${i}" data-rk="${k}" aria-pressed="${r===k}" style="${r===k?'background:#ffd23f':''}">${t}</button>`).join('')}</div>`).join('')}<div class="grow"><button class="pill" data-x="1">Done</button></div>`);
+  m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
+    if(t.dataset.k)st[t.dataset.k]=+t.dataset.v;else if(t.dataset.rk){h.rooms[+t.dataset.room]=t.dataset.rk;st.rooms=h.rooms.slice()}else{m.hidden=true;return}
+    tone(760,.08,'triangle',.1);refresh();openHouse()};
+};
 globalThis.openGiftBook=function(){
   if(!S.giftBook)S.giftBook=[...new Set(S.ents.filter(e=>e.t==='item'&&Object.values(GIFTKINDS).flat().includes(e.kind)&&(e.scene==='giftshop'||e.scene==='tray')).map(e=>e.kind))];
   const L=S.giftBook.filter(k=>ITEMS[k]);
