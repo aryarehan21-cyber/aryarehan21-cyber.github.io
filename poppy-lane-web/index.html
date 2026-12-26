@@ -3697,12 +3697,13 @@ const show=()=>{const s=S.st.explorers;if(showT)return;
 Object.assign(ACT,{'explorers.books':show,'explorers.books2':show,'explorers.bigbook':()=>{if(S.st.explorers.books===2&&!showT)through('wild');else show()},
   'explorers.plan':()=>cyc('explorers','plan',5),'explorers.pic':()=>cyc('explorers','pic',3),'explorers.world':()=>cyc('explorers','world',6),
   'wild.film':()=>cyc('wild','film',4),'wild.sun':()=>flip('wild','night',300)})}
+if(S.st.explorers)S.st.explorers.pad=false;
 {let padT=0;const U='upstairs';
 const SAY=['Elephants love to splash in water!','Birds and butterflies fly in the forest!','Penguins slide on the ice!','The sun goes down on the grassland!'];
 const E='explorers',step=()=>{padT=0;const s=S.st[E];if(S.cur!==E||!s.pad){s.pad=false;save();return}
   if(s.count>1){s.count--;tone(660,.12,'square',.08)}
   else if(s.count===1){s.count=0;s.padA=((s.padA||0)+1+Math.floor(Math.random()*6))%8;const k=SCENES[E].pada[s.padA];tune([784,1047,1319],100);if(ITEMS[k]&&ITEMS[k].s)setTimeout(()=>tone(...ITEMS[k].s),380)}
-  else{s.count=3;tone(660,.12,'square',.08)}
+  else{s.pad=false;s.count=3;tone(400,.15,'triangle',.08,250);refresh();return}
   refresh();if(s.count===0)S.ents.filter(e=>e.t==='char'&&e.scene===E&&e.x>4780&&e.x<5330&&!e.drag&&!e.on).forEach(e=>animate(e,'jump'));
   padT=setTimeout(step,s.count===0?2600:950)};
 Object.assign(ACT,{
