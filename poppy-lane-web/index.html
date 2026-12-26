@@ -4002,6 +4002,9 @@ try{(()=>{
 #packsbox h2{margin:0;font-size:24px}#packsbox p{margin:0}
 #packsbox .grow{gap:6px}#packsbox .pill{font-size:14px;padding:3px 10px}
 #packsbox .xrow{gap:6px}#packsbox .xit{width:clamp(40px,7.6vh,70px);height:clamp(40px,7.6vh,70px);padding:3px}
+#bpbox .gcard,#cubbox .gcard{max-width:960px;width:96%;padding:10px 14px;gap:5px}
+#bpbox h2,#cubbox h2{margin:0;font-size:22px}#bpbox p,#cubbox p{margin:0;font-size:14px}#bpbox .pill,#cubbox .pill{font-size:14px;padding:3px 10px}
+#bpbox .xsw,#cubbox .xsw{width:36px!important;height:36px!important}
 #emptybag{position:absolute;right:24px;top:20px;font-size:28px;padding:10px 26px}
 #outfitbox{z-index:60}
 @keyframes tdrag{0%,15%{transform:translate(0,0)}65%,100%{transform:translate(150px,0)}}@keyframes ttap{0%,40%,100%{transform:translate(0,8px)}20%{transform:translate(0,-8px) scale(1.15)}}.thand.drag{animation:tdrag 2s ease-in-out infinite}.thand.tap{animation:ttap 1.4s ease-in-out infinite}
@@ -4766,6 +4769,13 @@ globalThis.openGiftBook=function(){
 const GEVENTS=[['Picnic Day','park',['donut','apple','juice','pizza','cupcake']],['Balloon Day','park',['balloon','hballoon','balloon','hballoon']],['Pet Party','petshop',['bow','bone','bow','bone']],
   ['Dress-up Day','home',['crown','tiara','crown','tiara']],['Ice Cream Day','park',['icecream','icecream','icecream','cupcake']],['Dance Party','park',['mic','tambourine','guitar','mic']],['Treasure Day','beach',['gem','trophy','gem','trophy','coin']]];
 globalThis.NEWPACK={name:'Unicorn Party pack',on:new Date(2027,0,2)};
+/* pop-up boxes shrink to fit the screen, so there is nothing to scroll */
+{let due=0;
+  const fit=()=>{due=0;for(const c of document.querySelectorAll('.gcard,#calfull>.calin')){const host=c.classList.contains('calin')?c.parentNode:c;if(!host.offsetParent&&getComputedStyle(host).position!=='fixed')continue;if(host.closest('[hidden]'))continue;
+    let z=1;c.style.zoom=1;c.style.maxHeight='';const box=host===c,avail=box?c.parentNode.clientHeight*.94:0;while(z>.45&&host.scrollHeight>host.clientHeight+2){z-=.04;c.style.zoom=z;if(box)c.style.maxHeight=(avail/z)+'px'}}};
+  const later=()=>{if(!due)due=setTimeout(fit,30)};
+  new MutationObserver(later).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+  addEventListener('resize',later)}
 /* the calendar fills the whole screen: a big picture for each event with a little to read under it */
 const EVTEXT=['Bring a friend to the park for donuts, pizza and juice.','Balloons float into the park. Grab one and hold it!','Bows and bones arrive at the pet shop for all the pets.','Crowns and tiaras come home. Dress everyone up!','Ice creams and cupcakes wait for you in the park.','Microphones and a guitar arrive. Put on a show!','Gems and trophies wash up on the beach. Find them all!'];
 function openCalendar(){
@@ -4778,7 +4788,7 @@ function openCalendar(){
   const next=hol.map(([n,m,d,k])=>{let t=new Date(now.getFullYear(),m-1,d);if(t<today)t=new Date(now.getFullYear()+1,m-1,d);return{n,k,left:Math.round((t-today)/864e5)}}).sort((a,b)=>a.left-b.left).slice(0,2);
   let v=$('#calfull');if(!v){v=document.createElement('section');v.id='calfull';v.setAttribute('aria-label','Events');document.body.append(v)}
   v.style.cssText='position:fixed;inset:0;z-index:90;background:#6b4de6;overflow:auto;padding:16px 20px 30px';
-  v.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;color:#fff6e6"><h2 style="margin:0;font-size:34px">Events</h2><button class="pill" data-x="1" aria-label="Close">✕</button></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:12px">${ev.map(({e,i,left})=>card(e[2].slice(0,2),e[0],days(left),EVTEXT[i],left===0?`<button class="pill" data-ev="${i}">Join!</button>`:'')).join('')}${card(['pk_uniparty_friend','pk_uniparty_cake'],NEWPACK.name,wait>0?days(wait):'It is here!','A brand new pack: a cuddly unicorn, a cloud bed and a rainbow cake.')}${next.map(h=>card([h.k],h.n,days(h.left),'A holiday is coming. Look out for decorations!')).join('')}</div>`;
+  v.innerHTML=`<div class="calin"><div style="display:flex;justify-content:space-between;align-items:center;color:#fff6e6"><h2 style="margin:0;font-size:34px">Events</h2><button class="pill" data-x="1" aria-label="Close">✕</button></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:12px">${ev.map(({e,i,left})=>card(e[2].slice(0,2),e[0],days(left),EVTEXT[i],left===0?`<button class="pill" data-ev="${i}">Join!</button>`:'')).join('')}${card(['pk_uniparty_friend','pk_uniparty_cake'],NEWPACK.name,wait>0?days(wait):'It is here!','A brand new pack: a cuddly unicorn, a cloud bed and a rainbow cake.')}${next.map(h=>card([h.k],h.n,days(h.left),'A holiday is coming. Look out for decorations!')).join('')}</div></div>`;
   v.hidden=false;
   v.onclick=x=>{const t=x.target.closest('button');if(!t)return;v.hidden=true;if(t.dataset.ev!=null)joinEvent(+t.dataset.ev)};
   tone(700,.1,'sine',.1,1000);
