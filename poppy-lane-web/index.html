@@ -2586,6 +2586,7 @@ const al=PACKS.pop(),own=PACKS.pop(),i=PACKS.findIndex(q=>q.title==='Unicorn fur
 /* hats for the outfit choices */
 ITEMS.knighthelm={w:100,h:74,type:'hat',svg:`<path d="M8 72Q4 14 50 14Q96 14 92 72L74 70Q74 46 50 46Q26 46 26 70Z" fill="#c3c8d2"/><rect x="22" y="38" width="56" height="10" rx="4" fill="#8c93a3"/><path d="M50 16Q44 2 66 2Q58 8 62 16Z" fill="#e5484d"/><circle cx="50" cy="30" r="5" fill="#ffd23f"/>`};
 ITEMS.royalcrown={w:92,h:64,type:'hat',svg:`<path d="M8 56L4 14L26 32L46 4L66 32L88 14L84 56Z" fill="#ffd23f"/><rect x="8" y="48" width="76" height="12" rx="5" fill="#e0a81a"/><circle cx="46" cy="38" r="7" fill="#e5484d"/><circle cx="26" cy="42" r="4" fill="#6fd0ff"/><circle cx="66" cy="42" r="4" fill="#5fd068"/>`};
+ITEMS.candyfloss={w:66,h:104,type:'food',svg:`<path d="M30 56L33 100" stroke="#c98845" stroke-width="7"/><g fill="#ffb3d5"><circle cx="20" cy="38" r="17"/><circle cx="46" cy="38" r="17"/><circle cx="33" cy="22" r="19"/><circle cx="33" cy="46" r="17"/></g><g stroke="#2b2350" stroke-width="2" fill="none"><path d="M24 34q3 -5 6 0M37 34q3 -5 6 0M30 41q3 4 6 0"/></g>`};
 /* the gift shop now holds only the gift line: the old shop stock goes, anything the player brought stays on the floor */
 function giftClear(){
   if(!S.giftTidied){S.giftTidied=1;let m=0;for(const c of S.ents)if(c.t==='char'&&c.scene==='giftshop'&&!c.on){c.x=[1760,470,1700][m++%3];c.y=OY+735;c.surf='floor';c.lying=false}}
@@ -3156,6 +3157,31 @@ W.myhouse={name:'My own house',icon:'dollhouse',pal:['#ffe0ee','#d9a066'],dc:'#e
     +R(40,300,160,200,'#ffd23f',24,ST)+PA('M70 400L120 355L170 400V460H70Z','#ff5fa2',S3)+R(108,420,24,40,'#fff6e6',4,S3)+T(120,338,24,'MAKE',INK)+T(120,490,20,'tap me',INK)}};
 globalThis.HOUSE={WALLS,FLOORS,ROOFS,KINDS,DEFH};
 }
+/* the theme park, and the secret treehouse hiding in its old tree */
+{const TRACK="M120 520C300 520 330 140 560 140S800 520 980 520S1120 240 1300 240S1440 430 1300 430";
+const rider=(x,y,c,h)=>C(x,y,20,'#f9d2b0',S3)+PA(`M${x-20} ${y-4}q20 -30 40 0q-20 -14 -40 0z`,h,S3)+C(x-7,y,3,INK)+C(x+7,y,3,INK)+LN(`M${x-7} ${y+8}q7 7 14 0`,INK,3);
+W.themepark={name:'Theme park',icon:'candyfloss',pal:['#bfe9ff','#8ddb76'],dc:'#ff5fa2',wide:3300,far:()=>'',
+  surfaces:[{...FLOOR},{id:'stall',x1:2080,x2:2320,y:560},{id:'bench',x1:2420,x2:2640,y:650}],
+  hots:[{id:'ride',x:120,y:560,w:300,h:175,label:'Roller coaster: start the ride'},{id:'wheel',x:1560,y:120,w:420,h:500,label:'Big wheel: round it goes'},{id:'floss',x:2070,y:420,w:260,h:140,label:'Candy floss stall: get some'},{id:'tree',x:2760,y:240,w:420,h:495,label:'Old tree: is something hiding in it?'}],doors:[],
+  bg:s=>SKY('tp','#8fd3ff','#eafcff')+C(2500,-80,60,'#ffd23f')+EL(500,-60,100,28,'#fff')+EL(1400,-120,120,30,'#fff')+R(0,610,4000,180,'#8ddb76')+R(0,750,4000,40,'#6cc456')
+    +[260,560,860,1160,1340].map(x=>LN(`M${x} 735V${x===560?150:x===860?430:x===1340?240:400}`,'#8a8fa8',12)).join('')+LN(TRACK,'#e5484d',16)+LN(TRACK,'#fff',4,'stroke-dasharray="10 18"')
+    +`<g class="${s.ride?'coast':''}" style="offset-path:path('${TRACK}');offset-rotate:0deg;offset-distance:0%">`+rider(-34,-52,'#f9d2b0','#6b3f22')+rider(34,-52,'#f9d2b0','#ff8ac0')+R(-70,-34,140,42,'#3d8bff',16,ST)+C(-42,8,12,'#3a3560')+C(42,8,12,'#3a3560')+STAR(0,-13,11,'#ffd23f')+'</g>'
+    +R(130,640,280,95,'#ffd23f',14,ST)+T(270,698,32,s.ride?'WHEEE!':'RIDE!','#e5484d')
+    +LN('M1680 735L1770 370L1860 735','#7a4fd6',18)+`<g class="${s.wheel?'bigspin':''}" style="transform-origin:1770px 370px">`+C(1770,370,210,'none','stroke="#ff5fa2" stroke-width="16"')+rng(8,i=>{const x=1770+210*Math.cos(i*.785),y=370+210*Math.sin(i*.785),c=['#6fd0ff','#ffd23f','#5fd068','#c9a7ff'][i%4];return LN(`M1770 370L${x} ${y}`,'#ffb3d5',7)+PA(`M${x-36} ${y}h72q0 44 -36 44t-36 -44z`,c,ST)+PA(`M${x-40} ${y}q40 -40 80 0z`,'#fff6e6',S3)})+'</g>'+C(1770,370,28,'#ffd23f',ST)
+    +R(2080,560,240,175,'#ff8ac0',14,ST)+PA('M2050 460L2090 380H2310L2350 460Z','#fff6e6',ST)+rng(5,i=>PA(`M${2090+i*44} 380h22l8 80h-30z`,'#ff5fa2'))+LN('M2070 460V560M2330 460V560','#c98845',12)+T(2200,660,28,'CANDY FLOSS','#fff6e6')
+    +R(2420,650,220,22,'#c98845',9,ST)+LN('M2450 672V735M2610 672V735','#8c6a44',12)
+    +R(2920,430,100,305,'#8c6a44',20,ST)+[[2870,330],[2970,260],[3080,330],[2920,400],[3040,410],[2970,350]].map(([x,y])=>C(x,y,100,'#3fae56',ST)).join('')+PA('M2946 735V640q24 -40 48 0v95z','#5a3b22',S3)+(s.knock?T(2970,200,40,s.knock===1?'Knock...':'Knock knock...','#fff'):'')+STAR(2900,300,10,'#ffd23f')};
+W.treehouse={name:'Secret treehouse',in:'themepark',icon:'lantern',pal:['#c98845','#8c6a44'],dc:'#3fae56',wide:2400,far:()=>'',
+  surfaces:[{...FLOOR},{id:'bean',x1:300,x2:520,y:660,bed:true},{id:'shelf',x1:640,x2:1040,y:430},{id:'top',x1:1160,x2:1300,y:330},{id:'tslide',x1:1300,x2:1360,y:330,slide:{x:1540}},{id:'chest',x1:2060,x2:2280,y:600}],
+  hots:[{id:'lamp',x:560,y:90,w:120,h:160,label:'Lantern: light or dark'},{id:'books',x:1700,y:240,w:280,h:495,label:'Bookcase: it looks a bit loose'}],doors:[{to:'themepark',...BACK,label:'Climb back down to the theme park'}],
+  dark:s=>s.dark?.3:0,
+  bg:s=>room('#d9a066','#8c6a44','#3fae56')+rng(30,i=>LN(`M${i*130} -240V700`,'#c08a52',5))+PLANKS('#7a5a38')+DR('treehouse',s)
+    +R(330,60,260,190,'#bfe9ff',130,ST)+C(420,120,34,'#3fae56')+C(500,180,48,'#4fb860')+LN('M460 60V250M330 155H590','#8c6a44',10)+LN('M620 0V110','#5a3b22',6)+R(590,110,60,86,s.dark?'#ffe27a':'#fff3b0',20,ST)+R(584,98,72,20,'#5a3b22',8,S3)
+    +EL(410,706,130,40,'#ff5fa2',ST)+EL(410,676,86,24,'#ff8ac0')+R(640,430,400,20,'#8c6a44',8,ST)+T(840,400,30,'NO GROWN-UPS NEEDED','#fff6e6')
+    +R(1150,330,180,22,'#8c6a44',8,ST)+LN('M1170 350V735M1210 350V735','#8c6a44',12)+rng(7,i=>LN(`M1170 ${390+i*50}H1210`,'#e7a566',9))+LN('M1310 340Q1420 380 1450 560T1560 718','#2b2350',58)+LN('M1310 340Q1420 380 1450 560T1560 718','#6fd0ff',48)
+    +(s.secret?R(1700,240,280,495,'#3a3560',14,ST)+T(1840,320,30,'SECRET ROOM','#ffd23f')+rng(12,i=>STAR(1730+(i*79)%220,360+(i*53)%180,8,'#fff6b0'))+R(1750,610,180,110,'#c98845',12,ST)+PA('M1750 610Q1750 560 1840 560Q1930 560 1930 610Z','#ffd23f',ST)+C(1840,640,14,'#e5484d',S3)
+      :R(1700,240,280,495,'#8c6a44',14,ST)+[330,440,550,660].map(y=>R(1716,y,248,12,'#e7a566')+rng(8,i=>R(1726+i*29,y-64-(i%3)*8,22,64+(i%3)*8,['#e5484d','#ffd23f','#5fd068','#6fd0ff','#c9a7ff'][i%5],4,S3))).join(''))
+    +R(2060,600,220,135,'#c98845',12,ST)+R(2050,580,240,30,'#e7a566',10,ST)};}
 /* five more rooms for the pet shop */
 {const PR=(name,icon,wall,fl,ac,title,hots,surf,art)=>({name,in:'petshop',icon,pal:[wall,fl],dc:ac,wide:1800,far:()=>'',
   surfaces:[{...FLOOR},...surf],hots,doors:[{to:'petshop',...BACK,label:'Door back to the pet shop'}],
@@ -4097,6 +4123,7 @@ try{(()=>{
   document.head.insertAdjacentHTML('beforeend',`<style>
 @keyframes snowf{from{transform:translateY(-40px)}to{transform:translateY(720px)}}.snowf{animation:snowf 6s linear infinite}
 @keyframes claw{0%,100%{transform:translate(0,0)}25%{transform:translate(-24px,0)}55%{transform:translate(-24px,26px)}80%{transform:translate(22px,0)}}.claw.go{animation:claw 2s ease-in-out}@keyframes ride{0%,100%{transform:scaleX(1)}25%{transform:scaleX(.1)}50%{transform:scaleX(-1)}75%{transform:scaleX(-.1)}}.ride{transform-box:fill-box;transform-origin:50% 50%}.ride.go{animation:ride 1s linear 3}@keyframes dancer{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}.dancer{transform-box:fill-box;transform-origin:50% 50%}.dancer.go{animation:dancer .8s ease-in-out 4}
+@keyframes coast{from{offset-distance:0%}to{offset-distance:100%}}.coast{animation:coast 5s ease-in-out}@keyframes bigspin{to{transform:rotate(360deg)}}.bigspin{animation:bigspin 6s linear}
 @keyframes flap{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}.flap{transform-box:fill-box;transform-origin:50% 0;animation:flap .42s ease-in-out infinite}
 @keyframes giftbelt{from{transform:translateX(0)}to{transform:translateX(640px)}}.giftbelt{animation:giftbelt 2.7s linear forwards}
 #tricksbox>*{background:#3d8bff!important;gap:5px!important;padding:8px 18px!important}#tricksbox h2{padding:4px 8px!important;margin:0}#tricksbox .pill{padding:2px 14px}
@@ -5085,6 +5112,12 @@ Object.assign(ACT,{
   'petshop.small':()=>{cyc('petshop','small',3);const k=['hamster','bunny','parrot'][S.st.petshop.small];spawn(k,280+Math.random()*220,OY+640)},
   'petshop.adopt':()=>{tune([659,784,988,1319],130,'sine');sayx(1280,380,'Adopted! Take good care of me.');[0,1,2].forEach(i=>setTimeout(()=>fx(1240+i*40,OY+420,'♥','note'),i*200))},
   'petshop.wash':()=>flip('petshop','wash',800),
+  'themepark.ride':()=>{if(S.st.themepark.ride)return;[0,1,2,3,4,5,6,7].forEach(i=>setTimeout(()=>tone(300+i*90,.12,'square',.04),i*380));briefly('themepark','ride',5000)},
+  'themepark.wheel':()=>{if(S.st.themepark.wheel)return;tune([523,659,784,659,523],300,'triangle');briefly('themepark','wheel',6000)},
+  'themepark.floss':()=>{tone(700,.2,'sine',.1,1200);spawn('candyfloss',2100+Math.random()*200,OY+440)},
+  'themepark.tree':()=>{const st=S.st.themepark;st.knock=(st.knock||0)+1;tone(180,.1,'square',.1,120);if(st.knock>=3){st.knock=0;tune([784,988,1175,1568],120,'sine');save();go('treehouse');return}refresh()},
+  'treehouse.lamp':()=>flip('treehouse','dark',500),
+  'treehouse.books':()=>{const st=S.st.treehouse;st.secret=!st.secret;tone(150,.5,'sawtooth',.05,100);if(st.secret){tune([659,784,988,1319],130,'sine');spawn('gem',1780+Math.random()*120,OY+520)}refresh()},
   'myhouse.make':()=>openHouse(),
   'petpuppy.bark':()=>{tone(240,.1,'square',.08,150);setTimeout(()=>tone(240,.12,'square',.08,140),170);fx(450,OY+440,'Woof!','say');spawn('dog',560+Math.random()*160,OY+640)},
   'petpuppy.ball':()=>{tone(400,.15,'sine',.1,800);spawn('ball',1150+Math.random()*200,OY+420)},
@@ -5128,7 +5161,7 @@ Object.assign(ACT,{
   [k+'.fridge']:()=>{tone(300,.15,'triangle',.08,500);spawn(pick(['juice','choc','cookie','soda','apple']),1150+Math.random()*100,OY+500)}}));
 [0,1,2,3].forEach(i=>ACT['parlour.tub'+i]=()=>{const s=S.st.parlour;s.scoops=Array.isArray(s.scoops)?s.scoops:[];if(s.scoops.length>=4)s.scoops=[];s.scoops.push(i);tone(500+i*120,.12,'sine',.1,700+i*120);refresh()});
 SCENES.hotelroom.dark=SCENES.hotelroom2.dark=SCENES.viptower.dark=s=>s.night?.25:0;
-SPOT.myhouse=[8,-44];SPOT.rink=[96,68];SPOT.petshop=[22,-27];SPOT.hotel=[78,22];
+SPOT.myhouse=[8,-44];SPOT.themepark=[-26,52];SPOT.rink=[96,68];SPOT.petshop=[22,-27];SPOT.hotel=[78,22];
 FAR_EXTRA.rink=['car','bench'];FAR_EXTRA.petshop=['car','flowers'];FAR_EXTRA.hotel=['car','planter'];
 BLD.rink=()=>`<ellipse cx="50" cy="84" rx="44" ry="12" fill="#fff"/><ellipse cx="50" cy="84" rx="38" ry="9" fill="#dff4ff" stroke="#2b2350" stroke-width="1.5"/><path d="M50 70L30 70Q42 56 38 50H46Q36 40 50 22Q64 40 54 50H62Q58 56 70 70Z" fill="#2c8a43" stroke="#2b2350" stroke-width="1.5"/><path d="M50 14l2 5 5 .5-4 3.5 1.2 5-4.2-2.8-4.2 2.8 1.2-5-4-3.5 5-.5z" fill="#ffd23f"/><circle cx="44" cy="44" r="2.5" fill="#e5484d"/><circle cx="56" cy="58" r="2.5" fill="#6fd0ff"/><circle cx="46" cy="62" r="2.5" fill="#ffd23f"/>`;
 BLD.petshop=()=>`<rect x="8" y="88" width="84" height="8" rx="2" fill="#dccfb8"/><rect x="16" y="42" width="68" height="48" rx="3" fill="#fff4d6"/><path d="M10 46H90L84 30H16Z" fill="#ff8a3d"/><rect x="22" y="56" width="30" height="24" rx="3" fill="#bfe9ff"/><rect x="60" y="58" width="16" height="32" rx="2" fill="#7a4fd6"/><ellipse cx="37" cy="72" rx="7" ry="6" fill="#c98845"/><circle cx="30" cy="63" r="3" fill="#c98845"/><circle cx="37" cy="60" r="3" fill="#c98845"/><circle cx="44" cy="63" r="3" fill="#c98845"/>`;
