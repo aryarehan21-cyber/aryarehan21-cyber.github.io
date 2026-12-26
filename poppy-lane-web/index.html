@@ -559,11 +559,14 @@ function charSVG(c,thumb){
     `<polygon points="${star(0,-113,14,6.5)}" ${t2} stroke-width="2.5"/>`,
     `<path d="M0 -137Q-12 -124 -22 -134Q-12 -144 0 -137Q12 -144 22 -134Q12 -124 0 -137Z" ${t2} stroke-width="2.5"/><circle cx="0" cy="-118" r="2.6" ${t2} stroke-width="2"/><circle cx="0" cy="-106" r="2.6" ${t2} stroke-width="2"/>`,
   ][L.topS];
-  const inner=`<g stroke="${INK}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">${thumb||c.lying?'':`<ellipse cx="0" cy="-5" rx="42" ry="9" fill="${INK}" opacity=".16" stroke="none"/>`}${S3(hb,'g3s')}${S3(exB,'g3s')}${S3(leg(-1)+leg(1),'g3c')}${L.topS!==0&&L.botS!==0?S3(`<rect x="-22" y="-100" width="44" height="38" rx="11" ${bc}/>`,'g3w'):''}${S3(shoe(-1)+shoe(1),'g3s')}${S3(skirt+dress,'g3w')}<g class="armL">${S3(arm(-1),'g3c')}</g><g class="armR">${S3(arm(1),'g3c')}</g>
-    ${S3(`<rect x="-7" y="-144" width="14" height="14" ${sk}/>`,'g3c')}${S3(`<rect x="-26" y="-138" width="52" height="${L.topS===0?40:50}" rx="15" ${tc}/>`,'g3w')}${deco}<ellipse cx="0" cy="-135" rx="24" ry="7" fill="${INK}" opacity=".2" stroke="none"/>
-    ${S3(ears,'g3k')}${S3(headS,'g3k')}${cheeks}${brows}${eyes}${nose}${mouth}${S3(hf,'g3s')}${S3(exF,'g3s')}</g>`;
-  if(thumb==='head')return `<svg viewBox="-78 -286 156 156" width="54" height="54">${inner}</svg>`;
-  if(thumb)return `<svg viewBox="-95 -300 190 300" width="118" height="186">${inner}</svg>`;
+  /* a grown-up has a longer body and legs under the same head */
+  const HG=x=>L.grown?`<g transform="translate(0 -62)">${x}</g>`:x,BGa=L.grown?'<g transform="scale(1.06 1.43)">':'',BGz=L.grown?'</g>':'';
+  const inner=`<g stroke="${INK}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">${thumb||c.lying?'':`<ellipse cx="0" cy="-5" rx="42" ry="9" fill="${INK}" opacity=".16" stroke="none"/>`}${HG(S3(hb,'g3s')+S3(exB,'g3s'))}${BGa}${S3(leg(-1)+leg(1),'g3c')}${L.topS!==0&&L.botS!==0?S3(`<rect x="-22" y="-100" width="44" height="38" rx="11" ${bc}/>`,'g3w'):''}${S3(shoe(-1)+shoe(1),'g3s')}${S3(skirt+dress,'g3w')}<g class="armL">${S3(arm(-1),'g3c')}</g><g class="armR">${S3(arm(1),'g3c')}</g>
+    ${S3(`<rect x="-7" y="-144" width="14" height="14" ${sk}/>`,'g3c')}${S3(`<rect x="-26" y="-138" width="52" height="${L.topS===0?40:50}" rx="15" ${tc}/>`,'g3w')}${deco}<ellipse cx="0" cy="-135" rx="24" ry="7" fill="${INK}" opacity=".2" stroke="none"/>${BGz}
+    ${HG(S3(ears,'g3k')+S3(headS,'g3k')+cheeks+brows+eyes+nose+mouth+S3(hf,'g3s')+S3(exF,'g3s'))}</g>`;
+  if(thumb==='head')return `<svg viewBox="-78 ${L.grown?-348:-286} 156 156" width="54" height="54">${inner}</svg>`;
+  if(thumb)return `<svg viewBox="-95 ${L.grown?-370:-300} 190 ${L.grown?370:300}" width="118" height="186">${inner}</svg>`;
+  if(L.grown)return `<svg class="art" viewBox="-90 -340 180 340" width="180" height="340" style="left:-90px;top:-340px">${inner}</svg>`;
   return `<svg class="art" viewBox="-90 -270 180 270" width="180" height="270" style="left:-90px;top:-270px">${inner}</svg>`;
 }
 function itemSVG(k){const I=ITEMS[k];return `<svg class="art" viewBox="0 0 ${I.w} ${I.h}" width="${I.w}" height="${I.h}" style="left:${-I.w/2}px;top:${-I.h}px">${G(I.svg)}</svg>`}
@@ -1499,7 +1502,7 @@ function fresh(){
    ['cup','cafe',470,'shelf'],['cup','cafe',540,'shelf'],['donut','cafe',700,'shelf'],['cupcake','cafe',840,'shelf'],['pizza','cafe',1180,'table'],['apple','cafe',1400,'table'],['toast','cafe',720,'counter'],
    ['icecream','park',950,'cart'],['duck','park',1210,'floor'],['guitar','park',1480,'picnic'],['donut','park',1330,'picnic'],['ball','park',430,'floor'],['watermelon','park',180,'deck']
   ].forEach(a=>it(...a));
-  extra(s);extra3(s);extra4(s);extra5(s);extra6(s);extra7(s);extra8(s);extra9(s);extra10(s);extra11(s);extra12(s);extra13(s);extra14(s);extra15(s);extra16(s);extra17(s);extra18(s);extra19(s);extra20(s);
+  extra(s);extra3(s);extra4(s);extra5(s);extra6(s);extra7(s);extra8(s);extra9(s);extra10(s);extra11(s);extra12(s);extra13(s);extra14(s);extra15(s);extra16(s);extra17(s);extra18(s);extra19(s);extra20(s);extra21(s);
   return s;
 }
 const DEF2={salon:{tap:false},shop:{},beach:{castle:1}};
@@ -2866,6 +2869,14 @@ function extra20(s){
   [['ball','hsrecess',1900,'floor'],['ball','hsrecess',660,'floor'],['kite','hsrecess',2200,'bench'],['juice','hsrecess',2300,'bench'],['skateboard','hsrecess',1460,'floor'],['bp30','hsrecess',2140,'bench'],['necklace','hotelvip',820,'case'],['ring','hotelvip',900,'case'],['gem','hotelvip',980,'case'],['teddy','hotelvip',1500,'bed'],['suitcase','hotelvip',700,'floor'],['perfume','hotelvip',1010,'case'],['crown','hotelvip',2720,'g1'],['tiara','hotelvip',2820,'g1'],['hennin','hotelvip',2910,'g1'],['necklace','hotelvip',2720,'g2'],['purse','hotelvip',2820,'g2'],['wand','hotelvip',2910,'g2'],['perfume','hotelvip',2740,'g3'],['mirror','hotelvip',2860,'g3'],['duck','vipbath',800,'tub'],['perfume','vipbath',300,'shelf'],['brush','vipbath',400,'shelf'],['toothbrush','vipbath',1260,'sink'],['floatring','hotelroof',900,'water'],['duck','hotelroof',1200,'water'],['ball','hotelroof',1400,'water'],['sunglasses','hotelroof',420,'lounger'],['juice','hotelroof',2100,'bar'],['watermelon','hotelroof',2250,'bar'],['popcorn','hotelcine',1490,'pop'],['teddy','hotelcine',500,'r1'],['rose','hotelgarden',420,'bench'],['kite','hotelgarden',1700,'floor'],['candy','vipcandy',360,'s1'],['lollipop','vipcandy',460,'s1'],['choc','vipcandy',560,'s1'],['donut','vipcandy',650,'s1'],['cupcake','vipcandy',380,'s2'],['candyfloss','vipcandy',500,'s2'],['cookie','vipcandy',620,'s2']].forEach(a=>{if(ITEMS[a[0]]&&surf(a[1],a[3]))it(...a)});
   s.pack=20;
 }
+/* pack 21: some people are grown-ups now: the principal, the king and queen, a teacher, the hotel's welcomer, two cooks and the pet shop keeper */
+function extra21(s){
+  const wears=(c,k)=>s.ents.some(e=>e.on===c.id&&e.kind===k),chars=sc=>s.ents.filter(e=>e.t==='char'&&e.scene===sc&&e.look);
+  const grow=c=>{if(c){c.look.grown=true;if(c.look.size===0)c.look.size=1}};
+  grow(chars('hsoffice')[0]);grow(chars('hotelvip').find(c=>wears(c,'crown')));grow(chars('hotelvip').find(c=>wears(c,'tiara')));
+  grow(chars('hsclass').find(c=>wears(c,'glasses')));grow(chars('hotel').find(c=>wears(c,'tophat')));grow(chars('pizzeria').find(c=>wears(c,'chefhat')));grow(chars('diner').find(c=>wears(c,'chefhat')));grow(chars('petshop').find(c=>c.look.size!==0));
+  s.pack=21;
+}
 let S;
 /* lands the player made are places too, so they are set up before the saved game is checked */
 try{const j0=JSON.parse(localStorage.getItem(KEY));if(j0&&Array.isArray(j0.lands))j0.lands.slice(0,6).forEach(L=>{try{if(L&&/^L\d+$/.test(L.id)&&!SCENES[L.id])addLand(L)}catch(e){}})}catch(e){}
@@ -2891,6 +2902,7 @@ if(S.pack<17)extra17(S);
 if(S.pack<18)extra18(S);
 if(S.pack<19)extra19(S);
 if(S.pack<20)extra20(S);
+if(S.pack<21)extra21(S);
 for(const k in SCENES){S.st[k]=S.st[k]||{};delete S.st[k].open}
 /* home-made lands and friends' names ride along in the saved game; a land that is not in it is not a place */
 S.lands=(Array.isArray(S.lands)?S.lands:[]).filter(L=>L&&SCENES[L.id]&&SCENES[L.id].land).slice(0,6);
@@ -3151,6 +3163,7 @@ function place(e){
   const b=n.firstChild;
   if(e.on){
     const I=ITEMS[e.kind],p=e.slot==='hat'?[0,-238+(I.dy||0)]:e.slot==='face'?[0,-166+(I.fy||0)]:e.slot==='neck'?[0,-104]:e.slot==='back'?[0,I.by||-70]:e.slot==='L'?[-48,-70]:[48,-70];
+    const pc=byId(e.on);if(pc&&pc.look&&pc.look.grown)p[1]-=e.slot==='back'?30:62;
     n.style.transform=`translate(${p[0]}px,${p[1]}px)`;b.style.transform='';return;
   }
   n.style.transform=`translate(${e.scene==='tray'?cam+clamp(e.x,50,Math.max(50,VW-50)):e.x}px,${e.y}px)`;
