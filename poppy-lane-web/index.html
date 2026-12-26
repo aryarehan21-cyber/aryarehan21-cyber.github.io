@@ -2682,6 +2682,7 @@ rink:{name:'Ice rink',icon:'skates',pal:['#cfe6ff','#f4faff'],dc:'#ff5fa2',wide:
     +(win?rng(40,i=>`<circle class="bob" style="animation-delay:-${(i*.17).toFixed(2)}s" cx="${(i*263)%3100}" cy="${(i*131)%560-200}" r="${4+i%3*2}" fill="#fff"/>`):q===2?rng(20,i=>PA(`M${(i*311)%3100} ${(i*97)%500-100}q10 -12 20 0q-10 12 -20 0z`,['#ff8a3d','#e5484d','#ffd23f'][i%3],`class="bob" style="animation-delay:-${(i*.2).toFixed(1)}s"`)):q===0?rng(16,i=>C(60+i*190,690+(i%3)*22,9,['#ff5fa2','#ffd23f','#fff'][i%3],S3)):'')
     /* hot chocolate stand */
     +R(110,430,280,305,'#a8683a',10,ST)+R(140,440,220,110,'#5a3a2a',8)+PA('M80 430L120 350H380L420 430Z','#e5484d',ST)+rng(4,i=>PA(`M${120+i*70} 350h35l12 80h-48z`,'#fff6e6','opacity=".9"'))+R(90,560,320,24,'#fff6e6',10,ST)+T(250,664,26,cold?'HOT CHOCOLATE':'COOL DRINKS','#fff6e6')
+    +LN('M214 350V300M290 350V300',INK,10)+LN('M214 350V300M290 350V300','#c98845',5)+R(170,196,170,140,'#fff3c4',18,ST)+R(180,206,150,120,'none',12,'stroke="#e5484d" stroke-width="4"')
     +R(214,246,72,72,'#fff6e6',14,ST)+LN('M286 262q26 4 22 24q-4 16 -22 14',INK,6)+rng(3,i=>R(222+i*20,236+(i%2)*6,18,16,'#fff',5,S3))+LN('M232 226q-6 -12 2 -22M254 226q-6 -12 2 -22','#c3ccdf',5)+T(250,296,22,'♥','#e5484d')
     /* season sign and bench */
     +LN('M630 735V520',INK,12)+LN('M630 735V520','#c98845',6)+R(540,330,180,200,'#fff6e6',16,ST)+T(630,372,22,'It is',INK)+T(630,420,36,SEASONS[q],['#ff5fa2','#3fae56','#ff8a3d','#3d8bff'][q])
