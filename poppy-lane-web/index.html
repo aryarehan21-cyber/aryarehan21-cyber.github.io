@@ -2749,6 +2749,22 @@ const XJ=(k,cx,cy,s,cl='')=>{const I=ITEMS[k];if(!I)return '';const q=s/Math.max
 const ST=`stroke="${INK}" stroke-width="4"`,S3=`stroke="${INK}" stroke-width="3"`;
 const SIGN=(x,t,c,w=300)=>R(x-w/2,96,w,50,c,16)+T(x,131,26,t,'#fff6e6');
 const FLUFF=(x,y,w,c)=>rng(Math.round(w/26),i=>C(x+13+i*(w-26)/(Math.round(w/26)-1),y,15,c||'#fff',`stroke="${c?'#fff':'#ffd9ec'}" stroke-width="3"`));
+globalThis.CUBART=s=>''
+    +R(130,200,580,535,'#ffd9ec',26,ST)+R(144,214,552,504,'#fff6fb',16)
+    +CUBDEF.map((D,j)=>{const U=Object.assign({bg:D[0],ac:D[1],m:D[2],g:j},(s.cub||[])[j]),bgc=U.bg,ac=U.ac,m=U.m,tall=((s.cub||[])[j%4]||{}).long;if(tall&&j>3)return '';
+      const x=150+(j%4)*136,y=j<4?236:458,w=128,h=tall?364:j<4?204:142,cx=x+w/2,my=y+(j<4?52:34),gc=['#6fd0ff','#ff5fa2','#ffd23f','#5fd068','#c9a7ff'];
+      const pat={dots:rng(12,i=>C(x+18+(i%4)*31,y+36+Math.floor(i/4)*44,5,ac,'opacity=".35"')),stripes:rng(4,i=>R(x+10+i*30,y+4,14,h-8,ac,6,'opacity=".22"')),stars:rng(6,i=>STAR(x+22+(i%3)*42,y+44+Math.floor(i/3)*62,7,ac,'opacity=".4"')),hearts:rng(6,i=>PA(heart(x+22+(i%3)*42,y+44+Math.floor(i/3)*62,.7),ac,'opacity=".4"'))}[U.p]||'';
+      return R(x,y,w,h,bgc,16,S3)+pat+(U.li?rng(6,i=>C(x+14+i*20,y+26+(i%2)*6,5,['#ff5fa2','#ffd23f','#6fd0ff','#5fd068'][i%4],'class="flick" '+S3)):'')
+        +(({heart:PA(heart(cx,my,2.2),ac,S3),cloud:EL(cx,my+6,34,14,'#fff',S3)+C(cx-12,my-4,14,'#fff',S3)+C(cx+10,my-8,17,'#fff',S3),star:STAR(cx,my,24,ac,S3)+STAR(cx-34,my+16,9,'#ffd23f')+STAR(cx+34,my-14,9,'#ffd23f'),
+          crown:PA(`M${cx-28} ${my+18}L${cx-32} ${my-12}L${cx-14} ${my+2}L${cx} ${my-22}L${cx+14} ${my+2}L${cx+32} ${my-12}L${cx+28} ${my+18}Z`,'#ffd23f',S3),
+          rainbow:['#e5484d','#ffd23f','#5fd068','#6fd0ff'].map((c,i)=>LN(`M${cx-34+i*7} ${my+18}Q${cx} ${my-34+i*12} ${cx+34-i*7} ${my+18}`,c,7)).join(''),
+          flower:rng(6,i=>`<circle cx="${cx}" cy="${my-14}" r="10" fill="#fff" stroke="${INK}" stroke-width="2.5" transform="rotate(${i*60} ${cx} ${my})"/>`)+C(cx,my,9,'#ffd23f',S3),
+          moon:PA(`M${cx+10} ${my-24}a26 26 0 1 0 14 42a21 21 0 0 1 -14 -42z`,'#fff3b0',S3)+STAR(cx-30,my-10,8,'#fff'),sparkle:[[-26,-8,14],[10,-14,20],[30,12,11]].map(([dx,dy,r])=>STAR(cx+dx,my+dy,r,ac,S3)).join('')})[m]||'')
+        +rng(5,i=>C(x+14+i*25,y+4,15,ac,`stroke="#fff" stroke-width="3"`))
+        +rng(3,i=>PA(`M${x+30+i*34} ${y-4}l9 9l-9 12l-9 -12z`,gc[(U.g+i)%5],`stroke="${INK}" stroke-width="2.5"`))
+        +(U.st===0?'':R(x+w-30,y+h-14,22,8,'#ffd23f',3,`stroke="${INK}" stroke-width="2"`)+rng(8,i=>C(x+w-19+11*Math.cos(i*.785),y+h-27+11*Math.sin(i*.785),5,'#fff',`stroke="${ac}" stroke-width="2"`))+C(x+w-19,y+h-27,11,'#fff')
+        +PA(`M${x+w-27} ${y+h-36}l2 -9l5 7zM${x+w-11} ${y+h-36}l-2 -9l-5 7z`,'#fff',`stroke="${ac}" stroke-width="2"`)+C(x+w-23,y+h-29,1.8,INK)+C(x+w-15,y+h-29,1.8,INK)+PA(`M${x+w-19} ${y+h-25}l4 4l-4 5l-4 -5z`,gc[(U.g+2)%5],`stroke="${INK}" stroke-width="1.5"`))}).join('')
+    +[0,1,2,3].map(c=>((s.cub||[])[c]||{}).long?LN(`M${160+c*136} 446H${268+c*136}`,INK,7)+LN(`M${160+c*136} 446H${268+c*136}`,'#ffd23f',4)+rng(3,i=>LN(`M${182+c*136+i*32} 446v10q0 8 -8 8`,'#e0a81a',4)):R(146+c*136,440,c===3?140:136,14,'#ffb3d5',6)+FLUFF(146+c*136,448,136,((s.cub||[])[c]||{}).ac||CUBDEF[c][1])).join('')+R(146,600,548,14,'#ffb3d5',6)+[0,1,2,3].map(c=>{const t=(s.cub||[])[c]||{},k=t.long?c:c+4;return FLUFF(146+c*136,608,136,((s.cub||[])[k]||{}).ac||CUBDEF[k][1])}).join('')+R(146,716,548,19,'#ffb3d5',6);
 const FDESK=(x)=>LN(`M${x+24} 620V735M${x+196} 620V735`,'#e0a81a',12)+R(x,600,220,26,'#fff6e6',12,ST)+R(x+8,604,204,8,'#ffd23f',4)+PA(`M${x+70} 626Q${x+110} 660 ${x+150} 626Z`,'#ff8ac0',S3)+C(x+110,638,6,'#ffd23f',S3);
 /* a bathroom: two stalls, two sinks, a mirror, a dryer and a towel basket */
 const BATH=(key,name,parent,wall,tile,trim,card)=>({name,in:parent,icon:'toothbrush',pal:[wall,tile],dc:trim,
@@ -2775,21 +2791,7 @@ highschool:{name:'High school',icon:'bp05',pal:['#ffeef6','#d9b98f'],dc:'#7a4fd6
   bg:s=>room('#ffeef6','#d9b98f','#7a4fd6')+PLANKS('#c4a070')+DR('highschool',s)+R(1300,-130,560,84,'#7a4fd6',22)+T(1580,-72,46,'KIDS TASTICAL HIGH','#fff6e6')
     /* princess cubbies: eight fluffy cubbies, no two alike, each with gems and a little fluffy statue */
     +SIGN(420,'CUBBIES','#ff5fa2',220)+PA('M330 200L360 160L390 190L420 150L450 190L480 160L510 200Z','#ffd23f',ST)+C(420,150,8,'#ff5fa2',S3)
-    +R(130,200,580,535,'#ffd9ec',26,ST)+R(144,214,552,504,'#fff6fb',16)
-    +CUBDEF.map((D,j)=>{const U=Object.assign({bg:D[0],ac:D[1],m:D[2],g:j},(s.cub||[])[j]),bgc=U.bg,ac=U.ac,m=U.m,tall=((s.cub||[])[j%4]||{}).long;if(tall&&j>3)return '';
-      const x=150+(j%4)*136,y=j<4?236:458,w=128,h=tall?364:j<4?204:142,cx=x+w/2,my=y+(j<4?52:34),gc=['#6fd0ff','#ff5fa2','#ffd23f','#5fd068','#c9a7ff'];
-      const pat={dots:rng(12,i=>C(x+18+(i%4)*31,y+36+Math.floor(i/4)*44,5,ac,'opacity=".35"')),stripes:rng(4,i=>R(x+10+i*30,y+4,14,h-8,ac,6,'opacity=".22"')),stars:rng(6,i=>STAR(x+22+(i%3)*42,y+44+Math.floor(i/3)*62,7,ac,'opacity=".4"')),hearts:rng(6,i=>PA(heart(x+22+(i%3)*42,y+44+Math.floor(i/3)*62,.7),ac,'opacity=".4"'))}[U.p]||'';
-      return R(x,y,w,h,bgc,16,S3)+pat+(U.li?rng(6,i=>C(x+14+i*20,y+26+(i%2)*6,5,['#ff5fa2','#ffd23f','#6fd0ff','#5fd068'][i%4],'class="flick" '+S3)):'')
-        +(({heart:PA(heart(cx,my,2.2),ac,S3),cloud:EL(cx,my+6,34,14,'#fff',S3)+C(cx-12,my-4,14,'#fff',S3)+C(cx+10,my-8,17,'#fff',S3),star:STAR(cx,my,24,ac,S3)+STAR(cx-34,my+16,9,'#ffd23f')+STAR(cx+34,my-14,9,'#ffd23f'),
-          crown:PA(`M${cx-28} ${my+18}L${cx-32} ${my-12}L${cx-14} ${my+2}L${cx} ${my-22}L${cx+14} ${my+2}L${cx+32} ${my-12}L${cx+28} ${my+18}Z`,'#ffd23f',S3),
-          rainbow:['#e5484d','#ffd23f','#5fd068','#6fd0ff'].map((c,i)=>LN(`M${cx-34+i*7} ${my+18}Q${cx} ${my-34+i*12} ${cx+34-i*7} ${my+18}`,c,7)).join(''),
-          flower:rng(6,i=>`<circle cx="${cx}" cy="${my-14}" r="10" fill="#fff" stroke="${INK}" stroke-width="2.5" transform="rotate(${i*60} ${cx} ${my})"/>`)+C(cx,my,9,'#ffd23f',S3),
-          moon:PA(`M${cx+10} ${my-24}a26 26 0 1 0 14 42a21 21 0 0 1 -14 -42z`,'#fff3b0',S3)+STAR(cx-30,my-10,8,'#fff'),sparkle:[[-26,-8,14],[10,-14,20],[30,12,11]].map(([dx,dy,r])=>STAR(cx+dx,my+dy,r,ac,S3)).join('')})[m]||'')
-        +rng(5,i=>C(x+14+i*25,y+4,15,ac,`stroke="#fff" stroke-width="3"`))
-        +rng(3,i=>PA(`M${x+30+i*34} ${y-4}l9 9l-9 12l-9 -12z`,gc[(U.g+i)%5],`stroke="${INK}" stroke-width="2.5"`))
-        +(U.st===0?'':R(x+w-30,y+h-14,22,8,'#ffd23f',3,`stroke="${INK}" stroke-width="2"`)+rng(8,i=>C(x+w-19+11*Math.cos(i*.785),y+h-27+11*Math.sin(i*.785),5,'#fff',`stroke="${ac}" stroke-width="2"`))+C(x+w-19,y+h-27,11,'#fff')
-        +PA(`M${x+w-27} ${y+h-36}l2 -9l5 7zM${x+w-11} ${y+h-36}l-2 -9l-5 7z`,'#fff',`stroke="${ac}" stroke-width="2"`)+C(x+w-23,y+h-29,1.8,INK)+C(x+w-15,y+h-29,1.8,INK)+PA(`M${x+w-19} ${y+h-25}l4 4l-4 5l-4 -5z`,gc[(U.g+2)%5],`stroke="${INK}" stroke-width="1.5"`))}).join('')
-    +[0,1,2,3].map(c=>((s.cub||[])[c]||{}).long?LN(`M${160+c*136} 446H${268+c*136}`,INK,7)+LN(`M${160+c*136} 446H${268+c*136}`,'#ffd23f',4)+rng(3,i=>LN(`M${182+c*136+i*32} 446v10q0 8 -8 8`,'#e0a81a',4)):R(146+c*136,440,c===3?140:136,14,'#ffb3d5',6)+FLUFF(146+c*136,448,136,((s.cub||[])[c]||{}).ac||CUBDEF[c][1])).join('')+R(146,600,548,14,'#ffb3d5',6)+[0,1,2,3].map(c=>{const t=(s.cub||[])[c]||{},k=t.long?c:c+4;return FLUFF(146+c*136,608,136,((s.cub||[])[k]||{}).ac||CUBDEF[k][1])}).join('')+R(146,716,548,19,'#ffb3d5',6)
+    +CUBART(s)
     /* the most beautiful backpack of all, in its own cubby */
     +`<g transform="translate(576 508) scale(1.22)">${G(`<path d="M28 12Q28 3 38 3Q48 3 48 12" fill="none" stroke-width="5"/><path d="M10 32Q10 12 38 12Q66 12 66 32V78Q66 86 58 86H18Q10 86 10 78Z" fill="#c9a7ff"/><path d="M10 40Q38 30 66 40" fill="none" stroke="#ffd23f" stroke-width="4"/><path d="M18 52Q18 46 24 46H52Q58 46 58 52V74Q58 80 52 80H24Q18 80 18 74Z" fill="#ff8ac0"/><path d="M38 52l8 8l-8 12l-8 -12z" fill="#6fd0ff" stroke-width="2"/><path d="M22 60l4 4l-4 6l-4 -6zM54 60l4 4l-4 6l-4 -6z" fill="#ffd23f" stroke-width="1.5"/><path d="M38 20l2.4 5 5.4.7-4 3.7 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.7 5.4-.7z" fill="#ffd23f" stroke-width="2"/>`)}</g>`+STAR(588,520,9,'#fff',S3)+STAR(668,596,8,'#fff',S3)+STAR(676,530,6,'#ffd23f')
     /* backpack maker */
@@ -3198,12 +3200,12 @@ W.treehouse={name:'Secret treehouse',in:'themepark',icon:'lantern',pal:['#c98845
 const DOORSIGN=(x,t,c)=>R(x-30,236,200,56,c,14,ST)+T(x+70,273,24,t,'#fff6e6');
 const room4=(name,icon,title,dx,hots,surf,art)=>({name,in:'academy',icon,pal:['#e3fbf6','#c9a27a'],dc:'#25c2b0',wide:1800,far:()=>'',
   surfaces:[{...FLOOR},...surf.map(q=>Object.assign({},q,{x1:q.x1+dx,x2:q.x2+dx}))],hots:hots.map(h=>Object.assign({},h,{x:h.x+dx})),doors:[{to:'academy',...BACK,label:'Door back to the academy hall'}],
-  bg:s=>room('#e3fbf6','#c9a27a','#25c2b0')+TILES('#d9c9ff')+R(600,-190,600,100,'#25c2b0',26,ST)+T(900,-122,48,title,'#fff6e6')+DR({'Science lab':'aclab','Music hall':'acmusic','Library':'aclib','Uniform room':'acuni'}[name],s)+`<g transform="translate(${dx} 0)">`+art(s)+'</g>'});
-const HALL=[['aclab','SCIENCE','#3d8bff'],['acmusic','MUSIC','#ff5fa2'],['aclib','LIBRARY','#c98845'],['acuni','UNIFORMS','#7a4fd6']];
-W.academy={name:'Sparkle Academy',icon:'potion',pal:['#e3fbf6','#c9a27a'],dc:'#25c2b0',wide:2200,far:()=>'',
-  surfaces:[{...FLOOR},{id:'bench',x1:1700,x2:2000,y:650}],hots:[],doors:HALL.map(([to],i)=>({to,x:320+i*330,y:316,w:140,h:324,label:'Door to the '+['science lab','music hall','library','uniform room'][i]})),
-  bg:s=>room('#e3fbf6','#c9a27a','#25c2b0')+TILES('#d9c9ff')+R(500,-190,1200,100,'#25c2b0',26,ST)+T(1100,-122,52,'SPARKLE ACADEMY','#fff6e6')+[540,1660].map(x=>STAR(x,-140,24,'#ffd23f',S3)).join('')+DR('academy',s)+HALL.map(([k,t,c],i)=>DOORSIGN(320+i*330,t,c)).join('')
-    +R(1700,650,300,22,'#c98845',9,ST)+LN('M1730 672V735M1970 672V735','#8c6a44',12)+R(1760,120,220,160,'#c98845',10,ST)+R(1774,134,192,132,'#f6e6c0',6)+STAR(1820,190,24,'#ff5fa2',S3)+STAR(1900,210,30,'#25c2b0',S3)};
+  bg:s=>room('#e3fbf6','#c9a27a','#25c2b0')+TILES('#d9c9ff')+R(600,-190,600,100,'#25c2b0',26,ST)+T(900,-122,48,title,'#fff6e6')+DR({'Science lab':'aclab','Music hall':'acmusic','Library':'aclib','Uniform room':'acuni','Locker room':'aclockers','Classroom':'acclass','Cafeteria':'accafe','Gym':'acgym','Art room':'acart'}[name],s)+`<g transform="translate(${dx} 0)">`+art(s)+'</g>'});
+const HALL=[['aclockers','LOCKERS','#ff8a3d'],['acclass','CLASSROOM','#25c2b0'],['aclab','SCIENCE','#3d8bff'],['acmusic','MUSIC','#ff5fa2'],['aclib','LIBRARY','#c98845'],['accafe','CAFETERIA','#e5484d'],['acgym','GYM','#3fae56'],['acart','ART','#e0a81a'],['acuni','UNIFORMS','#7a4fd6']];
+W.academy={name:'Sparkle Academy',icon:'potion',pal:['#e3fbf6','#c9a27a'],dc:'#25c2b0',wide:3600,far:()=>'',
+  surfaces:[{...FLOOR},{id:'bench',x1:3260,x2:3460,y:650,fixed:1}],hots:[],doors:HALL.map(([to],i)=>({to,x:320+i*330,y:316,w:140,h:324,label:'Door to the '+['locker room','classroom','science lab','music hall','library','cafeteria','gym','art room','uniform room'][i]})),
+  bg:s=>room('#e3fbf6','#c9a27a','#25c2b0')+TILES('#d9c9ff')+R(1200,-190,1200,100,'#25c2b0',26,ST)+T(1800,-122,52,'SPARKLE ACADEMY','#fff6e6')+[1240,2360].map(x=>STAR(x,-140,24,'#ffd23f',S3)).join('')+DR('academy',s)+HALL.map(([k,t,c],i)=>DOORSIGN(320+i*330,t,c)).join('')
+    +R(3260,650,200,22,'#c98845',9,ST)+LN('M3280 672V735M3440 672V735','#8c6a44',12)+R(3260,120,220,160,'#c98845',10,ST)+R(3274,134,192,132,'#f6e6c0',6)+STAR(3320,190,24,'#ff5fa2',S3)+STAR(3400,210,30,'#25c2b0',S3)};
 W.aclab=room4('Science lab','potion','SCIENCE LAB',320,[{id:'potions',x:220,y:380,w:620,h:170,label:'Potions: make them bubble'}],[{id:'labtop',x1:200,x2:860,y:546}],
   s=>R(200,546,660,30,'#fff6e6',8,ST)+R(220,576,620,159,'#9fe8d5',10,ST)+beaker(300,'#ff5fa2',s.fizz)+beaker(460,'#5fd068',s.fizz)+beaker(620,'#6fd0ff',s.fizz)+beaker(760,'#ffd23f',s.fizz)+R(300,160,460,180,'#3a5a4a',12,ST)+T(530,240,30,'sun + water = rainbow','#fff6e6')+T(530,296,34,'★ ✦ ★','#ffd23f'));
 W.acmusic=room4('Music hall','tambourine','MUSIC HALL',-500,[{id:'music',x:1180,y:220,w:660,h:380,label:'Music hall: play the show'}],[{id:'stage',x1:1120,x2:1900,y:660}],
@@ -3216,6 +3218,23 @@ W.aclib=room4('Library','book','LIBRARY',-1600,[{id:'ladder',x:2980,y:120,w:150,
     +LN('M3010 735V60M3100 735V60','#ffd23f',14)+rng(13,i=>LN(`M3010 ${700-i*52}H3100`,'#e0a81a',10))+T(3055,40,26,s.found?'▲ GARDEN':'?','#7a4fd6'));
 W.acuni=room4('Uniform room','acshirt','UNIFORMS',-2900,[{id:'uniform',x:3420,y:360,w:540,h:375,label:'Uniform rack: get a uniform'}],[{id:'rack',x1:3420,x2:3960,y:330}],
   s=>R(3420,310,540,20,'#c98845',8,ST)+LN('M3440 420H3940','#8a8fa8',10)+[3480,3600,3720,3840].map((x,i)=>PA(`M${x} 440Q${x+40} 460 ${x+80} 440L${x+100} 470L${x+84} 488V590H${x-4}V488L${x-20} 470Z`,i%2?'#7a4fd6':'#25c2b0',ST)+STAR(x+56,500,12,'#ffd23f',S3)).join('')+T(3690,680,28,'TAP FOR A UNIFORM','#3a3560'));
+/* the locker room: the same decorate-your-own cubbies as the first school, in a fancier room */
+const lk=SCENES.highschool.hots.filter(h=>/^cubby/.test(h.id));
+W.aclockers=room4('Locker room','backpack','LOCKER ROOM',0,[],[{id:'cub1',x1:150,x2:690,y:440},{id:'cub2',x1:150,x2:690,y:600}],
+  s=>PA('M300 200L340 130L380 180L420 110L460 180L500 130L540 200Z','#ffd23f',ST)+[340,420,500].map(x=>C(x,x===420?110:130,12,'#ff5fa2',S3)).join('')+CUBART(s)+R(118,190,604,558,'none',34,'stroke="#ffd23f" stroke-width="14"')
+    +LN('M760 120Q1000 220 1240 120T1720 120','#8a8fa8',4)+rng(16,i=>C(775+i*62,140+Math.abs(Math.sin(i*.8))*36,13,['#ff5fa2','#ffd23f','#6fd0ff','#c9a7ff'][i%4],'class="flick" '+S3))
+    +R(820,300,230,370,'#fff6e6',110,ST)+R(836,316,198,338,'#dff7ff',96,S3)+LN('M870 390q30-44 70-52','#fff',9)+EL(1180,730,240,22,'#ff8ac0')+R(1090,650,260,30,'#c9a7ff',14,ST)+LN('M1110 680V735M1330 680V735','#ffd23f',14)+STAR(1220,250,46,'#ffd23f',ST)+STAR(1300,330,26,'#ff5fa2',S3));
+W.aclockers.hots=lk.map(h=>Object.assign({},h,{y:h.y-OY}));
+W.aclockers.fg=s=>SCENES.highschool.fg(s);
+W.aclockers.doors=[{to:'academy',...ON,label:'Door back to the academy hall'}];
+W.acclass=room4('Classroom','book','CLASSROOM',0,[{id:'board',x:560,y:140,w:680,h:300,label:'Board: a new lesson'}],[{id:'d1',x1:360,x2:620,y:640},{id:'d2',x1:760,x2:1020,y:640},{id:'d3',x1:1160,x2:1420,y:640}],
+  s=>R(560,140,680,300,'#2f6b4f',14,ST)+[T(900,300,70,'A B C',' #fff'.trim()),T(900,300,70,'1 + 1 = 2','#fff6e6'),T(900,300,56,'Be kind ♥','#ffd23f'),STAR(900,290,90,'#ffd23f',S3)][(s.lesson||0)%4]+[360,760,1160].map(x=>R(x,640,260,24,'#c98845',9,ST)+LN(`M${x+26} 664V735M${x+234} 664V735`,'#8c6a44',12)).join(''));
+W.accafe=room4('Cafeteria','pizza','CAFETERIA',0,[{id:'food',x:300,y:360,w:420,h:200,label:'Food counter: get lunch'}],[{id:'counter',x1:280,x2:740,y:560},{id:'t1',x1:860,x2:1180,y:620},{id:'t2',x1:1300,x2:1620,y:620}],
+  s=>R(280,560,460,175,'#e5484d',14,ST)+R(270,540,480,30,'#fff6e6',10,ST)+PA('M270 330H750L730 400H290Z','#fff6e6',ST)+rng(6,i=>PA(`M${290+i*78} 330h39l-4 70h-39z`,'#e5484d'))+T(510,660,34,'LUNCH','#fff6e6')+[860,1300].map(x=>R(x,620,320,24,'#c98845',9,ST)+LN(`M${x+30} 644V735M${x+290} 644V735`,'#8c6a44',12)).join(''));
+W.acgym=room4('Gym','ball','GYM',0,[{id:'hoop',x:1360,y:140,w:200,h:200,label:'Basketball hoop: get a ball'}],[{id:'tramp',x1:520,x2:860,y:660,bounce:true},{id:'beam',x1:960,x2:1280,y:600}],
+  s=>R(0,700,1800,35,'#e7a566')+EL(690,676,190,34,'#3d8bff',ST)+LN('M540 690V735M840 690V735',INK,12)+R(960,600,320,26,'#8c6a44',10,ST)+LN('M990 626V735M1250 626V735','#8a8fa8',12)+R(1390,140,150,110,'#fff6e6',10,ST)+EL(1465,264,56,14,'none',ST)+LN('M1415 268L1435 320H1495L1515 268M1440 268L1455 320M1490 268L1475 320','#fff6e6',4)+LN('M1409 264H1521','#ff8a3d',9));
+W.acart=room4('Art room','crayons','ART ROOM',0,[{id:'easel',x:600,y:230,w:300,h:380,label:'Easel: a new painting'},{id:'paints',x:1080,y:440,w:300,h:120,label:'Paint table: get supplies'}],[{id:'table',x1:1060,x2:1420,y:560}],
+  s=>LN('M640 735L750 250L860 735M750 250V735','#a8683a',16)+R(610,250,280,300,'#fff',10,ST)+[C(750,370,70,'#ffd23f')+rng(8,i=>LN(`M750 370l${110*Math.cos(i*.785)} ${110*Math.sin(i*.785)}`,'#ff8a3d',8)),PA(heart(750,390,5),'#ff5fa2',S3),['#e5484d','#ffd23f','#5fd068','#6fd0ff'].map((c,i)=>LN(`M${640+i*16} 500Q750 ${180+i*40} ${860-i*16} 500`,c,14)).join(''),STAR(750,390,100,'#7a4fd6',S3)][(s.pic||0)%4]+R(1060,560,360,26,'#e7a566',10,ST)+LN('M1090 586V735M1390 586V735','#8c6a44',12)+['#e5484d','#ffd23f','#5fd068','#6fd0ff','#c9a7ff'].map((c,i)=>R(1090+i*62,516,42,44,c,8,ST)).join(''));
 W.acroof={name:'Rooftop garden',in:'aclib',icon:'flowers',pal:['#bfe9ff','#8ddb76'],dc:'#3fae56',wide:2200,far:()=>'',
   surfaces:[{...FLOOR},{id:'bench',x1:600,x2:900,y:640},{id:'swing',x1:1500,x2:1640,y:620,anim:'swing'}],
   hots:[{id:'flowers',x:1000,y:560,w:360,h:175,label:'Flower beds: water them'}],doors:[{to:'aclib',...BACK,label:'Climb back down the ladder'}],
@@ -3248,7 +3267,7 @@ const P0=W.petshop,pbg=P0.bg,list=[['petpuppy','PUPPY','#3d8bff'],['petkitten','
 P0.wide=3320;P0.doors=(P0.doors||[]).concat(list.map(([k],i)=>({to:k,x:2250+i*205,y:316,w:140,h:324,label:'Door to the '+W[k].name.toLowerCase()})));
 P0.bg=s=>pbg(s)+DR('petshop',s)+list.map(([k,t,c],i)=>R(2240+i*205,236,160,56,c,14,ST)+T(2320+i*205,274,26,t,'#fff6e6')).join('')}
 for(const k in W){const sc=W[k];sc.doors=sc.doors||[];sc.doors.forEach(d=>d.hot!==false&&sc.hots.push({id:'door-'+d.to,x:d.x-8,y:d.y-8,w:d.w+16,h:d.h+12,label:d.label,to:d.to}));sc.surfaces.forEach(q=>q.y+=OY);sc.hots.forEach(h=>h.y+=OY);CARD[k]=[sc.pal[0],sc.icon]}
-['parlour','petshop','hotel','hotelroom','hotelroom2','hotelvip','vipbath','hotelcine','vipcandy','viptower','petpuppy','petkitten','petbunny','petbird','petsalon','myhouse','academy','aclab','acmusic','aclib','acuni'].forEach(k=>INDOOR[k]=1);
+['parlour','petshop','hotel','hotelroom','hotelroom2','hotelvip','vipbath','hotelcine','vipcandy','viptower','petpuppy','petkitten','petbunny','petbird','petsalon','myhouse','academy','aclab','acmusic','aclib','acuni','aclockers','acclass','accafe','acgym','acart'].forEach(k=>INDOOR[k]=1);
 Object.assign(SCENES,W);
 }
 const seasonNow=()=>[3,3,0,0,0,1,1,1,2,2,2,3][new Date().getMonth()];
@@ -4860,7 +4879,8 @@ function openMaker2(){
 }
 /* every cubby can be decorated: its wall colour, its fluffy trim, its picture and its gems */
 function openCubby(j){
-  const st=S.st.highschool;st.cub=Array.isArray(st.cub)?st.cub:[];if(j>3&&(st.cub[j-4]||{}).long)j-=4;const D=CUBDEF[j],U=st.cub[j]=Object.assign({bg:D[0],ac:D[1],m:D[2],g:j},st.cub[j]);
+  const K=S.cur==='aclockers'?'aclockers':'highschool';
+  const st=S.st[K];st.cub=Array.isArray(st.cub)?st.cub:[];if(j>3&&(st.cub[j-4]||{}).long)j-=4;const D=CUBDEF[j],U=st.cub[j]=Object.assign({bg:D[0],ac:D[1],m:D[2],g:j},st.cub[j]);
   const BG=['#ffe0ee','#dff7f0','#ece0ff','#fff3c4','#dff1ff','#ffe6d6','#fff','#3a3560','#ffd23f','#c9f5c0'],AC=['#ff5fa2','#25c2b0','#7a4fd6','#e0a81a','#3d8bff','#ff8a3d','#e5484d','#3fae56','#ff8ac0','#2b2350'],MO=['heart','cloud','star','crown','rainbow','flower','moon','sparkle','none'],GM=['#6fd0ff','#ff5fa2','#ffd23f','#5fd068','#c9a7ff'];
   const sw=(k,v,on,inner='',bg='#fff')=>`<button class="xsw" data-k="${k}" data-v="${v}" aria-pressed="${on}" aria-label="${k} ${v}" style="background:${bg};width:44px;height:44px">${inner}</button>`;
   const m=modal('cubbox',`<h2>Decorate cubby ${j+1}</h2><div class="grow"><button class="pill" data-sup="b">Add a blue pencil case</button><button class="pill" data-sup="1">Add a purple pencil case</button></div><p>Wall colour</p><div class="xrow">${BG.map(c=>sw('bg',c,U.bg===c,'',c)).join('')}</div><p>Fluffy trim and picture colour</p><div class="xrow">${AC.map(c=>sw('ac',c,U.ac===c,'',c)).join('')}</div>
@@ -4874,9 +4894,10 @@ function openCubby(j){
   m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
     if(t.dataset.k==='long'){const top=j%4,T=st.cub[top]=Object.assign({bg:CUBDEF[top][0],ac:CUBDEF[top][1],m:CUBDEF[top][2],g:top},st.cub[top]);T.long=+t.dataset.v;tone(760,.08,'triangle',.1);refresh();openCubby(T.long?top:j);return}
     if(t.dataset.k){U[t.dataset.k]=['g','li','st'].includes(t.dataset.k)?+t.dataset.v:t.dataset.v;tone(760,.08,'triangle',.1);refresh();openCubby(j)}
-    else if(t.dataset.sup){m.hidden=true;const blue=t.dataset.sup==='b',cx=214+(j%4)*136,sf=j<4&&!U.long?'cub1':'cub2',q=surf('highschool',sf);tune([659,784,988],100);const pc={id:'e'+S.nid++,t:'item',kind:blue?'bigcaseb':'bigcase',scene:'highschool',x:cx,y:q.y,surf:sf};S.ents.push(pc);PCFILL.filter(k=>ITEMS[k]).forEach(k=>S.ents.push({id:'e'+S.nid++,t:'item',kind:k,scene:'inpack',inPack:pc.id,x:cx,y:q.y}));renderEnts();animate(pc,'pop');fx(cx,q.y-130,'Tap the pencil case to open it!','say');save()}
+    else if(t.dataset.sup){m.hidden=true;const blue=t.dataset.sup==='b',cx=214+(j%4)*136,sf=j<4&&!U.long?'cub1':'cub2',q=surf(K,sf);tune([659,784,988],100);const pc={id:'e'+S.nid++,t:'item',kind:blue?'bigcaseb':'bigcase',scene:K,x:cx,y:q.y,surf:sf};S.ents.push(pc);PCFILL.filter(k=>ITEMS[k]).forEach(k=>S.ents.push({id:'e'+S.nid++,t:'item',kind:k,scene:'inpack',inPack:pc.id,x:cx,y:q.y}));renderEnts();animate(pc,'pop');fx(cx,q.y-130,'Tap the pencil case to open it!','say');save()}
     else if(t.dataset.reset){st.cub[j]=null;tone(400,.1,'triangle',.1,300);refresh();openCubby(j)}else{m.hidden=true;tune([784,1047],100)}};
 }
+[0,1,2,3,4,5,6,7].forEach(j=>ACT['aclockers.cubby'+j]=()=>openCubby(j));
 [0,1,2,3,4,5,6,7].forEach(j=>ACT['highschool.cubby'+j]=()=>openCubby(j));
 /* a backpack holds any number of things: drop a thing on it to put it in, tap it to open it and take things out */
 const inside=p=>S.ents.filter(e=>e.inPack===p.id);
@@ -5174,6 +5195,11 @@ Object.assign(ACT,{
   'acmusic.music':()=>{tune([523,587,659,784,880,784,659,784,1047],260,'triangle');briefly('acmusic','show',3200)},
   'aclib.ladder':()=>{S.st.aclib.found=true;tune([392,523,659,784,1047],110,'sine');save();go('acroof')},
   'acuni.uniform':()=>{tone(880,.15,'triangle',.1,1320);spawn(pick(['acshirt','acskirt']),560+Math.random()*440,OY+520)},
+  'acclass.board':()=>cyc('acclass','lesson',4),
+  'accafe.food':()=>{tone(880,.12,'triangle',.1,1200);spawn(pick(['pizza','donut','apple','juice','cupcake','icecream'].filter(k=>ITEMS[k])),320+Math.random()*380,OY+440)},
+  'acgym.hoop':()=>{tone(220,.12,'sine',.12,110);spawn('ball',1420+Math.random()*90,OY+360)},
+  'acart.easel':()=>cyc('acart','pic',4),
+  'acart.paints':()=>{tone(700,.12,'triangle',.1,1000);spawn(pick(['crayons','markers','notebook','stickers'].filter(k=>ITEMS[k])),1100+Math.random()*280,OY+440)},
   'acroof.flowers':()=>{tone(900,.3,'sine',.08,1500);flip('acroof','bloom',800)},
   'themepark.ride':()=>runRide(['coaster'],7500,(id,t)=>{const path=document.getElementById('coastpath'),u=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,q=path.getPointAtLength(u*path.getTotalLength());return[q.x-360,q.y-690]},true,i=>300+i*90),
   'themepark.wheel':()=>runRide(['gondola'],7000,(id,t)=>{const a=t*Math.PI*2,w=document.getElementById('wheelspin');if(w)w.setAttribute('transform',`rotate(${t*360} 2700 370)`);return[Math.sin(a)*250,-(1-Math.cos(a))*250]},false,i=>[523,659,784,659][i%4]),
