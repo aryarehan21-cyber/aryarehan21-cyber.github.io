@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Funland</title>
-<meta name="claude:search" content="Funland is a digital dollhouse game for young children. A child makes a profile (name, age, optional birthday and picture, kept on the device), spins a 3D globe to pick one of 27 places (a town, pyramids, a clock tower, a jungle, pandas, penguins and more) and makes their own friend. Drag 3D-style friends, food, hats, pets and toys around places with a street, garden or park on each side, tap doors to find more rooms, name friends, build your own lands. Dress friends part by part or with gowns, tiaras and wings; a daily gift; free pretend play with no goals or scores.">
+<title>Kids Tastical</title>
+<meta name="claude:search" content="Kids Tastical is a digital dollhouse game for young children. A child makes a profile (name, age, optional birthday and picture, kept on the device), spins a 3D globe to pick one of 27 places (a town, pyramids, a clock tower, a jungle, pandas, penguins and more) and makes their own friend. Drag 3D-style friends, food, hats, pets and toys around places with a street, garden or park on each side, tap doors to find more rooms, name friends, build your own lands. Dress friends part by part or with gowns, tiaras and wings; a daily gift; free pretend play with no goals or scores.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
 /* Layout idea: a chunky toolbar over a play stage that fills the height. Each place is a wide scene that slides left and right inside #view; the travel bag stays put along the bottom. */
@@ -233,7 +233,7 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 <body>
 <div id="app">
   <header>
-    <h1>Funland</h1>
+    <h1>Kids Tastical</h1>
     <nav aria-label="Places"><button class="pill" id="mapb">All places</button><span id="here"></span></nav>
     <div class="tools">
       <button class="pill" id="dress" aria-pressed="false">Dress up</button>
@@ -678,7 +678,7 @@ shop:{name:'Shop',
   bg:()=>`<rect y="-240" width="4000" height="890" fill="#ffe9a8"/><rect y="640" width="4000" height="150" fill="#d9c9ff"/><g stroke="#c4b0f5" stroke-width="4">${rng(50,i=>`<path d="M${i*80} 640V790"/>`)}<path d="M0 715H4000"/></g>
     <rect y="632" width="4000" height="12" fill="#ff8a3d"/>${rng(40,i=>`<path d="M${i*100} -240h100v50q-50 34-100 0z" fill="${i%2?'#fff6e6':'#ff5fa2'}"/>`)}
     ${[[80,'#25c2b0','#1fa898'],[540,'#ff8ac0','#f06aa8']].map(([x,c,d])=>`<rect x="${x}" y="170" width="400" height="565" rx="16" fill="${c}"/><rect x="${x+14}" y="184" width="372" height="540" rx="8" fill="${d}"/>${[300,430,560].map(y=>`<rect x="${x+6}" y="${y}" width="388" height="14" rx="5" fill="#fff6e6"/>`).join('')}`).join('')}
-    <rect x="1090" y="130" width="420" height="104" rx="22" fill="#ff8a3d"/><text x="1300" y="198" font-family="Baloo 2,sans-serif" font-size="44" font-weight="800" fill="#fff6e6" text-anchor="middle">FUNLAND MARKET</text>
+    <rect x="1090" y="130" width="420" height="104" rx="22" fill="#ff8a3d"/><text x="1300" y="198" font-family="Baloo 2,sans-serif" font-size="44" font-weight="800" fill="#fff6e6" text-anchor="middle">KIDS TASTICAL MARKET</text>
     <rect x="1070" y="560" width="460" height="175" rx="10" fill="#6b4de6"/><rect x="1100" y="590" width="400" height="20" rx="10" fill="#8a70f0"/><rect x="1056" y="540" width="488" height="24" rx="10" fill="#fff6e6"/>
     <rect x="1395" y="470" width="110" height="70" rx="12" fill="#ff5fa2"/><rect x="1410" y="446" width="64" height="34" rx="6" fill="${INK}"/><text x="1442" y="472" font-family="Baloo 2,sans-serif" font-size="24" fill="#5fd068" text-anchor="middle">2.00</text><g fill="#fff">${rng(6,i=>`<rect x="${1410+(i%3)*30}" y="${492+Math.floor(i/3)*20}" width="20" height="12" rx="3"/>`)}</g>
     <g fill="#ffd23f" stroke="#e0a81a" stroke-width="3"><path d="M975 668Q985 640 1010 650Q1000 662 990 672Z"/><path d="M1005 668Q1020 636 1048 652Q1032 662 1020 674Z"/></g>
@@ -2487,7 +2487,7 @@ const PIPA=(i,cx,cy,r,peek,nap)=>{const c=PIPS[i][1],k=r/30,st=`stroke="${INK}" 
 const XJ=(k,cx,cy,s,cl='')=>{const I=ITEMS[k];if(!I)return '';const q=s/Math.max(I.w,I.h);return `<g class="${cl}" style="transform-box:fill-box;transform-origin:50% 50%"><g transform="translate(${cx-I.w*q/2} ${cy-I.h*q/2}) scale(${q})">${G(I.svg)}</g></g>`};
 const ST=`stroke="${INK}" stroke-width="4"`,S3=`stroke="${INK}" stroke-width="3"`;
 const SIGN=(x,t,c,w=300)=>R(x-w/2,96,w,50,c,16)+T(x,131,26,t,'#fff6e6');
-const FLUFF=(x,y,w)=>rng(Math.round(w/26),i=>C(x+13+i*(w-26)/(Math.round(w/26)-1),y,15,'#fff',`stroke="#ffd9ec" stroke-width="3"`));
+const FLUFF=(x,y,w,c)=>rng(Math.round(w/26),i=>C(x+13+i*(w-26)/(Math.round(w/26)-1),y,15,c||'#fff',`stroke="${c?'#fff':'#ffd9ec'}" stroke-width="3"`));
 const FDESK=(x)=>LN(`M${x+24} 620V735M${x+196} 620V735`,'#e0a81a',12)+R(x,600,220,26,'#fff6e6',12,ST)+R(x+8,604,204,8,'#ffd23f',4)+PA(`M${x+70} 626Q${x+110} 660 ${x+150} 626Z`,'#ff8ac0',S3)+C(x+110,638,6,'#ffd23f',S3);
 /* a bathroom: two stalls, two sinks, a mirror, a dryer and a towel basket */
 const BATH=(key,name,parent,wall,tile,trim,card)=>({name,in:parent,icon:'toothbrush',pal:[wall,tile],dc:trim,
@@ -2511,7 +2511,7 @@ highschool:{name:'High school',icon:'bp05',pal:['#ffeef6','#d9b98f'],dc:'#7a4fd6
   doors:[{to:'hsclass',x:1060,y:316,w:140,h:324,label:'Door to the classroom'},{to:'hsart',x:1260,y:316,w:140,h:324,label:'Door to the art room'},{to:'hsgym',x:1900,y:316,w:140,h:324,label:'Door to the gym'},{to:'hscafe',x:2100,y:316,w:140,h:324,label:'Door to the lunch room'},
     {to:'hsbath',x:2340,y:316,w:140,h:324,label:'Door to the bathroom'},{to:'hsup',x:2620,y:316,w:140,h:324,label:'Elevator: go upstairs',art:false},{to:'hsrecess',x:3190,y:316,w:140,h:324,label:'Door to the recess grounds'}],
   far:()=>'',
-  bg:s=>room('#ffeef6','#d9b98f','#7a4fd6')+PLANKS('#c4a070')+DR('highschool',s)+R(1300,-130,560,84,'#7a4fd6',22)+T(1580,-72,46,'FUNLAND HIGH','#fff6e6')
+  bg:s=>room('#ffeef6','#d9b98f','#7a4fd6')+PLANKS('#c4a070')+DR('highschool',s)+R(1300,-130,560,84,'#7a4fd6',22)+T(1580,-72,46,'KIDS TASTICAL HIGH','#fff6e6')
     /* princess cubbies: eight fluffy cubbies, no two alike, each with gems and a little fluffy statue */
     +SIGN(420,'CUBBIES','#ff5fa2',220)+PA('M330 200L360 160L390 190L420 150L450 190L480 160L510 200Z','#ffd23f',ST)+C(420,150,8,'#ff5fa2',S3)
     +R(130,200,580,535,'#ffd9ec',26,ST)+R(144,214,552,504,'#fff6fb',16)
@@ -2524,11 +2524,11 @@ highschool:{name:'High school',icon:'bp05',pal:['#ffeef6','#d9b98f'],dc:'#7a4fd6
           rainbow:['#e5484d','#ffd23f','#5fd068','#6fd0ff'].map((c,i)=>LN(`M${cx-34+i*7} ${my+18}Q${cx} ${my-34+i*12} ${cx+34-i*7} ${my+18}`,c,7)).join(''),
           flower:rng(6,i=>`<circle cx="${cx}" cy="${my-14}" r="10" fill="#fff" stroke="${INK}" stroke-width="2.5" transform="rotate(${i*60} ${cx} ${my})"/>`)+C(cx,my,9,'#ffd23f',S3),
           moon:PA(`M${cx+10} ${my-24}a26 26 0 1 0 14 42a21 21 0 0 1 -14 -42z`,'#fff3b0',S3)+STAR(cx-30,my-10,8,'#fff'),sparkle:[[-26,-8,14],[10,-14,20],[30,12,11]].map(([dx,dy,r])=>STAR(cx+dx,my+dy,r,ac,S3)).join('')})[m]||'')
-        +rng(5,i=>C(x+14+i*25,y+4,15,'#fff',`stroke="${ac}" stroke-width="2.5"`))
+        +rng(5,i=>C(x+14+i*25,y+4,15,ac,`stroke="#fff" stroke-width="3"`))
         +rng(3,i=>PA(`M${x+30+i*34} ${y-4}l9 9l-9 12l-9 -12z`,gc[(U.g+i)%5],`stroke="${INK}" stroke-width="2.5"`))
         +(U.st===0?'':R(x+w-30,y+h-14,22,8,'#ffd23f',3,`stroke="${INK}" stroke-width="2"`)+rng(8,i=>C(x+w-19+11*Math.cos(i*.785),y+h-27+11*Math.sin(i*.785),5,'#fff',`stroke="${ac}" stroke-width="2"`))+C(x+w-19,y+h-27,11,'#fff')
         +PA(`M${x+w-27} ${y+h-36}l2 -9l5 7zM${x+w-11} ${y+h-36}l-2 -9l-5 7z`,'#fff',`stroke="${ac}" stroke-width="2"`)+C(x+w-23,y+h-29,1.8,INK)+C(x+w-15,y+h-29,1.8,INK)+PA(`M${x+w-19} ${y+h-25}l4 4l-4 5l-4 -5z`,gc[(U.g+2)%5],`stroke="${INK}" stroke-width="1.5"`))}).join('')
-    +[0,1,2,3].map(c=>((s.cub||[])[c]||{}).long?LN(`M${160+c*136} 446H${268+c*136}`,INK,7)+LN(`M${160+c*136} 446H${268+c*136}`,'#ffd23f',4)+rng(3,i=>LN(`M${182+c*136+i*32} 446v10q0 8 -8 8`,'#e0a81a',4)):R(146+c*136,440,c===3?140:136,14,'#ffb3d5',6)+FLUFF(146+c*136,448,136)).join('')+R(146,600,548,14,'#ffb3d5',6)+FLUFF(146,608,548)+R(146,716,548,19,'#ffb3d5',6)
+    +[0,1,2,3].map(c=>((s.cub||[])[c]||{}).long?LN(`M${160+c*136} 446H${268+c*136}`,INK,7)+LN(`M${160+c*136} 446H${268+c*136}`,'#ffd23f',4)+rng(3,i=>LN(`M${182+c*136+i*32} 446v10q0 8 -8 8`,'#e0a81a',4)):R(146+c*136,440,c===3?140:136,14,'#ffb3d5',6)+FLUFF(146+c*136,448,136,((s.cub||[])[c]||{}).ac||CUBDEF[c][1])).join('')+R(146,600,548,14,'#ffb3d5',6)+[0,1,2,3].map(c=>{const t=(s.cub||[])[c]||{},k=t.long?c:c+4;return FLUFF(146+c*136,608,136,((s.cub||[])[k]||{}).ac||CUBDEF[k][1])}).join('')+R(146,716,548,19,'#ffb3d5',6)
     /* the most beautiful backpack of all, in its own cubby */
     +`<g transform="translate(576 508) scale(1.22)">${G(`<path d="M28 12Q28 3 38 3Q48 3 48 12" fill="none" stroke-width="5"/><path d="M10 32Q10 12 38 12Q66 12 66 32V78Q66 86 58 86H18Q10 86 10 78Z" fill="#c9a7ff"/><path d="M10 40Q38 30 66 40" fill="none" stroke="#ffd23f" stroke-width="4"/><path d="M18 52Q18 46 24 46H52Q58 46 58 52V74Q58 80 52 80H24Q18 80 18 74Z" fill="#ff8ac0"/><path d="M38 52l8 8l-8 12l-8 -12z" fill="#6fd0ff" stroke-width="2"/><path d="M22 60l4 4l-4 6l-4 -6zM54 60l4 4l-4 6l-4 -6z" fill="#ffd23f" stroke-width="1.5"/><path d="M38 20l2.4 5 5.4.7-4 3.7 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.7 5.4-.7z" fill="#ffd23f" stroke-width="2"/>`)}</g>`+STAR(588,520,9,'#fff',S3)+STAR(668,596,8,'#fff',S3)+STAR(676,530,6,'#ffd23f')
     /* backpack maker */
@@ -3253,7 +3253,7 @@ function place(e){
   const k=e.t==='char'?SIZES[look(e).size]||1:1;
   b.style.transform=(e.lying?'translate(118px,-62px) rotate(-90deg) ':'')+(e.drag?`scale(${1.08*k}) rotate(-4deg)`:`scale(${(e.scene==='tray'?.5:1)*k})`);
 }
-function renderEnts(){layer.innerHTML='';nodes.clear();for(const e of S.ents)if(visible(e))add(e,layer)}
+function renderEnts(){if(VW>200)bagSpread();layer.innerHTML='';nodes.clear();for(const e of S.ents)if(visible(e))add(e,layer)}
 function redraw(e){const n=nodes.get(e.id);if(!n)return;const a=n.querySelector('.art');if(a)a.outerHTML=e.t==='char'?charSVG(e):e.kind==='bpx'?bpxSVG(e):itemSVG(e.kind)}
 function animate(e,cls){const n=nodes.get(e.id);if(!n)return;const a=n.querySelector('.anim');a.classList.remove(cls);void a.offsetWidth;a.classList.add(cls)}
 function fx(x,y,t,cls,dx){const s=document.createElement('span');s.className='fx '+cls;s.textContent=t;s.style.left=x+'px';s.style.top=y+'px';if(dx!=null)s.style.setProperty('--dx',dx+'px');fxL.appendChild(s);setTimeout(()=>s.remove(),1700)}
@@ -3559,9 +3559,16 @@ addEventListener('keydown',ev=>{
 });
 $('#goL').addEventListener('click',()=>{camV=0;slide(camT-VW*.7)});
 $('#goR').addEventListener('click',()=>{camV=0;slide(camT+VW*.7)});
+/* nothing in the travel bag may sit on top of something else, or it looks as if it has vanished */
+function bagSpread(){
+  const a=S.ents.filter(e=>e.scene==='tray'&&!e.on&&!e.drag&&!e.gone).sort((p,q)=>p.x-q.x),n=a.length;if(n<2)return;
+  const lo=60,hi=Math.max(60,VW-60),gap=Math.min(78,(hi-lo)/(n-1));
+  a.forEach((e,i)=>e.x=Math.max(clamp(e.x,lo,hi),i?a[i-1].x+gap:lo));
+  a[n-1].x=Math.min(a[n-1].x,hi);for(let i=n-2;i>=0;i--)a[i].x=Math.min(a[i].x,a[i+1].x-gap);
+}
 function drop(e,py){
   e.drag=false;
-  if(py>TRAY){e.scene='tray';e.surf=null;e.x=clamp(e.x-cam,60,Math.max(60,VW-60));e.y=H-14;renderEnts();animate(e,'land');tone(330,.1,'sine',.1,440);save();return}
+  if(py>TRAY+18){e.scene='tray';e.surf=null;e.x=clamp(e.x-cam,60,Math.max(60,VW-60));e.y=H-14;bagSpread();renderEnts();animate(e,'land');tone(330,.1,'sine',.1,440);fx(cam+e.x,TRAY-60,'In your travel bag!','say');save();return}
   if(e.t==='item'){const c=charAt(e);if(c&&give(c,e))return}
   const d=doorAt(e);if(d&&through(d.to,e))return;
   e.y=Math.min(e.y,TRAY-40);place(e);settle(e);
@@ -3621,7 +3628,7 @@ Object.assign(ACT,{
 /* the map shows places; the rooms inside a place are reached through its doors */
 const PLACES=Object.keys(SCENES).filter(k=>!SCENES[k].in&&k!=='castle');PLACES.splice(1,0,'castle');
 function go(k,at){
-  if(k!==S.cur){for(const d of drags.values())if(d.moved){d.e.drag=false;d.e.scene='tray';d.e.x=clamp(d.e.x-cam,60,Math.max(60,VW-60));d.e.y=H-14}drags.clear();S.cur=k;fxL.textContent='';farReset();slide(at==null||VW>=W?camHome():at-VW/2,true)}
+  if(k!==S.cur){for(const d of drags.values())if(d.moved){d.e.drag=false;d.e.scene='tray';d.e.x=clamp(d.e.x-cam,60,Math.max(60,VW-60));d.e.y=H-14}bagSpread();drags.clear();S.cur=k;fxL.textContent='';farReset();slide(at==null||VW>=W?camHome():at-VW/2,true)}
   tone(392,.1,'triangle',.1,588);showMap(false);refresh();
 }
 function showMap(on){
@@ -3904,7 +3911,7 @@ function pfHello(edit){
   if(!pfDraft)pfDraft=P?{who:P.who,name:P.name,age:P.age,pic:P.pic||'',edit:true}:{who:'child',name:'',age:null,pic:''};
   if(edit)pfDraft.edit=true;
   const d=pfDraft,ad=!!d.edit;
-  box.innerHTML=`<div class="hcard"><h2>${ad?'Child’s profile':'Welcome to Funland'}</h2>
+  box.innerHTML=`<div class="hcard"><h2>${ad?'Child’s profile':'Welcome to Kids Tastical'}</h2>
     ${ad?'':'<p>Tell us about you. Ask a grown-up if you need help.</p>'}
     <label class="hl" for="pfname">${ad?'Child’s first name or nickname':'What is your name?'}</label>
     <input id="pfname" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="First name or nickname">
