@@ -2079,11 +2079,11 @@ const XMAP=i=>[['M60 150Q120 60 190 110T300 70','300 70'],['M300 170Q220 190 180
 const EXPL={
 explorers:{name:'Explorers Museum',icon:'binoculars',pal:['#eaf4f1','#cfae84'],dc:'#2e8f86',wide:5400,
   pada:['lion','penguin','monkey','elephant','panda','kangaroo','turtle','giraffe'],
-  surfaces:[{...FLOOR,x2:6000},{id:'lunch',x1:3610,x2:4010,y:590},{id:'bench',x1:3630,x2:3990,y:672},{id:'whale',x1:620,x2:1000,y:150},{id:'stand',x1:950,x2:1060,y:600},{id:'tent',x1:1840,x2:2050,y:722,bed:true},{id:'m1',x1:2390,x2:2500,y:560},{id:'m2',x1:2490,x2:2590,y:430},{id:'m3',x1:2580,x2:2690,y:300}],
+  surfaces:[{...FLOOR,x2:6000},{id:'rest',x1:4900,x2:5200,y:650},{id:'lunch',x1:3610,x2:4010,y:590},{id:'bench',x1:3630,x2:3990,y:672},{id:'whale',x1:620,x2:1000,y:150},{id:'stand',x1:950,x2:1060,y:600},{id:'tent',x1:1840,x2:2050,y:722,bed:true},{id:'m1',x1:2390,x2:2500,y:560},{id:'m2',x1:2490,x2:2590,y:430},{id:'m3',x1:2580,x2:2690,y:300}],
   hots:[{id:'photo',x:70,y:140,w:270,h:250,label:'Big photo: swap it'},{id:'camera',x:140,y:480,w:130,h:255,label:'Camera: take a photo'},{id:'globe',x:680,y:370,w:240,h:250,label:'Globe: spin'},{id:'whale',x:1020,y:110,w:110,h:150,label:'Whale: sing'},
     {id:'map',x:1100,y:170,w:380,h:250,label:'Map: a new trip'},{id:'dig',x:1090,y:620,w:400,h:115,label:'Dig pit: dig something up'},{id:'tent',x:1870,y:440,w:140,h:130,label:'Tent: open or close'},{id:'fire',x:2160,y:630,w:130,h:105,label:'Camp fire'},{id:'flag',x:2620,y:170,w:110,h:120,label:'Flag: hooray'},
     {id:'books',x:2830,y:110,w:170,h:450,label:'Magic books: start the show'},{id:'books2',x:3260,y:110,w:170,h:450,label:'Magic books: start the show'},{id:'bigbook',x:3044,y:304,w:172,h:336,label:'Big book: it turns into a door'},
-    {id:'plan',x:3560,y:150,w:300,h:250,label:'Map of the museum: where is it?'},{id:'pic',x:3900,y:170,w:190,h:210,label:'Picture: swap it'},{id:'world',x:4130,y:150,w:250,h:400,label:'Map of the world: who lives there?'},{id:'pad',x:4920,y:150,w:260,h:240,label:'Launch pad: start or stop the countdown'}],
+    {id:'plan',x:3560,y:150,w:300,h:250,label:'Map of the museum: where is it?'},{id:'pic',x:3900,y:170,w:190,h:210,label:'Picture: swap it'},{id:'world',x:4130,y:150,w:250,h:400,label:'Map of the world: who lives there?'}],
   doors:[{to:'deepsea',x:400,y:316,w:140,h:324,label:'Door to the ocean room'},{to:'rainforest',x:1560,y:316,w:140,h:324,label:'Door to the rainforest room'},{to:'wild',x:3060,y:316,w:140,h:324,label:'Door to the animal room',art:false,hot:false},{to:'upstairs',x:4470,y:316,w:140,h:324,label:'Stairs: go upstairs'}],
   
   far:()=>'',
@@ -2126,11 +2126,10 @@ explorers:{name:'Explorers Museum',icon:'binoculars',pal:['#eaf4f1','#cfae84'],d
     +R(3560,150,300,250,'#8c6a44',12)+R(3574,164,272,222,'#fff6e6',6)+XPLAN(s.plan||0)
     +R(3900,170,190,210,'#5a4632',10)+`<svg x="3912" y="182" width="166" height="186" viewBox="38 18 166 186">${XPHOTO((s.pic||0)+3)}</svg>`+R(3912,182,166,186,'none',0,`stroke="${INK}" stroke-width="3"`)
     +R(4130,150,250,400,'#8c6a44',12)+R(4144,164,222,372,'#8fd3ff',6)+XWORLD(s.world||0)
-    /* the launch pad: stand on a dot, count down, and see which animal comes */
-    +(XPA=>`<g transform="translate(2300 0)">${''+R(2600,96,300,50,'#7a4fd6',16)+T(2750,131,26,'LAUNCH PAD','#fff6e6')+R(2620,150,260,240,'#2a2a72',20,`stroke="${INK}" stroke-width="4"`)
-    +(s.pad&&s.count===0?C(2750,256,84,'#fff6e6')+XI(XPA,2750,256,130,'bob')+T(2750,372,26,XPA[0].toUpperCase()+XPA.slice(1)+'!','#ffd23f')
-      :s.pad?T(2750,318,150,String(s.count||3),'#ffd23f')+T(2750,372,22,'Stay on your dot!','#fff6e6'):T(2750,262,34,'Tap to','#fff6e6')+T(2750,306,34,'start','#fff6e6')+STAR(2750,346,20,'#ffd23f'))
-    +[['#ff5fa2',2560],['#ffd23f',2690],['#5fd068',2820],['#6fd0ff',2950]].map(([c,x],j)=>EL(x,744,56,15,c,`stroke="${INK}" stroke-width="3"`)+EL(x,744,34,8,'#fff','opacity=".5"')).join('')}</g>`)(SCENES.explorers.pada[(s.padA||0)%8])
+    /* a quiet rest spot at the end of the hall */
+    +R(4900,96,300,50,'#25c2b0',16)+T(5050,131,26,'REST SPOT','#fff6e6')+R(4930,180,240,190,'#fff6e6',12,`stroke="${INK}" stroke-width="4"`)+R(4944,194,212,162,'#bfe9ff')+C(5110,236,22,'#ffd23f')+PA('M4944 356L5010 280L5060 330L5100 300L5156 356Z','#7fd46a')
+    +R(4890,560,320,100,'#c9a7ff',26,`stroke="${INK}" stroke-width="4"`)+R(4880,650,340,85,'#7a4fd6',16,`stroke="${INK}" stroke-width="4"`)+C(4950,640,26,'#ffd23f',`stroke="${INK}" stroke-width="3"`)+C(5150,640,26,'#ff8ac0',`stroke="${INK}" stroke-width="3"`)
+    +LN('M5290 735V540',INK,8)+rng(5,i=>PA(`M5290 ${580-i*8}Q${5290+(i%2?64:-64)} ${520-i*26} ${5290+(i%2?36:-36)} ${460-i*20}Q${5290+(i%2?10:-10)} ${520-i*20} 5290 ${580-i*8}Z`,'#3fae56',`stroke="${INK}" stroke-width="3"`))+PA('M5254 735L5264 668H5316L5326 735Z','#e7a566',`stroke="${INK}" stroke-width="4"`)
     +LN('M3640 612V735M3980 612V735','#a8683a',16)+R(3600,590,420,24,'#e7a566',10,`stroke="${INK}" stroke-width="4"`)+rng(6,i=>R(3610+i*68,592,34,20,i%2?'#ff8ac0':'#fff6e6',0,'opacity=".8"'))
     +LN('M3660 690V735M3960 690V735','#a8683a',12)+R(3620,672,380,20,'#e7a566',9,`stroke="${INK}" stroke-width="4"`)}},
 upstairs:{name:'Upstairs',in:'explorers',icon:'spacehelmet',pal:['#fff1dc','#c9a27a'],dc:'#7a4fd6',wide:4640,
@@ -4348,7 +4347,7 @@ if(S.st.explorers)S.st.explorers.pad=false;
 {let padT=0;const U='upstairs';
 const SAY=['Elephants love to splash in water!','Birds and butterflies fly in the forest!','Penguins slide on the ice!','The sun goes down on the grassland!'];
 const E='explorers',step=()=>{padT=0;const s=S.st[E];if(S.cur!==E||!s.pad){s.pad=false;save();return}
-  if(s.count>1){s.count--;tone(660,.12,'square',.08)}
+  if(s.count>1){s.count--;tone(520,.1,'sine',.04)}
   else if(s.count===1){s.count=0;s.padA=((s.padA||0)+1+Math.floor(Math.random()*6))%8;const k=SCENES[E].pada[s.padA];tune([784,1047,1319],100);if(ITEMS[k]&&ITEMS[k].s)setTimeout(()=>tone(...ITEMS[k].s),380)}
   else{s.pad=false;s.count=3;tone(400,.15,'triangle',.08,250);refresh();return}
   refresh();if(s.count===0)S.ents.filter(e=>e.t==='char'&&e.scene===E&&e.x>4780&&e.x<5330&&!e.drag&&!e.on).forEach(e=>animate(e,'jump'));
@@ -4359,7 +4358,6 @@ Object.assign(ACT,{
   'upstairs.lander':()=>{tone(80,1.2,'sawtooth',.1,300);fx(1660,OY+470,'3, 2, 1, lift off!','say');briefly(U,'fly',1400);spawn('moonrock',1520+Math.random()*250,OY+700)},
   'upstairs.video':()=>cyc(U,'film',4),
   'upstairs.phones':()=>{tune([659,784,988],120,'sine');fx(2110,OY+140,SAY[(S.st[U].film||0)%4],'say');briefly(U,'listen',1700)},
-  'explorers.pad':()=>{const s=S.st[E];if(padT){clearTimeout(padT);padT=0;s.pad=false;tone(400,.15,'triangle',.1,250);refresh();return}s.pad=true;s.count=3;tone(660,.12,'square',.08);refresh();padT=setTimeout(step,950)},
   'upstairs.homes':()=>{cyc(U,'homes',8);const h=SCENES[U].homes[S.st[U].homes],I=ITEMS[h[0]];if(I&&I.s)setTimeout(()=>tone(...I.s),150)},
   'upstairs.snap':()=>{const s=S.st[U],j=1+Math.floor(Math.random()*3);s.snap=(s['t'+j]||0)%8;tone(1500,.05,'square',.08,700);fx(3872,OY+430,'Click!','say');briefly(U,'flash',260)},
 });
