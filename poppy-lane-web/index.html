@@ -4639,6 +4639,29 @@ globalThis.openGiftBook=function(){
     renderEnts();animate(e,'pop');settle(e);tune([784,988],110,'sine');save()};
   tone(500,.1,'sine',.1,800);
 };
+/* the Calendar button: special days coming up */
+function openCalendar(){
+  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const days=[['New Year',1,1],["Valentine's Day",2,14],['Spring',3,20],['Summer',6,21],['Autumn',9,22],['Halloween',10,31],['Christmas',12,25]];
+  if(P&&+P.bm&&+P.bd)days.push(['Your birthday',+P.bm,+P.bd]);
+  const list=days.map(([n,m,d])=>{let t=new Date(now.getFullYear(),m-1,d);if(t<today)t=new Date(now.getFullYear()+1,m-1,d);return{n,t,left:Math.round((t-today)/864e5)}}).sort((a,b)=>a.left-b.left);
+  const h=holidayNow(),H={xmas:'It is Christmas time!',halloween:'It is Halloween month!',valentine:"It is Valentine's time!",spring:'It is spring holiday time!'};
+  const m=modal('calbox',`<h2>Calendar</h2><p>Today is ${now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}.${h?' '+H[h]+' Press the holiday button in the Gift shop.':''}</p><div>${list.slice(0,5).map(e=>`<p><b>${e.n}</b>, ${e.t.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}: ${e.left===0?'today!':e.left===1?'tomorrow!':'in '+e.left+' days'}</p>`).join('')}</div><div class="grow"><button class="pill" data-x="1">Close</button></div>`);
+  m.onclick=ev=>{if(ev.target.closest('button'))m.hidden=true};
+  tone(700,.1,'sine',.1,1000);
+}
+/* the Cool tricks button: three things to try, a new set every three days */
+const TRICKS=['Make your own backpack at the Backpack maker in the high school.','Make a blue or purple pencil case at the Backpack maker too.','Tap a big bush in the Park to find a secret rainbow slide.',
+  'On the Gold Hotel rooftop pool, tap the red BOOM box for fireworks.','Press the gold button in the Gift shop for five surprise gifts.','Tap the top of a cubby to change its colours, lights and door.',
+  'Drop things on a pencil case or backpack to pack them.','Tap the Pipkins button and press Go there to find a hidden friend.','Drop a dress on a friend to change their clothes.',
+  'Open Packs and dress a friend in wings and glasses.','Build a bedroom: get a furniture pack and set it out.','Drop a friend on the rainbow slide and watch them go.'];
+function openTricks(){
+  const k=Math.floor(Date.now()/864e5/3),three=[0,1,2].map(i=>TRICKS[(k*3+i)%TRICKS.length]);
+  const m=modal('tricksbox',`<h2>Cool tricks</h2>${three.map((t,i)=>`<p><b>${i+1}.</b> ${t}</p>`).join('')}<p>New tricks come every three days.</p><div class="grow"><button class="pill" data-x="1">Close</button></div>`);
+  m.onclick=ev=>{if(ev.target.closest('button'))m.hidden=true};
+  tone(880,.1,'sine',.1,1200);
+}
+setTimeout(()=>{let after=$('#packsb');for(const [id,label,f] of [['calb','Calendar',openCalendar],['tricksb','Cool tricks',openTricks]]){const b=document.createElement('button');b.className='pill';b.id=id;b.textContent=label;b.addEventListener('click',f);after?after.after(b):$('header').append(b);after=b}},0);
 /* the Packs button: pick a pack, then take one thing or the whole pack */
 function openPacks(sel){
   const K=sel==null?null:PACKS[sel];
