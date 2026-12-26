@@ -2391,6 +2391,20 @@ diner:{name:'Everything restaurant',icon:'burger',pal:['#d9f4f0','#3a3560'],dc:'
 for(const k in NEW){const sc=NEW[k];if(!sc.doors||sc.doors[0].to===null)sc.doors=[];sc.doors.forEach(d=>d.hot!==false&&sc.hots.push({id:'door-'+d.to,x:d.x-8,y:d.y-8,w:d.w+16,h:d.h+12,label:d.label,to:d.to}));sc.surfaces.forEach(q=>q.y+=OY);sc.hots.forEach(h=>h.y+=OY);CARD[k]=[sc.pal[0],sc.icon]}
 INDOOR.pizzeria=1;INDOOR.diner=1;
 Object.assign(SCENES,NEW);
+globalThis.GIFTKINDS={jewellery:['necklace','ring','tiara','crown'],school:['glitterglue','stapler','markers','highlighter','calculator','notebook','popit'],pencilcase:['bigcase','bigcaseb'],
+  toy:['rocket','unicorn','musicbox','guitar','robot','kite','doll','teddy'],pillow:['cushion0','cushion1','cushion2'],slime:['slime0','slime1','slime2'],stickers:['stickers'],purse:['purse']};
+/* the surprise gift line: press the button and five presents a day roll along the belt */
+{const G1=SCENES.giftshop,gbg=G1.bg;G1.wide=3560;
+G1.hots.push({id:'line',x:2470,y:470+OY,w:150,h:265,label:'Red button: get today\'s five surprise gifts'});
+G1.bg=s=>{const used=s.day===new Date().toDateString();return gbg(s)
+  +R(2620,30,780,100,'#7a4fd6',24,ST)+T(3010,96,44,'SURPRISE GIFTS','#ffd23f')+[2650,3370].map(x=>STAR(x,80,20,'#fff6e6',S3)).join('')
+  +R(2880,610,480,44,'#3a3560',22,ST)+rng(9,i=>C(2906+i*54,632,15,'#c3ccdf',S3)+C(2906+i*54,632,5,INK))+LN('M2890 606H3350','#9aa7c7',10)+[2930,3300].map(x=>R(x,654,26,81,'#6b4de6',6,S3)).join('')
+  +(s.box?'<g class="giftbelt">'+['#ff5fa2','#6fd0ff','#5fd068','#ff8a3d','#c9a7ff'].map((c,i)=>{const x=2540+i*72;return R(x,552,58,54,c,8,ST)+R(x+23,552,12,54,'#ffd23f')+R(x-5,540,68,18,c,6,ST)+PA(`M${x+29} 540q-22-20-26-4q4 9 26 4q22 5 26-4q-4-16-26 4z`,'#ffd23f',S3)}).join('')+'</g>':'')
+  +R(2640,200,240,535,'#25c2b0',30,ST)+R(2668,232,184,130,'#dff7ff',20,ST)+[['#ff5fa2',2710,290],['#ffd23f',2760,320],['#c9a7ff',2810,276],['#5fd068',2734,262],['#6fd0ff',2800,330]].map(([c,x,y])=>STAR(x,y,20,c,S3)).join('')
+  +[0,1,2,3].map(i=>C(2690+i*47,400,13,['#ff5fa2','#ffd23f','#5fd068','#6fd0ff'][i],s.box?'class="flick" '+S3:S3)).join('')
+  +R(2764,470,116,140,'#2b2350',14)+[0,1,2,3].map(i=>R(2768+i*28,470,24,56,i%2?'#ff8ac0':'#fff6e6',8,S3)).join('')
+  +R(2525,590,40,145,'#8c93b0',8,ST)+R(2495,572,100,32,'#ffd23f',12,ST)+PA(used?'M2504 572q0-34 41-34q41 0 41 34z':'M2504 572q0-62 41-62q41 0 41 62z',used?'#9aa7c7':'#e5484d',ST)
+  +T(2545,700,0,'','')+T(2545,470,26,used?'Tomorrow!':'PRESS!',used?'#7a4fd6':'#e5484d')}}
 /* a rainbow slide hides behind a big bush in the park */
 {const P=SCENES.park,pbg=P.bg;
 P.surfaces.push({id:'rtop',x1:1626,x2:1716,y:400+OY},{id:'rslide',x1:1716,x2:1770,y:400+OY,slide:{x:1840}});
@@ -3459,6 +3473,16 @@ Object.assign(ACT,{
 /* what the Gift shop's tap spots do */
 Object.assign(ACT,{
   'giftshop.wrap':()=>{[659,784,988].forEach((f,i)=>setTimeout(()=>tone(f,.12,'triangle',.09),i*110));spawn('gift',2160,OY+400)},
+  'giftshop.line':()=>{const st=S.st.giftshop,today=new Date().toDateString();if(st.box)return;
+    if(st.day===today){tone(300,.2,'triangle',.1,180);fx(2545,OY+430,'Come back tomorrow for a new one!','say');return}
+    st.day=today;const cats=Object.keys(GIFTKINDS).sort(()=>Math.random()-.5).slice(0,5),kinds=cats.map(c=>pick(GIFTKINDS[c].filter(k=>ITEMS[k]))).filter(Boolean);
+    tune([523,659,784,1047],140,'square');[0,1,2,3,4].forEach(i=>setTimeout(()=>tone(160,.12,'sawtooth',.04,120),400+i*420));
+    st.box=true;refresh();
+    setTimeout(()=>{st.box=false;const here=S.cur==='giftshop';
+      const made=kinds.map((kind,i)=>{const e={id:'e'+S.nid++,t:'item',kind,scene:here?'giftshop':'tray',x:here?2930+i*140:200+i*100,y:here?OY+520:H-14,surf:null};S.ents.push(e);
+        if(/^bigcase/.test(kind))PCFILL.forEach(k=>ITEMS[k]&&S.ents.push({id:'e'+S.nid++,t:'item',kind:k,scene:'inpack',inPack:e.id,x:e.x,y:e.y}));return e});
+      if(here){refresh();made.forEach(e=>{animate(e,'pop');settle(e)});tune([784,988,1175,1568],110,'sine');fx(3200,OY+330,'Five surprises!','say')}else{bagSpread();renderEnts()}
+      save()},2700)},
   'giftshop.till':()=>{ching(2340)();fx(2340,OY+380,'Thank you!','say')},
   'giftshop.pets':()=>{tone(520,.12,'square',.05,700);setTimeout(()=>tone(700,.1,'sine',.08,500),150);fx(1650,OY+500,'♥','note')},
 });
@@ -3774,6 +3798,7 @@ try{(()=>{
   };
 
   document.head.insertAdjacentHTML('beforeend',`<style>
+@keyframes giftbelt{from{transform:translateX(0)}to{transform:translateX(420px)}}.giftbelt{animation:giftbelt 2.7s linear forwards}
 #giftbox{position:absolute;inset:0;z-index:40;background:rgba(43,35,80,.72);display:flex;align-items:center;justify-content:center;padding:16px}
 .gcard{background:#fff6e6;color:#2b2350;border:4px solid #2b2350;border-radius:28px;padding:20px 24px;max-width:480px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;box-shadow:0 8px 0 #2b2350}
 .gcard h2{margin:0;font-size:30px;line-height:1.1;color:#ff5fa2}
@@ -4439,7 +4464,7 @@ const modal=(id,html)=>{let m=$('#'+id);if(!m){$('#map').parentNode.insertAdjace
 const isvg=(k,e)=>k==='bpx'&&e?`<svg viewBox="-4 -12 88 104">${G(bpxArt(e.d))}</svg>`:`<svg viewBox="-4 -4 ${ITEMS[k].w+8} ${ITEMS[k].h+8}">${G(ITEMS[k].svg)}</svg>`;
 /* make your own backpack: pick a colour and a badge */
 const mk2={c:0,pc:0,b:0,pt:0,ch:0,top:0,st:0};
-const PCFILL=['ruler','markers','crayons','highlighter','pen','pencil','notebook','popit','glitterglue','stapler','stickers','sharpener','eraser','gluestick','stickynotes','tape','calculator','scissors'];
+globalThis.PCFILL=['ruler','markers','crayons','highlighter','pen','pencil','notebook','popit','glitterglue','stapler','stickers','sharpener','eraser','gluestick','stickynotes','tape','calculator','scissors'];
 function openMaker2(){
   const row=(k,label,n,draw)=>`<p>${label}</p><div class="xrow">${Array.from({length:n},(_,i)=>`<button class="xsw" data-k="${k}" data-v="${i}" aria-pressed="${mk2[k]===i}" aria-label="${label} ${i+1}" style="width:44px;height:44px;${draw(i)[0]}">${draw(i)[1]}</button>`).join('')}</div>`;
   const word=t=>['',`<span style="font-weight:800;font-size:11px;color:#2b2350">${t}</span>`];
