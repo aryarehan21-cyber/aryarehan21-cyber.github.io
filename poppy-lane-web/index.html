@@ -3419,7 +3419,16 @@ function panMove(ev){
   slide(pan.c0-dx/scale,true);
 }
 const pt=ev=>{const r=stage.getBoundingClientRect();return{x:(ev.clientX-r.left)/scale,y:(ev.clientY-r.top)/scale}};
+/* a grab that never got its release (a right-click menu, or letting go outside the window) is let go as soon as the mouse moves with no button down */
+function letGoStuck(ev){
+  const d=drags.get(ev.pointerId);
+  if(d){drags.delete(ev.pointerId);if(d.moved)drop(d.e,pt(ev).y);else d.e.drag=false}
+  if(pan&&pan.id===ev.pointerId)pan=null;camV=0;
+}
+stage.addEventListener('contextmenu',ev=>ev.preventDefault());
+addEventListener('blur',()=>{for(const [id,d] of [...drags]){drags.delete(id);if(d.moved){d.e.drag=false;settle(d.e)}}pan=null;camV=0});
 stage.addEventListener('pointerdown',ev=>{
+  if(ev.pointerType==='mouse'&&ev.button!==0)return;
   const n=ev.target.closest('.ent');camV=0;
   if(!n){if(!pan&&camMax&&ev.button===0)pan={id:ev.pointerId,sx:ev.clientX,v:0,moved:false};return}
   const e=byId(n.dataset.id);if(!e||e.drag)return;
@@ -3428,6 +3437,7 @@ stage.addEventListener('pointerdown',ev=>{
   try{stage.setPointerCapture(ev.pointerId)}catch(x){}
 });
 stage.addEventListener('pointermove',ev=>{
+  if(ev.pointerType==='mouse'&&ev.buttons===0&&(drags.has(ev.pointerId)||(pan&&pan.id===ev.pointerId))){letGoStuck(ev);return}
   const d=drags.get(ev.pointerId);
   if(!d){if(pan&&pan.id===ev.pointerId)panMove(ev);return}
   d.cx=ev.clientX;d.cy=ev.clientY;
