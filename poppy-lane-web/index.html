@@ -561,7 +561,7 @@ function charSVG(c,thumb){
   ][L.topS];
   /* a grown-up has a longer body and legs under the same head */
   const HG=x=>L.grown?`<g transform="translate(0 -62)">${x}</g>`:x,BGa=L.grown?'<g transform="scale(1.06 1.43)">':'',BGz=L.grown?'</g>':'';
-  const inner=`<g stroke="${INK}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">${thumb||c.lying?'':`<ellipse cx="0" cy="-5" rx="42" ry="9" fill="${INK}" opacity=".16" stroke="none"/>`}${HG(S3(hb,'g3s')+S3(exB,'g3s'))}${BGa}${S3(leg(-1)+leg(1),'g3c')}${L.topS!==0&&L.botS!==0?S3(`<rect x="-22" y="-100" width="44" height="38" rx="11" ${bc}/>`,'g3w'):''}${S3(shoe(-1)+shoe(1),'g3s')}${L.skates?[-1,1].map(d=>{const x=lx(d);return `<rect x="${x-3}" y="-26" width="${lw+7}" height="20" rx="7" fill="#fff6fb"/><path d="M${x} -20h${lw-2}M${x} -14h${lw-2}" fill="none" stroke="#ff5fa2" stroke-width="2"/><path d="M${x+1} -6v4M${x+lw} -6v4" fill="none" stroke="#9aa7c7" stroke-width="3"/><path d="M${x-7} -1H${x+lw+9}" fill="none" stroke="#9aa7c7" stroke-width="4"/>`}).join(''):''}${S3(skirt+dress,'g3w')}<g class="armL">${S3(arm(-1),'g3c')}</g><g class="armR">${S3(arm(1),'g3c')}</g>
+  const inner=`<g stroke="${INK}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">${thumb||c.lying?'':`<ellipse cx="0" cy="-5" rx="42" ry="9" fill="${INK}" opacity=".16" stroke="none"/>`}${HG(S3(hb,'g3s')+S3(exB,'g3s'))}${BGa}${L.tail?'':S3(leg(-1)+leg(1),'g3c')}${L.topS!==0&&L.botS!==0?S3(`<rect x="-22" y="-100" width="44" height="38" rx="11" ${bc}/>`,'g3w'):''}${L.tail?`<path d="M-24 -96H24Q30 -56 8 -28L30 2Q8 -2 0 -16Q-8 -2 -30 2L-8 -28Q-30 -56 -24 -96Z" fill="${L.tail}"/><path d="M-16 -80q8 8 16 0q8 8 16 0M-13 -64q7 8 13 0q7 8 13 0M-8 -48q4 7 8 0q4 7 8 0" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>`:S3(shoe(-1)+shoe(1),'g3s')}${L.skates?[-1,1].map(d=>{const x=lx(d);return `<rect x="${x-3}" y="-26" width="${lw+7}" height="20" rx="7" fill="#fff6fb"/><path d="M${x} -20h${lw-2}M${x} -14h${lw-2}" fill="none" stroke="#ff5fa2" stroke-width="2"/><path d="M${x+1} -6v4M${x+lw} -6v4" fill="none" stroke="#9aa7c7" stroke-width="3"/><path d="M${x-7} -1H${x+lw+9}" fill="none" stroke="#9aa7c7" stroke-width="4"/>`}).join(''):''}${S3(skirt+dress,'g3w')}<g class="armL">${S3(arm(-1),'g3c')}</g><g class="armR">${S3(arm(1),'g3c')}</g>
     ${S3(`<rect x="-7" y="-144" width="14" height="14" ${sk}/>`,'g3c')}${S3(`<rect x="-26" y="-138" width="52" height="${L.topS===0?40:50}" rx="15" ${tc}/>`,'g3w')}${deco}<ellipse cx="0" cy="-135" rx="24" ry="7" fill="${INK}" opacity=".2" stroke="none"/>${BGz}
     ${HG(S3(ears,'g3k')+S3(headS,'g3k')+cheeks+brows+eyes+nose+mouth+S3(hf,'g3s')+S3(exF,'g3s'))}</g>`;
   if(thumb==='head')return `<svg viewBox="-78 ${L.grown?-348:-286} 156 156" width="54" height="54">${inner}</svg>`;
@@ -2412,7 +2412,7 @@ ITEMS.slime3={w:60,h:70,type:'toy',s:[200,.15,'sine',.1,90],svg:Re(12,8,36,10,'#
 globalThis.GIFTKINDS={dress:['sgown0','sgown1','sgown2','sgown3'],jewellery:['pearls','gemneck'],christmas:['snowglobe','stocking','ginger'],mermaid:['mdoll0','mdoll1','mdoll2'],
   stuffie:['plush0','plush1','plush2'],vanity:['vanity'],stickers:['stickerbook'],purse:['spurse0','spurse1'],rainbow:['rainbowtoy'],dollhouse:['dollhouse'],slime:['slime3']};
 /* clothes and furniture packs: one picture for each theme, drawn onto the same set of things */
-globalThis.PACKS=[];
+globalThis.PACKS=[];globalThis.GIFTMAGIC=[];
 /* little cute extras: a sleepy happy face, a heart and a twinkle */
 const CFACE=(x,y,d=9)=>`<g stroke="${INK}" stroke-width="2" fill="none"><path d="M${x-d-3} ${y}q3 -5 6 0M${x+d-3} ${y}q3 -5 6 0M${x-3} ${y+4}q3 4 6 0"/></g><circle cx="${x-d-4}" cy="${y+5}" r="3" fill="#ff9ecb" stroke="none"/><circle cx="${x+d+4}" cy="${y+5}" r="3" fill="#ff9ecb" stroke="none"/>`;
 const CHEART=(x,y,z=.7,c='#ff5fa2')=>`<path d="${heart(x,y,z)}" fill="${c}" stroke-width="1.5"/>`,CSPARK=(x,y,r=7)=>`<path d="M${x} ${y-r}Q${x+r*.15} ${y-r*.15} ${x+r} ${y}Q${x+r*.15} ${y+r*.15} ${x} ${y+r}Q${x-r*.15} ${y+r*.15} ${x-r} ${y}Q${x-r*.15} ${y-r*.15} ${x} ${y-r}Z" fill="#ffe066" stroke-width="1.2"/>`;
@@ -2442,7 +2442,7 @@ const M={
  candy:(x,y,r)=>P(`M${x-r*.6} ${y}L${x-r*1.25} ${y-r*.55}V${y+r*.55}ZM${x+r*.6} ${y}L${x+r*1.25} ${y-r*.55}V${y+r*.55}Z`,'#ffd23f')+Ci(x,y,r*.7,'#ff5fa2')+P(`M${x-r*.35} ${y}q${r*.1} ${-r*.45} ${r*.35} ${-r*.35}q${r*.35} ${r*.2} 0 ${r*.45}`,'none','stroke="#fff" stroke-width="2.5"'),
  flower:(x,y,r)=>[0,1,2,3,4].map(i=>Ci(x+Math.cos(i*1.256-1.57)*r*.6,y+Math.sin(i*1.256-1.57)*r*.6,r*.42,'#ff8ac0')).join('')+Ci(x,y,r*.38,'#ffd23f')};
 const pack=(key,title,kind,main,trim,list)=>{const ids=list.map(([n,w,h,type,art,extra])=>{const id='pk_'+key+'_'+n;ITEMS[id]=Object.assign({w,h,type:type||'toy',svg:art},extra||{});return id});PACKS.push({key:key+kind,title,kind,ids,c:main})};
-const clothes=(k,title,a,b)=>{const m=(x,y,r)=>M[k](x,y,k==='kitty'||k==='uni'?r*Math.max(1,Math.min(1.45,(y+8)/(r*1.6))):r);return pack(k,title,'clothes',a,b,[
+const clothes=(k,title,a,b)=>{const m=(x,y,r)=>M[k](x,y,r*(k==='kitty'||k==='uni'?.72:k==='pets'?.7:1));return pack(k,title,'clothes',a,b,[
   ['gown',80,92,'gown',P('M28 4L36 12L44 4L52 8L48 34L74 84Q40 96 6 84L32 34L28 8Z',a)+Re(28,30,24,8,b,3)+P('M14 76Q40 88 66 76','none',`stroke="${b}" stroke-width="5"`)+m(40,60,13),{color:a,trim:b}],
   ['top',84,64,'shirt',P('M26 6Q42 18 58 6L80 20L70 36L62 30V60H22V30L14 36L4 20Z',b)+m(42,38,11),{color:b}],
   ['hat',84,56,'hat',P('M8 52Q10 14 42 14Q74 14 76 52Z',a)+Re(4,46,76,10,b,5)+m(42,28,13)],
@@ -2497,7 +2497,91 @@ clothes('mermaid','Mermaid Cove clothes','#25c2b0','#c9a7ff');furniture('mermaid
   ['balloons',100,140,'',P('M28 62L50 134M72 60L50 134M50 46V134','none','stroke-width="1.5"')+`<ellipse cx="26" cy="46" rx="20" ry="24" fill="#c9a7ff"/><ellipse cx="74" cy="44" rx="20" ry="24" fill="#6fd0ff"/>`+u(50,34,18)+CFACE(26,46,6)+CFACE(74,44,6)],
   ['banner',200,60,'',P('M4 10Q100 34 196 10','none')+[0,1,2,3,4,5].map(i=>P(`M${18+i*30} ${15+[0,5,8,8,5,0][i]}l12 30 12-30z`,['#ff8ac0','#ffd23f','#6fd0ff','#5fd068','#c9a7ff','#ff8ac0'][i])).join('')+CSPARK(10,40)+CSPARK(190,40)]]);
 PACKS[PACKS.length-1].from=new Date(2027,0,2)}
+{const F=(key,title,c,list)=>pack(key,title,'furniture',c,c,list),st=(d,c,w)=>P(d,'none',`stroke="${c}" stroke-width="${w}"`);
+F('space','Space pack','#3a3560',[
+ ['rocketbed',200,120,'',P('M10 60Q40 30 60 40H176Q196 60 176 90H60Q40 100 10 60Z','#e6e9f2')+P('M56 40L40 14L90 40ZM56 90L40 116L90 90Z','#e5484d')+Re(92,44,66,24,'#6fd0ff',12)+Ci(56,64,14,'#bfe9ff')+CFACE(125,78,9)+P('M176 52l20 -6-8 18 8 18-20-6Z','#ffb02e')],
+ ['planetlamp',90,130,'',Re(40,66,10,52,'#c9c2e8',3)+Re(24,114,42,12,'#7a4fd6',5)+Ci(45,42,30,'#ffb26b')+`<ellipse cx="45" cy="44" rx="42" ry="10" fill="none" stroke="#ffd23f" stroke-width="6"/>`+CFACE(45,34,8),{s:[900,.08,'triangle',.08,1400]}],
+ ['ufochair',120,90,'',P('M10 56Q60 34 110 56Q98 74 60 74Q22 74 10 56Z','#c9c2e8')+P('M32 46Q60 0 88 46Z','#9fe8d5')+[30,50,70,90].map(x=>Ci(x,60,5,'#ffd23f')).join('')+Re(30,74,8,14,'#7a4fd6',3)+Re(82,74,8,14,'#7a4fd6',3)],
+ ['telescope',120,120,'',P('M20 40L96 8L110 34L34 66Z','#3d8bff')+Re(94,6,16,30,'#ffd23f',5)+st('M62 56L40 116M62 56L90 116M62 56V116','#8a8fa8',7)+CSPARK(14,16,9)],
+ ['alien',80,96,'',Ci(40,66,24,'#5fd068')+Ci(40,36,28,'#8ee89a')+st('M28 14L18 2M52 14L62 2','#3fae56',4)+Ci(18,2,5,'#ffd23f')+Ci(62,2,5,'#ffd23f')+Ci(40,34,11,'#fff')+Ci(40,35,6,INK)+st('M32 52q8 8 16 0',INK,3)],
+ ['moonrug',170,44,'',`<ellipse cx="85" cy="24" rx="80" ry="18" fill="#c3c8d2"/>`+[[50,22,9],[100,30,6],[126,18,10],[76,14,4]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.5}" fill="#9aa0ad" stroke="none"/>`).join('')],
+ ['astro',90,120,'',Re(22,58,46,50,'#fff',16)+Ci(45,36,30,'#fff')+Ci(45,36,21,'#3a3560')+CSPARK(54,28,6)+Re(34,70,22,14,'#6fd0ff',4)+Re(24,104,16,14,'#c3c8d2',5)+Re(50,104,16,14,'#c3c8d2',5)]]);
+F('jungle','Jungle pack','#3fae56',[
+ ['hammock',210,110,'',st('M12 10V106M198 10V106','#8c6a44',12)+P('M14 30Q105 110 196 30Q105 76 14 30Z','#5fd068')+st('M50 52q55 30 110 0','#3fae56',4)+[20,190].map(x=>P(`M${x} 10q-20 -14 -18 4q10 12 18 -4q8 16 18 4q2 -18 -18 -4Z`,'#3fae56')).join('')],
+ ['treeshelf',140,150,'',Re(58,40,24,108,'#8c6a44',8)+[[34,44],[70,24],[106,46]].map(([x,y])=>Ci(x,y,28,'#5cc46a')).join('')+Re(14,76,112,12,'#c98845',5)+Re(22,114,96,12,'#c98845',5)+Ci(34,66,10,'#e5484d')+Re(92,96,18,18,'#ffd23f',4)],
+ ['monkey',90,110,'',Ci(45,78,24,'#a8683a')+Ci(14,38,13,'#a8683a')+Ci(76,38,13,'#a8683a')+Ci(45,40,30,'#a8683a')+`<ellipse cx="45" cy="48" rx="22" ry="18" fill="#f9d2b0"/>`+Ci(36,36,4,INK)+Ci(54,36,4,INK)+st('M36 54q9 8 18 0',INK,3)+P('M66 90q24 0 20 -22','none','stroke-width="7"')],
+ ['vinelamp',80,150,'',st('M40 0Q20 30 42 56Q60 76 40 92','#3fae56',6)+[[30,28],[50,62],[34,80]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="11" ry="6" fill="#5fd068"/>`).join('')+P('M14 92H66L56 132H24Z','#ffd23f')+CFACE(40,110,8),{s:[800,.1,'sine',.08,1200]}],
+ ['logtable',140,80,'',Re(12,28,116,36,'#a8683a',16)+`<ellipse cx="122" cy="46" rx="14" ry="18" fill="#e7a566"/><ellipse cx="122" cy="46" rx="6" ry="8" fill="none"/>`+Re(30,62,14,16,'#8c6a44',4)+Re(94,62,14,16,'#8c6a44',4)+P('M40 28q-6-24 14-20q4 14-14 20Z','#5fd068')],
+ ['shroom',80,84,'',Re(28,40,24,38,'#fff6e6',9)+P('M6 46Q8 8 40 8Q72 8 74 46Z','#e5484d')+[[24,30],[46,20],[60,36]].map(([x,y])=>Ci(x,y,6,'#fff')).join('')+CFACE(40,58,7)],
+ ['pond',170,70,'',`<ellipse cx="85" cy="44" rx="80" ry="22" fill="#4fc3ff"/>`+`<ellipse cx="54" cy="44" rx="20" ry="8" fill="#5fd068"/><ellipse cx="116" cy="50" rx="16" ry="7" fill="#5fd068"/>`+Ci(54,36,9,'#8ee89a')+CFACE(54,34,3)+CSPARK(120,30,7)]]);
+F('bakery','Bakery pack','#ff8ac0',[
+ ['bigoven',130,140,'',Re(8,10,114,126,'#ff8ac0',16)+Re(20,48,90,68,'#3a3560',10)+Re(28,56,74,52,'#ffb26b',6)+P('M38 100V84Q65 62 92 84V100Z','#e7a566')+[28,52,76,100].map(x=>Ci(x,28,7,'#fff6e6')).join('')+CSPARK(65,74,6),{s:[600,.2,'sine',.1,900]}],
+ ['cupchair',100,116,'',P('M14 60H86L74 110H26Z','#6fd0ff')+st('M34 62l4 46M50 62v46M66 62l-4 46','#3d8bff',4)+P('M8 62Q10 36 30 38Q32 12 52 18Q76 14 72 40Q94 38 92 62Z','#ffb3d5')+Ci(52,12,9,'#e5484d')+CFACE(50,48,9)],
+ ['counter',180,100,'',Re(8,44,164,52,'#c98845',8)+Re(4,32,172,18,'#fff6e6',7)+[34,72].map(x=>Ci(x,24,12,'#e7a566')+Ci(x,24,4,'#fff6e6')).join('')+P('M110 32V10H156V32Z','#dff7ff')+Ci(133,24,8,'#ff5fa2')+T(90,78,18,'BAKERY','#fff6e6')],
+ ['donutlamp',80,130,'',Re(35,62,10,54,'#c9c2e8',3)+Re(20,112,40,12,'#c98845',5)+Ci(40,36,30,'#ff8ac0')+Ci(40,36,11,'#fff6e6')+[[26,20,'#ffd23f'],[56,26,'#6fd0ff'],[52,54,'#5fd068'],[22,46,'#fff']].map(([x,y,c])=>Re(x,y,9,4,c,2,'stroke="none"')).join(''),{s:[1000,.08,'triangle',.08,1500]}],
+ ['mixer',90,100,'',Re(20,84,56,12,'#25c2b0',5)+Re(56,30,18,58,'#25c2b0',7)+Re(16,16,60,26,'#9fe8d5',13)+st('M30 42v18','#8a8fa8',5)+P('M10 58H52Q50 84 31 84Q12 84 10 58Z','#c3c8d2')+CFACE(48,28,6),{s:[140,.5,'sawtooth',.05,180]}],
+ ['breadshelf',130,130,'',Re(8,8,114,118,'#c98845',10)+[50,92].map(y=>Re(14,y,102,8,'#e7a566',3)).join('')+[[36,40],[92,40],[62,82],[36,116],[92,116]].map(([x,y])=>`<ellipse cx="${x}" cy="${y-6}" rx="18" ry="10" fill="#e7a566"/>`+st(`M${x-8} ${y-9}l4 6M${x} ${y-10}l4 6`,'#a8683a',2.5)).join('')],
+ ['cookierug',160,48,'',`<ellipse cx="80" cy="26" rx="74" ry="20" fill="#e0a96d"/>`+[[44,24],[78,16],[112,28],[92,36],[62,36]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="4" fill="#6b4226" stroke="none"/>`).join('')]]);
+}
+/* surprise gifts that do something when tapped */
+const flash=(e,cls,ms)=>{const n=nodes.get(e.id);if(!n)return;const q=n.querySelector('.'+cls);if(!q)return;q.classList.remove('go');void n.offsetWidth;q.classList.add('go');setTimeout(()=>q.classList.remove('go'),ms)};
+ITEMS.megg={w:80,h:100,type:'toy',svg:'<g>'+`<ellipse cx="40" cy="56" rx="34" ry="42" fill="#fff6e6"/>`+P('M10 52l12 -10 10 12 10 -14 10 12 10 -10 8 10','none','stroke="#c9a7ff" stroke-width="5"')+CSPARK(24,30,7)+CSPARK(58,74,6)+CFACE(40,70,9)+'</g>',
+  act:e=>{animate(e,'wig');tone(300,.15,'triangle',.1,500);setTimeout(()=>{if(e.gone||e.drag)return;e.kind='babyuni';renderEnts();animate(e,'pop');tune([659,784,988,1319],110,'sine');fx(e.x,e.y-150,'It hatched!','say');save()},900)}};
+ITEMS.babyuni={w:90,h:100,type:'toy',s:[1100,.2,'sine',.1,1600],svg:Ci(45,78,20,'#fff')+Ci(30,92,8,'#fff')+Ci(60,92,8,'#fff')+M.uni(45,44,28)+P('M8 76Q10 98 30 96L20 82Z','#e7d9b8')};
+ITEMS.claw={w:130,h:170,type:'toy',svg:Re(10,8,110,154,'#ff5fa2',16)+Re(20,30,90,84,'#dff7ff',8)+'<g class="claw">'+P('M65 30V56M65 56q-14 4-12 18M65 56q14 4 12 18','none','stroke="#8a8fa8" stroke-width="5"')+'</g>'+[[38,100,'#ffd23f'],[62,102,'#5fd068'],[90,98,'#c9a7ff']].map(([x,y,c])=>Ci(x,y,13,c)+CFACE(x,y-2,4)).join('')+Re(30,128,28,22,'#3a3560',5)+Ci(88,138,11,'#ffd23f')+T(65,24,14,'CLAW','#fff6e6'),
+  act:e=>{if(e.busy)return;e.busy=1;flash(e,'claw',2000);[0,1,2,3].forEach(i=>setTimeout(()=>tone(200+i*60,.15,'square',.06),i*350));setTimeout(()=>{delete e.busy;if(e.gone||e.scene!==S.cur)return;const n={id:'e'+S.nid++,t:'item',kind:pick(['plush0','plush1','plush2','teddy'].filter(k=>ITEMS[k])),scene:S.cur,x:e.x+110,y:e.y-120};S.ents.push(n);renderEnts();animate(n,'pop');settle(n);tune([784,988,1175],100,'sine');fx(e.x,e.y-200,'You won a prize!','say');save()},2000)}};
+ITEMS.carousel={w:160,h:160,type:'toy',svg:P('M10 50L80 8L150 50Z','#ff5fa2')+Re(14,46,132,14,'#ffd23f',6)+Re(74,56,12,88,'#c9c2e8',4)+'<g class="ride">'+[[36,100,'#6fd0ff'],[124,100,'#5fd068']].map(([x,y,c])=>P(`M${x} 60V${y}`,'none')+`<ellipse cx="${x}" cy="${y+8}" rx="20" ry="13" fill="${c}"/>`+Ci(x+14,y-6,10,'#fff')+CFACE(x+14,y-8,3)).join('')+'</g>'+Re(14,140,132,16,'#c9a7ff',8),
+  act:e=>{flash(e,'ride',3000);tune([523,659,784,659,523,659,784,1047],260,'triangle')}};
+ITEMS.singbox={w:110,h:120,type:'toy',svg:Re(10,62,90,52,'#c9a7ff',10)+P('M10 62L22 22H98L100 62Z','#ffd3e8')+'<g class="dancer">'+Ci(55,30,11,'#f9d2b0')+CFACE(55,28,4)+P('M55 40L38 62H72Z','#ff5fa2')+'</g>'+CHEART(55,88,1.2),
+  act:e=>{flash(e,'dancer',3200);tune([784,880,988,1175,988,880,784,659,784],300,'sine');[0,1,2,3].forEach(i=>setTimeout(()=>{if(e.scene===S.cur)fx(e.x-30+i*20,e.y-160,'♪','note')},i*500))}};
+GIFTMAGIC.push('megg','claw','carousel','singbox');
 clothes('candy','Candy Dream clothes','#ff5fa2','#bfe9ff');furniture('candy','Candy Dream furniture','#ff5fa2','#bfe9ff');
+{/* the unicorn pack gets pieces of its own: two beds and a whole unicorn kitchen */
+const horn=(x,y,h=34)=>P(`M${x-h*.22} ${y}L${x} ${y-h}L${x+h*.22} ${y}Z`,'#ffd23f')+P(`M${x-h*.14} ${y-h*.3}l${h*.24} ${-h*.1}M${x-h*.08} ${y-h*.6}l${h*.13} ${-h*.06}`,'none'),
+ ears=(x,y,d=30)=>P(`M${x-d-12} ${y}Q${x-d-14} ${y-30} ${x-d+10} ${y-6}ZM${x+d+12} ${y}Q${x+d+14} ${y-30} ${x+d-10} ${y-6}Z`,'#fff'),
+ mane=(x,y,n=4,r=9)=>['#ff8ac0','#c9a7ff','#6fd0ff','#9fe8d5','#ffd23f'].slice(0,n).map((c,i)=>Ci(x+i*r*1.15,y+(i%2)*4,r,c)).join('');
+pack('uniown','Unicorn furniture','furniture','#b98cff','#e2d4ff',[
+ ['hornbed',220,150,'',horn(52,44,44)+ears(52,54,22)+Re(12,40,80,100,'#fff',36)+mane(14,48,4,10)+CFACE(52,76,13)+Re(70,96,144,34,'#fff',10)+Re(96,86,118,34,'#b98cff',14)+mane(108,86,5,9)+Re(74,84,44,24,'#ffd3e8',11)+Re(24,134,14,14,'#ffd23f',4)+Re(192,130,14,18,'#ffd23f',4)+CSPARK(190,56,10)],
+ ['cloudbed',220,130,'',[[40,90,32],[84,76,40],[138,80,38],[182,92,30]].map(([x,y,r])=>Ci(x,y,r,'#fff')).join('')+Re(30,86,158,30,'#fff',14,'stroke="none"')+Re(78,72,112,30,'#c9a7ff',12)+Re(48,66,44,26,'#ffd3e8',12)+horn(110,44,30)+CFACE(130,108,11)+CSPARK(30,34,9)+CSPARK(186,40,7)],
+ ['fridge',100,160,'',horn(50,30,28)+ears(50,38,24)+Re(14,30,72,122,'#fff',22)+P('M14 80H86','none')+Re(70,50,7,22,'#ffd23f',3)+Re(70,90,7,34,'#ffd23f',3)+mane(18,34,4,8)+CFACE(44,56,10)+CHEART(42,114,1)],
+ ['stove',130,130,'',Re(10,40,110,82,'#c9a7ff',14)+Re(6,34,118,16,'#fff',7)+[34,65,96].map(x=>Ci(x,62,7,'#ffd23f')).join('')+Re(28,76,74,36,'#3a3560',10)+CFACE(65,92,12)+Re(30,12,36,22,'#ff8ac0',7)+P('M26 16H70','none')+horn(48,12,16)+CSPARK(104,18,8)],
+ ['sink',130,120,'',Re(12,56,106,56,'#e2d4ff',12)+Re(6,44,118,18,'#fff',8)+P('M66 44V22Q66 8 84 12L96 24','none','stroke="#ffd23f" stroke-width="9"')+horn(66,16,14)+Ci(98,34,5,'#6fd0ff')+[24,40].map(x=>Ci(x,34,9,'#dff7ff')).join('')+CFACE(65,84,13)],
+ ['cupstand',110,130,'',Re(50,38,10,78,'#fff',3)+Re(22,112,66,12,'#b98cff',5)+Re(10,86,90,9,'#ffd3e8',4)+Re(26,56,58,9,'#ffd3e8',4)+[[30,82],[80,82],[55,50]].map(([x,y])=>P(`M${x-13} ${y-12}H${x+13}L${x+9} ${y+4}H${x-9}Z`,'#6fd0ff')+Ci(x,y-18,13,'#fff')+horn(x,y-28,14)).join('')],
+ ['kettle',100,90,'',P('M20 80Q8 40 46 34Q84 40 72 80Z','#fff')+P('M72 46Q94 44 90 62Q86 72 74 68','none','stroke-width="7"')+P('M22 56L4 40','none','stroke="#c9a7ff" stroke-width="10"')+horn(46,34,26)+mane(28,38,3,7)+CFACE(46,60,11),{s:[1300,.4,'sine',.06,1900]}],
+ ['cereal',90,80,'',P('M10 36H80Q78 72 45 72Q12 72 10 36Z','#ff8ac0')+[20,32,45,58,70].map((x,i)=>Ci(x,34-(i%2)*6,9,['#ffd23f','#6fd0ff','#fff','#9fe8d5','#c9a7ff'][i])).join('')+CFACE(45,52,10)+P('M66 28L86 4','none','stroke="#8a8fa8" stroke-width="6"')],
+ ['table',170,110,'',`<ellipse cx="85" cy="44" rx="78" ry="16" fill="#fff"/>`+P('M70 56L60 102H110L100 56Z','#c9a7ff')+horn(85,100,36)+mane(20,44,3,7)+mane(128,44,3,7)+CHEART(85,42,.9)],
+ ['chair',90,130,'',horn(45,30,28)+ears(45,40,20)+Re(18,30,54,66,'#fff',26)+mane(20,34,3,8)+CFACE(45,62,10)+Re(14,90,62,18,'#b98cff',8)+Re(20,106,10,22,'#ffd23f',3)+Re(60,106,10,22,'#ffd23f',3)],
+ ['cupboard',150,140,'',Re(10,30,130,102,'#e2d4ff',14)+P('M75 30V132M10 80H140','none')+[[42,56],[108,56],[42,106],[108,106]].map(([x,y])=>CFACE(x,y,7)+Ci(x,y+16,4,'#ffd23f')).join('')+P('M20 30Q75 -6 130 30Z','#b98cff')+horn(75,14,26)],
+ ['rainbowmat',180,56,'',['#ff8ac0','#ffd23f','#9fe8d5','#6fd0ff','#c9a7ff'].map((c,i)=>`<ellipse cx="90" cy="30" rx="${84-i*15}" ry="${22-i*4}" fill="${c}"/>`).join('')+CSPARK(90,30,7)]]);
+/* alicorns have horns and wings, and their own pack with the cloud bed */
+const wing=(x,y,d=1,z=1)=>`<g transform="translate(${x} ${y}) scale(${d*z} ${z})">`+P('M0 0Q20 -40 62 -34Q50 -22 56 -18Q40 -12 46 -4Q30 2 34 10Q14 18 0 8Z','#fff')+P('M8 -2Q24 -22 46 -26M10 6Q22 -4 36 -8','none','stroke="#c9a7ff"')+'</g>';
+pack('alicorn','Alicorn furniture','furniture','#6fd0ff','#ffd3e8',[
+ ['friend',160,120,'',wing(100,60,1)+wing(60,60,-1)+Ci(80,88,24,'#fff')+Ci(64,108,9,'#fff')+Ci(96,108,9,'#fff')+M.uni(80,52,30)],
+ ['throne',150,150,'',wing(108,66,1,.7)+wing(42,66,-1,.7)+Re(40,30,70,100,'#c9a7ff',30)+Re(30,96,90,24,'#ffd3e8',10)+Re(40,118,14,28,'#ffd23f',4)+Re(96,118,14,28,'#ffd23f',4)+horn(75,30,28)+CFACE(75,66,12)],
+ ['wardrobe',170,160,'',wing(122,50,1,.75)+wing(48,50,-1,.75)+Re(40,36,90,116,'#6fd0ff',18)+P('M85 36V152','none')+Ci(74,100,5,'#ffd23f')+Ci(96,100,5,'#ffd23f')+horn(85,36,30)+CSPARK(62,66,8)+CSPARK(108,126,8)],
+ ['lamp',100,140,'',Re(46,66,8,60,'#c9c2e8',3)+Re(28,122,44,12,'#6fd0ff',5)+wing(62,42,1,.55)+wing(38,42,-1,.55)+P(`M50 12L58 34L82 36L63 50L70 72L50 59L30 72L37 50L18 36L42 34Z`,'#ffd23f')+CFACE(50,42,7),{s:[1400,.2,'sine',.07,2000]}],
+ ['mirror',150,150,'',wing(108,56,1,.65)+wing(42,56,-1,.65)+`<ellipse cx="75" cy="64" rx="38" ry="48" fill="#ffd23f"/><ellipse cx="75" cy="64" rx="28" ry="38" fill="#dff7ff"/>`+P('M62 46q8-14 20-14','none','stroke="#fff" stroke-width="5"')+Re(68,110,14,30,'#c9a7ff',5)+Re(48,136,54,10,'#6fd0ff',4)+horn(75,18,18)],
+ ['skytable',180,100,'',`<ellipse cx="90" cy="38" rx="82" ry="16" fill="#dff7ff"/>`+[[66,70,18],[90,78,22],[116,70,18]].map(([x,y,r])=>Ci(x,y,r,'#fff')).join('')+wing(116,30,1,.45)+wing(64,30,-1,.45)+CFACE(90,76,9)+CSPARK(30,34,7)+CSPARK(150,36,7)]]);
+PACKS[PACKS.length-1].ids.unshift('pk_uniown_cloudbed');
+/* clothes that only one pack has */
+const add=(title,list)=>{const q=PACKS.find(z=>z.title===title);if(!q)return;list.forEach(([n,w,h,type,art,extra])=>{const id='pk_only_'+n;ITEMS[id]=Object.assign({w,h,type,svg:art},extra||{});q.ids.unshift(id)})};
+const tailArt=c=>P('M16 6H64Q70 44 48 68L74 94Q48 92 40 78Q32 92 6 94L32 68Q10 44 16 6Z',c)+P('M24 22q8 8 16 0q8 8 16 0M27 38q6 8 13 0q7 8 13 0M32 54q4 7 8 0q4 7 8 0','none','stroke="#fff" stroke-width="3"')+Re(16,2,48,10,'#ffd23f',4)+CSPARK(66,24,7);
+add('Mermaid Cove clothes',[...[['teal','#25c2b0'],['purple','#a98bff'],['pink','#ff8ac0'],['blue','#3d8bff']].map(([n,c])=>['tail'+n,80,100,'tail',tailArt(c),{color:c}]),
+  ['shelltop',84,56,'shirt',P('M8 10Q42 26 76 10L68 30H16Z','#ffd3e8')+[24,60].map(x=>P(`M${x} 46L${x-16} 24Q${x} 6 ${x+16} 24Z`,'#c9a7ff')+P(`M${x} 44V18M${x} 44L${x-9} 24M${x} 44L${x+9} 24`,'none')).join(''),{color:'#c9a7ff'}],
+  ['pearlcrown',88,56,'hat',P('M8 50Q44 18 80 50','none','stroke="#ffd23f" stroke-width="6"')+[[12,44],[26,32],[44,26],[62,32],[76,44]].map(([x,y])=>Ci(x,y,7,'#fff6fb')).join('')+P('M44 24L32 8Q44 -4 56 8Z','#7fe0d4')],
+  ['starclip',56,54,'hat',P('M28 3L35 20L54 21L40 33L45 51L28 41L11 51L16 33L2 21L21 20Z','#ff8a3d')+CFACE(28,28,6)]]);
+add('Super cute kitty clothes',[['yarnskirt',80,92,'gown',P('M28 4H52L50 34H30Z','#fff6e6')+P('M30 32H50L74 86Q40 98 6 86Z','#ffb26b')+P('M20 62q20 -14 40 0M16 76q24 -14 48 0','none','stroke="#ff5fa2" stroke-width="3"')+Ci(62,80,9,'#ff5fa2'),{color:'#ffb26b',trim:'#ff5fa2'}],
+  ['fishclip',76,44,'hat',P('M10 22Q30 0 54 22Q30 44 10 22ZM52 22L72 8V36Z','#6fd0ff')+Ci(24,18,3,INK)],['bellcollar',64,48,'neck',P('M6 8Q32 30 58 8','none','stroke="#e5484d" stroke-width="7"')+Ci(32,32,13,'#ffd23f')+P('M22 34H42M32 34v9','none')]]);
+add('Unicorn clothes',[['hornband',90,64,'hat',P('M10 56Q45 30 80 56','none','stroke="#c9a7ff" stroke-width="8"')+P('M36 40L45 2L54 40Z','#ffd23f')+P('M40 28l9 -4M43 16l5 -2','none')+[[24,44,'#ff8ac0'],[66,44,'#6fd0ff']].map(([x,y,c])=>Ci(x,y,8,c)).join('')],
+  ['manecape',120,100,'back',['#ff8ac0','#ffd23f','#9fe8d5','#6fd0ff','#c9a7ff'].map((c,i)=>P(`M${24+i*15} 8Q${2+i*24} 56 ${8+i*22} 94L${26+i*19} 90Q${28+i*17} 50 ${40+i*13} 8Z`,c)).join(''),{by:-70}]]);
+add('Rainbow clothes',[['cloudtop',84,64,'shirt',P('M26 6Q42 18 58 6L80 20L70 36L62 30V60H22V30L14 36L4 20Z','#bfe9ff')+[[34,42,11],[48,36,13],[58,44,9]].map(([x,y,r])=>Ci(x,y,r,'#fff','stroke="none"')).join(''),{color:'#bfe9ff'}],
+  ['rainhat',96,58,'hat',['#e5484d','#ffd23f','#5fd068','#6fd0ff'].map((c,i)=>P(`M${8+i*9} 50A${40-i*9} ${40-i*9} 0 0 1 ${88-i*9} 50`,'none',`stroke="${c}" stroke-width="9"`)).join('')]]);
+add('Flower clothes',[['petalgown',84,96,'gown',P('M30 4H54L52 30H32Z','#5fd068')+[0,1,2,3,4].map(i=>P(`M${36+i*3} 28Q${-6+i*24} 70 ${14+i*14} 92Q${36+i*8} 70 ${48-i*2} 28Z`,i%2?'#ff8ac0':'#ffb3d5')).join(''),{color:'#ff8ac0',trim:'#5fd068'}],['daisycrown',92,44,'hat',P('M6 34Q46 10 86 34','none','stroke="#3fae56" stroke-width="6"')+[[14,28],[32,20],[46,17],[62,20],[80,28]].map(([x,y])=>[0,1,2,3,4,5].map(i=>Ci(x+Math.cos(i)*7,y+Math.sin(i)*7,4,'#fff')).join('')+Ci(x,y,4,'#ffd23f')).join('')]]);
+add('Blue bows clothes',[['bowgown',84,96,'gown',P('M30 4H54L52 30H32Z','#bfe9ff')+P('M32 30H52L78 90Q42 100 6 90Z','#3d8bff')+[[42,30,1.2],[26,62,.8],[58,70,.9],[40,84,.7]].map(([x,y,z])=>P(`M${x} ${y}l${-13*z} ${-9*z}v${18*z}zM${x} ${y}l${13*z} ${-9*z}v${18*z}z`,'#bfe9ff')+Ci(x,y,3.5*z,'#fff')).join(''),{color:'#3d8bff',trim:'#bfe9ff'}]]);
+add('Candy Dream clothes',[['wrappergown',90,96,'gown',P('M30 4H60L56 30H34Z','#ffd23f')+P('M34 30H56L78 72L66 90Q45 80 24 90L12 72Z','#ff5fa2')+P('M26 48q20 14 40 0M20 64q26 16 52 0','none','stroke="#fff" stroke-width="7"'),{color:'#ff5fa2',trim:'#ffd23f'}],['lollyclip',56,70,'hat',Re(25,34,6,32,'#fff',3)+Ci(28,24,22,'#6fd0ff')+P('M28 24q10 0 8 10q-14 8 -20 -8q0 -18 18 -18q18 2 18 20','none','stroke="#fff" stroke-width="4"')]]);
+add('Sweet Pets clothes',[['pupears',96,56,'hat',P('M18 40Q48 8 78 40','none','stroke="#a8683a" stroke-width="7"')+P('M22 24Q-2 26 8 52Q28 52 30 30ZM74 24Q98 26 88 52Q68 52 66 30Z','#c98845')],['bonecollar',70,44,'neck',P('M6 8Q35 28 64 8','none','stroke="#3d8bff" stroke-width="6"')+Re(22,24,26,9,'#fff6e6',4)+[[22,24],[22,33],[48,24],[48,33]].map(([x,y])=>Ci(x,y,5,'#fff6e6')).join('')]]);
+/* it takes the place of the old unicorn furniture list */
+const al=PACKS.pop(),own=PACKS.pop(),i=PACKS.findIndex(q=>q.title==='Unicorn furniture');if(i>=0)PACKS[i]=own;own.ids=own.ids.filter(k=>k!=='pk_uniown_cloudbed');PACKS.push(al);}
 }
 /* hats for the outfit choices */
 ITEMS.knighthelm={w:100,h:74,type:'hat',svg:`<path d="M8 72Q4 14 50 14Q96 14 92 72L74 70Q74 46 50 46Q26 46 26 70Z" fill="#c3c8d2"/><rect x="22" y="38" width="56" height="10" rx="4" fill="#8c93a3"/><path d="M50 16Q44 2 66 2Q58 8 62 16Z" fill="#e5484d"/><circle cx="50" cy="30" r="5" fill="#ffd23f"/>`};
@@ -3055,6 +3139,29 @@ hotelroof:{name:'Rooftop pool',in:'hotelroom',icon:'floatring',pal:['#8fd3ff','#
     +(s.fw?[[500,-60,'#ff5fa2',90],[900,-140,'#ffd23f',120],[1350,-40,'#6fd0ff',100],[1750,-150,'#5fd068',110],[2150,-70,'#c9a7ff',95],[1150,60,'#ff8a3d',70]].map(([x,y,c,r],j)=>`<g class="flick" style="animation-delay:-${j*.07}s">`+rng(12,i=>LN(`M${x+Math.cos(i*.5236)*r*.3} ${y+Math.sin(i*.5236)*r*.3}L${x+Math.cos(i*.5236)*r} ${y+Math.sin(i*.5236)*r}`,c,6)+C(x+Math.cos(i*.5236)*r,y+Math.sin(i*.5236)*r,5,'#fff'))+STAR(x,y,r*.22,'#fff')+'</g>').join(''):''),
   fg:s=>PA('M620 744Q1090 724 1560 744V790H620Z','#6fd0ff','opacity=".5"'),dark:s=>s.night&&!s.fw?.22:s.night?.1:0},
 };
+/* make your own house: colours, a roof and four rooms to choose */
+{const WALLS=['#ffe0ee','#dff7f0','#ece0ff','#fff3c4','#dff1ff','#ffe6d6','#3a3560','#ffffff'],FLOORS=['#d9a066','#c9a27a','#e6d6f7','#bfe3ea','#ffb3d5','#8ddb76'],ROOFS=['#e5484d','#7a4fd6','#25c2b0','#ff8a3d','#3d8bff','#ff5fa2'],KINDS=[['bedroom','Bedroom'],['kitchen','Kitchen'],['bathroom','Bathroom'],['living','Living room'],['play','Playroom'],['empty','Empty room']];
+const DEFH={wall:0,fl:0,roof:0,rooms:['living','kitchen','bedroom','bathroom']};
+const ART={empty:()=>'',
+  bedroom:x=>R(x+90,500,60,235,'#c98845',12,ST)+R(x+140,630,300,70,'#fff6e6',14,ST)+R(x+250,610,200,90,'#c9a7ff',16,ST)+R(x+160,600,80,40,'#fff',14,S3)+R(x+500,330,180,405,'#e7a566',12,ST)+LN(`M${x+590} 346V720`,INK,5)+C(x+574,530,7,'#ffd23f',S3)+C(x+606,530,7,'#ffd23f',S3),
+  kitchen:x=>R(x+80,120,360,130,'#9fe8d5',12,ST)+LN(`M${x+200} 130V240M${x+320} 130V240`,INK,4)+R(x+80,560,460,175,'#9fe8d5',10,ST)+R(x+66,540,490,28,'#fff6e6',10,ST)+R(x+110,610,120,95,'#3a3560',10,S3)+C(x+140,528,22,'#e5484d',S3)+C(x+200,528,22,'#3a3560',S3)+PA(`M${x+400} 540v-60q0-26 34-26h16v18h-16q-14 0-14 12v56z`,'#c3c8d2',S3)+R(x+580,380,150,355,'#fff',18,ST)+LN(`M${x+580} 500h150M${x+706} 420v54M${x+706} 530v80`,INK,6),
+  bathroom:x=>PA(`M${x+100} 600H${x+470}L${x+440} 700Q${x+430} 720 ${x+410} 720H${x+160}Q${x+140} 720 ${x+130} 700Z`,'#fff',ST)+R(x+90,580,390,34,'#6fd0ff',14,ST)+rng(6,i=>C(x+140+i*56,566-(i%2)*16,20,'#dff7ff',S3))+LN(`M${x+110} 580V380H${x+180}`,'#8a8fa8',12)+EL(x+630,330,76,96,'#c9a7ff',ST)+EL(x+630,330,58,78,'#dff7ff',S3)+R(x+560,520,140,40,'#fff',18,ST)+R(x+612,560,36,175,'#fff6e6',8,ST),
+  living:x=>R(x+260,150,300,190,'#3a3560',16,ST)+R(x+278,168,264,154,'#6fd0ff',8)+STAR(x+410,245,40,'#ffd23f',S3)+PA(`M${x+80} 660V560Q${x+80} 520 ${x+120} 520H${x+440}Q${x+480} 520 ${x+480} 560V660Z`,'#ff8a3d',ST)+R(x+60,620,440,80,'#ffb26b',22,ST)+R(x+90,700,30,35,'#a8683a',5,S3)+R(x+440,700,30,35,'#a8683a',5,S3)+LN(`M${x+660} 735V440`,INK,8)+PA(`M${x+610} 450L${x+632} 370H${x+688}L${x+710} 450Z`,'#ffd23f',ST),
+  play:x=>R(x+70,520,260,215,'#c9a7ff',14,ST)+[0,1,2].map(i=>C(x+120+i*80,510,36,['#e5484d','#ffd23f','#5fd068'][i],ST)).join('')+PA(`M${x+420} 735L${x+500} 440H${x+540}L${x+460} 735Z`,'#8c93b0',S3)+PA(`M${x+520} 444Q${x+600} 560 ${x+740} 720`,'none','stroke="#ff5fa2" stroke-width="40"')+[0,1,2].map(i=>R(x+140+i*66,300-(i%2)*30,56,56,['#6fd0ff','#ffd23f','#ff5fa2'][i],8,ST)+T(x+168+i*66,340-(i%2)*30,30,'ABC'[i],'#fff')).join('')};
+W.myhouse={name:'My own house',icon:'dollhouse',pal:['#ffe0ee','#d9a066'],dc:'#e5484d',wide:3360,far:()=>'',
+  surfaces:[{...FLOOR}],hots:[{id:'make',x:40,y:300,w:160,h:200,label:'Decorate my house'}],doors:[],
+  bg:s=>{const h=Object.assign({},DEFH,s);return room(WALLS[h.wall],FLOORS[h.fl],ROOFS[h.roof])+PLANKS(FLOORS[h.fl])
+    +PA('M0 -40L260 -230H3100L3360 -40Z',ROOFS[h.roof],ST)+rng(30,i=>LN(`M${150+i*105} -200l-30 130`,'#fff',5,'opacity=".25"'))
+    +h.rooms.map((k,i)=>{const x=240+i*780;return LN(`M${x-10} -40V735`,ROOFS[h.roof],20)+T(x+390,40,34,KINDS.find(q=>q[0]===k)[1],h.wall===6?'#fff6e6':INK)+ART[k](x)}).join('')
+    +R(40,300,160,200,'#ffd23f',24,ST)+PA('M70 400L120 355L170 400V460H70Z','#ff5fa2',S3)+R(108,420,24,40,'#fff6e6',4,S3)+T(120,338,24,'MAKE',INK)+T(120,490,20,'tap me',INK)}};
+globalThis.openHouse=function(){
+  const st=S.st.myhouse,h=Object.assign({},DEFH,st);h.rooms=h.rooms.slice();
+  const sw=(k,list)=>list.map((c,i)=>`<button class="xsw" data-k="${k}" data-v="${i}" aria-pressed="${h[k]===i}" aria-label="${k} ${i+1}" style="background:${c};width:40px;height:40px"></button>`).join('');
+  const m=modal('housebox',`<h2>Make your own house</h2><p>Walls</p><div class="xrow">${sw('wall',WALLS)}</div><p>Floor</p><div class="xrow">${sw('fl',FLOORS)}</div><p>Roof</p><div class="xrow">${sw('roof',ROOFS)}</div>${h.rooms.map((r,i)=>`<p>Room ${i+1}</p><div class="grow">${KINDS.map(([k,t])=>`<button class="pill" data-room="${i}" data-rk="${k}" aria-pressed="${r===k}" style="${r===k?'background:#ffd23f':''}">${t}</button>`).join('')}</div>`).join('')}<div class="grow"><button class="pill" data-x="1">Done</button></div>`);
+  m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
+    if(t.dataset.k)st[t.dataset.k]=+t.dataset.v;else if(t.dataset.rk){h.rooms[+t.dataset.room]=t.dataset.rk;st.rooms=h.rooms.slice()}else{m.hidden=true;return}
+    tone(760,.08,'triangle',.1);refresh();openHouse()};
+};}
 /* five more rooms for the pet shop */
 {const PR=(name,icon,wall,fl,ac,title,hots,surf,art)=>({name,in:'petshop',icon,pal:[wall,fl],dc:ac,wide:1800,far:()=>'',
   surfaces:[{...FLOOR},...surf],hots,doors:[{to:'petshop',...BACK,label:'Door back to the pet shop'}],
@@ -3081,7 +3188,7 @@ const P0=W.petshop,pbg=P0.bg,list=[['petpuppy','PUPPY','#3d8bff'],['petkitten','
 P0.wide=3320;P0.doors=(P0.doors||[]).concat(list.map(([k],i)=>({to:k,x:2250+i*205,y:316,w:140,h:324,label:'Door to the '+W[k].name.toLowerCase()})));
 P0.bg=s=>pbg(s)+DR('petshop',s)+list.map(([k,t,c],i)=>R(2240+i*205,236,160,56,c,14,ST)+T(2320+i*205,274,26,t,'#fff6e6')).join('')}
 for(const k in W){const sc=W[k];sc.doors=sc.doors||[];sc.doors.forEach(d=>d.hot!==false&&sc.hots.push({id:'door-'+d.to,x:d.x-8,y:d.y-8,w:d.w+16,h:d.h+12,label:d.label,to:d.to}));sc.surfaces.forEach(q=>q.y+=OY);sc.hots.forEach(h=>h.y+=OY);CARD[k]=[sc.pal[0],sc.icon]}
-['parlour','petshop','hotel','hotelroom','hotelroom2','hotelvip','vipbath','hotelcine','vipcandy','viptower','petpuppy','petkitten','petbunny','petbird','petsalon'].forEach(k=>INDOOR[k]=1);
+['parlour','petshop','hotel','hotelroom','hotelroom2','hotelvip','vipbath','hotelcine','vipcandy','viptower','petpuppy','petkitten','petbunny','petbird','petsalon','myhouse'].forEach(k=>INDOOR[k]=1);
 Object.assign(SCENES,W);
 }
 const seasonNow=()=>[3,3,0,0,0,1,1,1,2,2,2,3][new Date().getMonth()];
@@ -3190,6 +3297,7 @@ if(!S.bagEmptied&&Date.now()<Date.parse('2026-12-28')){S.bagEmptied=1;
   const gone=new Set(S.ents.filter(e=>e.t==='item'&&e.scene==='tray'&&!e.on).map(e=>e.id));
   for(let more=true;more;){more=false;for(const e of S.ents)if(!gone.has(e.id)&&e.t==='item'&&(gone.has(e.inPack)||gone.has(e.on))){gone.add(e.id);more=true}}
   S.ents=S.ents.filter(e=>!gone.has(e.id))}
+if(!S.magicGifts){S.magicGifts=1;S.giftBook=[...new Set([...GIFTMAGIC,...(S.giftBook||[])])]}
 if(!S.petRooms){S.petRooms=1;[['dog','petpuppy',720],['dog','petpuppy',1150],['ball','petpuppy',880],['cat','petkitten',780],['cat','petkitten',1100],['bunny','petbunny',660],['bunny','petbunny',1180],['parrot','petbird',420],['parrot','petbird',1300],['cat','petsalon',800],['bow','petsalon',1260]].forEach(([kind,scene,x])=>S.ents.push({id:'e'+S.nid++,t:'item',kind,scene,x,y:OY+735,surf:'floor'}))}
 /* home-made lands and friends' names ride along in the saved game; a land that is not in it is not a place */
 S.lands=(Array.isArray(S.lands)?S.lands:[]).filter(L=>L&&SCENES[L.id]&&SCENES[L.id].land).slice(0,6);
@@ -3669,7 +3777,7 @@ Object.assign(ACT,{
   'giftshop.book':()=>globalThis.openGiftBook(),
   'giftshop.line':()=>{const st=S.st.giftshop,today=new Date().toDateString();if(st.box)return;
     if(st.day===today){tone(300,.2,'triangle',.1,180);fx(645,OY+350,'Come back tomorrow for a new one!','say');return}
-    st.day=today;const cats=Object.keys(GIFTKINDS).sort(()=>Math.random()-.5).slice(0,5),kinds=cats.map(c=>pick(GIFTKINDS[c].filter(k=>ITEMS[k]))).filter(Boolean);
+    st.day=today;const cats=Object.keys(GIFTKINDS).sort(()=>Math.random()-.5).slice(0,5),kinds=cats.map(c=>pick(GIFTKINDS[c].filter(k=>ITEMS[k]))).filter(Boolean);kinds[0]=pick(GIFTMAGIC);
     tune([523,659,784,1047],140,'square');[0,1,2,3,4].forEach(i=>setTimeout(()=>tone(160,.12,'sawtooth',.04,120),400+i*420));
     st.box=true;refresh();
     setTimeout(()=>{st.box=false;const here=S.cur==='giftshop';S.giftBook=[...new Set([...(S.giftBook||[]),...kinds])];
@@ -3994,6 +4102,7 @@ try{(()=>{
 
   document.head.insertAdjacentHTML('beforeend',`<style>
 @keyframes snowf{from{transform:translateY(-40px)}to{transform:translateY(720px)}}.snowf{animation:snowf 6s linear infinite}
+@keyframes claw{0%,100%{transform:translate(0,0)}25%{transform:translate(-24px,0)}55%{transform:translate(-24px,26px)}80%{transform:translate(22px,0)}}.claw.go{animation:claw 2s ease-in-out}@keyframes ride{0%,100%{transform:scaleX(1)}25%{transform:scaleX(.1)}50%{transform:scaleX(-1)}75%{transform:scaleX(-.1)}}.ride{transform-box:fill-box;transform-origin:50% 50%}.ride.go{animation:ride 1s linear 3}@keyframes dancer{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}.dancer{transform-box:fill-box;transform-origin:50% 50%}.dancer.go{animation:dancer .8s ease-in-out 4}
 @keyframes flap{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}.flap{transform-box:fill-box;transform-origin:50% 0;animation:flap .42s ease-in-out infinite}
 @keyframes giftbelt{from{transform:translateX(0)}to{transform:translateX(640px)}}.giftbelt{animation:giftbelt 2.7s linear forwards}
 #tricksbox>*{background:#3d8bff!important;gap:5px!important;padding:8px 18px!important}#tricksbox h2{padding:4px 8px!important;margin:0}#tricksbox .pill{padding:2px 14px}
@@ -4002,7 +4111,7 @@ try{(()=>{
 #packsbox h2{margin:0;font-size:24px}#packsbox p{margin:0}
 #packsbox .grow{gap:6px}#packsbox .pill{font-size:14px;padding:3px 10px}
 #packsbox .xrow{gap:6px}#packsbox .xit{width:clamp(40px,7.6vh,70px);height:clamp(40px,7.6vh,70px);padding:3px}
-#bpbox .gcard,#cubbox .gcard{max-width:960px;width:96%;padding:10px 14px;gap:5px}
+#housebox .gcard,#bpbox .gcard,#cubbox .gcard{max-width:960px;width:96%;padding:10px 14px;gap:5px}
 #bpbox h2,#cubbox h2{margin:0;font-size:22px}#bpbox p,#cubbox p{margin:0;font-size:14px}#bpbox .pill,#cubbox .pill{font-size:14px;padding:3px 10px}
 #bpbox .xsw,#cubbox .xsw{width:36px!important;height:36px!important}
 #emptybag{position:absolute;right:24px;top:20px;font-size:28px;padding:10px 26px}
@@ -4854,8 +4963,10 @@ function openPack(p){
   tone(500,.1,'sine',.1,800);
 }
 /* skates go on a friend's feet when dropped on them, and come off when dropped again */
+const giveT=give;give=function(c,e){const I=ITEMS[e.kind];if(I&&I.type==='tail'){c.look.tail=c.look.tail===I.color?null:I.color;redraw(c);if(!c.lying&&!c.bounce)animate(c,'jump');tone(880,.15,'triangle',.1,1320);fx(c.x,c.y-290,c.look.tail?'A mermaid!':'Legs again!','say');save();return false}return giveT(c,e)};
 const give0=give;give=function(c,e){if(ITEMS[e.kind]&&ITEMS[e.kind].type==='skate'){c.look.skates=!c.look.skates;redraw(c);if(!c.lying&&!c.bounce)animate(c,'jump');tone(880,.15,'triangle',.1,1320);fx(c.x,c.y-290,c.look.skates?'Skates on!':'Skates off!','say');save();return false}return give0(c,e)};
 let dn=null;addEventListener('pointerdown',ev=>{dn=[ev.clientX,ev.clientY,ev.timeStamp]},true);let upAt=null;addEventListener('pointerup',ev=>{upAt=[ev.clientX,ev.clientY,ev.timeStamp]},true);
+const tapA=tap;tap=function(e){const I=e.t==='item'&&ITEMS[e.kind];if(I&&I.act){I.act(e);return}tapA(e)};
 const tap0=tap;tap=function(e){if(e.t==='item'&&ITEMS[e.kind]&&ITEMS[e.kind].pack){animate(e,'wig');openPack(e);return}tap0(e)};
 const drop0=drop;drop=function(e,py){
   if(e.t==='item'&&py<=TRAY&&ITEMS[e.kind]&&!ITEMS[e.kind].pack){const I=ITEMS[e.kind],p=S.ents.find(q=>q.t==='item'&&q!==e&&ITEMS[q.kind]&&ITEMS[q.kind].pack&&q.scene===S.cur&&!q.on&&!q.gone&&!q.drag&&Math.abs(q.x-e.x)<Math.max(56,ITEMS[q.kind].w/2+14)&&e.y>q.y-ITEMS[q.kind].h-70&&e.y-I.h<q.y+16);
@@ -4971,6 +5082,7 @@ Object.assign(ACT,{
   'petshop.small':()=>{cyc('petshop','small',3);const k=['hamster','bunny','parrot'][S.st.petshop.small];spawn(k,280+Math.random()*220,OY+640)},
   'petshop.adopt':()=>{tune([659,784,988,1319],130,'sine');sayx(1280,380,'Adopted! Take good care of me.');[0,1,2].forEach(i=>setTimeout(()=>fx(1240+i*40,OY+420,'♥','note'),i*200))},
   'petshop.wash':()=>flip('petshop','wash',800),
+  'myhouse.make':()=>openHouse(),
   'petpuppy.bark':()=>{tone(240,.1,'square',.08,150);setTimeout(()=>tone(240,.12,'square',.08,140),170);fx(450,OY+440,'Woof!','say');spawn('dog',560+Math.random()*160,OY+640)},
   'petpuppy.ball':()=>{tone(400,.15,'sine',.1,800);spawn('ball',1150+Math.random()*200,OY+420)},
   'petkitten.meow':()=>{tone(900,.35,'triangle',.1,480);fx(510,OY+200,'Meow!','say');spawn('cat',660+Math.random()*160,OY+560)},
@@ -5013,7 +5125,7 @@ Object.assign(ACT,{
   [k+'.fridge']:()=>{tone(300,.15,'triangle',.08,500);spawn(pick(['juice','choc','cookie','soda','apple']),1150+Math.random()*100,OY+500)}}));
 [0,1,2,3].forEach(i=>ACT['parlour.tub'+i]=()=>{const s=S.st.parlour;s.scoops=Array.isArray(s.scoops)?s.scoops:[];if(s.scoops.length>=4)s.scoops=[];s.scoops.push(i);tone(500+i*120,.12,'sine',.1,700+i*120);refresh()});
 SCENES.hotelroom.dark=SCENES.hotelroom2.dark=SCENES.viptower.dark=s=>s.night?.25:0;
-SPOT.rink=[96,68];SPOT.petshop=[22,-27];SPOT.hotel=[78,22];
+SPOT.myhouse=[8,-44];SPOT.rink=[96,68];SPOT.petshop=[22,-27];SPOT.hotel=[78,22];
 FAR_EXTRA.rink=['car','bench'];FAR_EXTRA.petshop=['car','flowers'];FAR_EXTRA.hotel=['car','planter'];
 BLD.rink=()=>`<ellipse cx="50" cy="84" rx="44" ry="12" fill="#fff"/><ellipse cx="50" cy="84" rx="38" ry="9" fill="#dff4ff" stroke="#2b2350" stroke-width="1.5"/><path d="M50 70L30 70Q42 56 38 50H46Q36 40 50 22Q64 40 54 50H62Q58 56 70 70Z" fill="#2c8a43" stroke="#2b2350" stroke-width="1.5"/><path d="M50 14l2 5 5 .5-4 3.5 1.2 5-4.2-2.8-4.2 2.8 1.2-5-4-3.5 5-.5z" fill="#ffd23f"/><circle cx="44" cy="44" r="2.5" fill="#e5484d"/><circle cx="56" cy="58" r="2.5" fill="#6fd0ff"/><circle cx="46" cy="62" r="2.5" fill="#ffd23f"/>`;
 BLD.petshop=()=>`<rect x="8" y="88" width="84" height="8" rx="2" fill="#dccfb8"/><rect x="16" y="42" width="68" height="48" rx="3" fill="#fff4d6"/><path d="M10 46H90L84 30H16Z" fill="#ff8a3d"/><rect x="22" y="56" width="30" height="24" rx="3" fill="#bfe9ff"/><rect x="60" y="58" width="16" height="32" rx="2" fill="#7a4fd6"/><ellipse cx="37" cy="72" rx="7" ry="6" fill="#c98845"/><circle cx="30" cy="63" r="3" fill="#c98845"/><circle cx="37" cy="60" r="3" fill="#c98845"/><circle cx="44" cy="63" r="3" fill="#c98845"/>`;
