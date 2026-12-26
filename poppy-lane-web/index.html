@@ -2410,7 +2410,7 @@ ITEMS.ginger={w:62,h:78,type:'toy',svg:P('M31 4Q46 4 44 20Q44 24 40 28L58 32Q60 
 ITEMS.slime3={w:60,h:70,type:'toy',s:[200,.15,'sine',.1,90],svg:Re(12,8,36,10,'#ffd23f',4)+P('M10 18H50V62Q50 68 44 68H16Q10 68 10 62Z','#eafaff')+['#e5484d','#ffd23f','#5fd068','#6fd0ff','#c9a7ff'].map((c,i)=>Re(12,28+i*7,36,8,c,2,'stroke="none"')).join('')+sp(22,40,6,'#fff')+sp(40,56,5,'#fff')};
 }
 globalThis.GIFTKINDS={dress:['sgown0','sgown1','sgown2','sgown3'],jewellery:['pearls','gemneck'],christmas:['snowglobe','stocking','ginger'],mermaid:['mdoll0','mdoll1','mdoll2'],
-  stuffie:['plush0','plush1','plush2'],vanity:['vanity'],stickers:['stickerbook'],purse:['spurse0','spurse1'],rainbow:['rainbowtoy'],dollhouse:['dollhouse'],slime:['slime3']};
+  vanity:['vanity'],stickers:['stickerbook'],purse:['spurse0','spurse1'],rainbow:['rainbowtoy'],dollhouse:['dollhouse'],slime:['slime3']};
 /* clothes and furniture packs: one picture for each theme, drawn onto the same set of things */
 globalThis.PACKS=[];globalThis.GIFTMAGIC=[];
 /* little cute extras: a sleepy happy face, a heart and a twinkle */
@@ -2529,7 +2529,7 @@ ITEMS.megg={w:80,h:100,type:'toy',svg:'<g>'+`<ellipse cx="40" cy="56" rx="34" ry
   act:e=>{animate(e,'wig');tone(300,.15,'triangle',.1,500);setTimeout(()=>{if(e.gone||e.drag)return;e.kind='babyuni';renderEnts();animate(e,'pop');tune([659,784,988,1319],110,'sine');fx(e.x,e.y-150,'It hatched!','say');save()},900)}};
 ITEMS.babyuni={w:90,h:100,type:'toy',s:[1100,.2,'sine',.1,1600],svg:Ci(45,78,20,'#fff')+Ci(30,92,8,'#fff')+Ci(60,92,8,'#fff')+M.uni(45,44,28)+P('M8 76Q10 98 30 96L20 82Z','#e7d9b8')};
 ITEMS.claw={w:130,h:170,type:'toy',svg:Re(10,8,110,154,'#ff5fa2',16)+Re(20,30,90,84,'#dff7ff',8)+'<g class="claw">'+P('M65 30V56M65 56q-14 4-12 18M65 56q14 4 12 18','none','stroke="#8a8fa8" stroke-width="5"')+'</g>'+[[38,100,'#ffd23f'],[62,102,'#5fd068'],[90,98,'#c9a7ff']].map(([x,y,c])=>Ci(x,y,13,c)+CFACE(x,y-2,4)).join('')+Re(30,128,28,22,'#3a3560',5)+Ci(88,138,11,'#ffd23f')+T(65,24,14,'CLAW','#fff6e6'),
-  act:e=>{if(e.busy)return;e.busy=1;flash(e,'claw',2000);[0,1,2,3].forEach(i=>setTimeout(()=>tone(200+i*60,.15,'square',.06),i*350));setTimeout(()=>{delete e.busy;if(e.gone||e.scene!==S.cur)return;const n={id:'e'+S.nid++,t:'item',kind:pick(['plush0','plush1','plush2','teddy'].filter(k=>ITEMS[k])),scene:S.cur,x:e.x+110,y:e.y-120};S.ents.push(n);renderEnts();animate(n,'pop');settle(n);tune([784,988,1175],100,'sine');fx(e.x,e.y-200,'You won a prize!','say');save()},2000)}};
+  act:e=>{if(e.busy)return;e.busy=1;flash(e,'claw',2000);[0,1,2,3].forEach(i=>setTimeout(()=>tone(200+i*60,.15,'square',.06),i*350));setTimeout(()=>{delete e.busy;if(e.gone||e.scene!==S.cur)return;const n={id:'e'+S.nid++,t:'item',kind:pick(['mdoll0','mdoll1','mdoll2','rainbowtoy','snowglobe','spurse0'].filter(k=>ITEMS[k])),scene:S.cur,x:e.x+110,y:e.y-120};S.ents.push(n);renderEnts();animate(n,'pop');settle(n);tune([784,988,1175],100,'sine');fx(e.x,e.y-200,'You won a prize!','say');save()},2000)}};
 ITEMS.carousel={w:160,h:160,type:'toy',svg:P('M10 50L80 8L150 50Z','#ff5fa2')+Re(14,46,132,14,'#ffd23f',6)+Re(74,56,12,88,'#c9c2e8',4)+'<g class="ride">'+[[36,100,'#6fd0ff'],[124,100,'#5fd068']].map(([x,y,c])=>P(`M${x} 60V${y}`,'none')+`<ellipse cx="${x}" cy="${y+8}" rx="20" ry="13" fill="${c}"/>`+Ci(x+14,y-6,10,'#fff')+CFACE(x+14,y-8,3)).join('')+'</g>'+Re(14,140,132,16,'#c9a7ff',8),
   act:e=>{flash(e,'ride',3000);tune([523,659,784,659,523,659,784,1047],260,'triangle')}};
 ITEMS.singbox={w:110,h:120,type:'toy',svg:Re(10,62,90,52,'#c9a7ff',10)+P('M10 62L22 22H98L100 62Z','#ffd3e8')+'<g class="dancer">'+Ci(55,30,11,'#f9d2b0')+CFACE(55,28,4)+P('M55 40L38 62H72Z','#ff5fa2')+'</g>'+CHEART(55,88,1.2),
@@ -4896,7 +4896,7 @@ globalThis.openHouse=function(){
 };
 globalThis.openGiftBook=function(){
   if(!S.giftBook)S.giftBook=[...new Set(S.ents.filter(e=>e.t==='item'&&Object.values(GIFTKINDS).flat().includes(e.kind)&&(e.scene==='giftshop'||e.scene==='tray')).map(e=>e.kind))];
-  const L=S.giftBook.filter(k=>ITEMS[k]);
+  const L=S.giftBook.filter(k=>ITEMS[k]&&!/^plush/.test(k));
   const m=modal('giftbook',`<h2>My gifts</h2><p>${L.length?'Tap a gift to get it out. You can do it as many times as you like.':'No gifts yet. Press the gold button to get your first ones.'}</p><div class="xrow">${L.map(k=>`<button class="xit" data-k="${k}" aria-label="Get ${k}">${isvg(k)}</button>`).join('')}</div><div class="grow"><button class="pill" data-x="1">Close</button></div>`);
   m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;m.hidden=true;if(!t.dataset.k){tone(400,.1,'sine',.1,300);return}
     const kind=t.dataset.k,e={id:'e'+S.nid++,t:'item',kind,scene:'giftshop',x:1050+Math.random()*600,y:OY+560};S.ents.push(e);
