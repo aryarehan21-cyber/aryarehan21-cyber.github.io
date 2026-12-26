@@ -2390,6 +2390,13 @@ diner:{name:'Everything restaurant',icon:'burger',pal:['#d9f4f0','#3a3560'],dc:'
 for(const k in NEW){const sc=NEW[k];if(!sc.doors||sc.doors[0].to===null)sc.doors=[];sc.doors.forEach(d=>d.hot!==false&&sc.hots.push({id:'door-'+d.to,x:d.x-8,y:d.y-8,w:d.w+16,h:d.h+12,label:d.label,to:d.to}));sc.surfaces.forEach(q=>q.y+=OY);sc.hots.forEach(h=>h.y+=OY);CARD[k]=[sc.pal[0],sc.icon]}
 INDOOR.pizzeria=1;INDOOR.diner=1;
 Object.assign(SCENES,NEW);
+/* a rainbow slide hides behind a big bush in the park */
+{const P=SCENES.park,pbg=P.bg;
+P.surfaces.push({id:'rtop',x1:1626,x2:1716,y:400+OY},{id:'rslide',x1:1716,x2:1770,y:400+OY,slide:{x:1840}});
+P.hots.push({id:'bush',x:1600,y:560+OY,w:200,h:175,label:'Big bush: what is hiding behind it?'});
+P.bg=s=>pbg(s)+(s.rainbow?R(1622,400,14,335,'#a8683a')+R(1716,400,14,335,'#a8683a')+rng(6,i=>LN(`M1590 ${450+i*50}H1630`,'#e7a566',9))+R(1584,420,10,315,'#e7a566')
+    +['#e5484d','#ff8a3d','#ffd23f','#5fd068','#6fd0ff','#c9a7ff'].map((c,i)=>LN(`M1722 ${404+i*7}Q1800 ${430+i*7} 1820 ${600+i*4}T1870 ${716+i*2}`,c,9)).join('')+R(1612,400,116,16,'#e7a566',8,ST)+PA('M1612 400Q1670 300 1728 400','none','stroke="#ff5fa2" stroke-width="10"')+STAR(1670,338,16,'#ffd23f',S3)
+  :'')+C(1650,690,70,'#3fae56',ST)+C(1740,700,60,'#5cc46a',ST)+C(1695,640,56,'#4fb860',ST)+(s.rainbow?'':STAR(1700,600,12,'#ffd23f',S3)+STAR(1640,660,9,'#fff',S3)+STAR(1760,670,9,'#ff8ac0',S3));}
 /* the beach grows to the right: an ice cream hut, a sun bed, a ball net and a shell spot, with a place in the sea to dive down */
 const B=SCENES.beach,bbg=B.bg;B.wide=3680;
 B.doors=(B.doors||[]).concat({to:'undersea',x:1710,y:420,w:140,h:324,art:false,hot:false,label:'Dive under the sea'});
@@ -2860,7 +2867,7 @@ hotelgarden:{name:'Hotel garden',in:'hotel',icon:'rose',pal:['#bfe9ff','#8ddb76'
     +R(1750,640,320,95,'#a8683a',14,ST)+rng(7,i=>LN(`M${1784+i*42} 650v-${40+(i%2)*26}`,'#3fae56',6)+C(1784+i*42,606-(i%2)*26,16,['#e5484d','#ff8ac0','#fff','#ffd23f'][i%4],S3))+XJ('butterfly',1300,380,60,'bob')+XJ('butterfly',700,300,46,'bob')},
 hotelroof:{name:'Rooftop pool',in:'hotelroom',icon:'floatring',pal:['#8fd3ff','#e6f3f7'],dc:'#25c2b0',wide:2500,
   surfaces:[{id:'floor',x1:0,x2:620,y:735},{id:'water',x1:620,x2:1560,y:748,swim:true},{id:'floor2',x1:1560,x2:6000,y:735},{id:'lounger',x1:260,x2:570,y:650,bed:true},{id:'top',x1:1640,x2:1780,y:330},{id:'wslide',x1:1560,x2:1640,y:330,slide:{x:1500}},{id:'bar',x1:2000,x2:2320,y:560}],
-  hots:[{id:'lights',x:240,y:120,w:2100,h:70,label:'Fairy lights: on or off'},{id:'bar',x:2060,y:380,w:200,h:170,label:'Juice bar: a cool drink'},{id:'sun',x:1100,y:-200,w:180,h:180,label:'Sky: day or night'}],
+  hots:[{id:'lights',x:240,y:120,w:2100,h:70,label:'Fairy lights: on or off'},{id:'bar',x:2060,y:380,w:200,h:170,label:'Juice bar: a cool drink'},{id:'sun',x:1100,y:-200,w:180,h:180,label:'Sky: day or night'},{id:'fire',x:1850,y:600,w:130,h:135,label:'Fireworks box: light the sky'}],
   doors:[{to:'hotelroom',...BACK,label:'Stairs back down to the bedroom'}],
   bg:s=>SKY('rf'+(s.night?1:0),s.night?'#1d2a6b':'#8fd3ff',s.night?'#5a4f9f':'#e3f6ff')+(s.night?rng(40,i=>STAR((i*263)%2500,(i*191)%380-230,i%3?5:9,'#fff3b0'))+C(1190,-110,56,'#fff6e6'):C(1190,-110,62,'#ffd23f')+EL(500,-60,110,30,'#fff')+EL(1900,20,120,32,'#fff'))
     +rng(16,i=>R(i*170,420-(i*67)%170,150,400,s.night?'#2a2a72':['#c9a7ff','#ffb3d5','#9fe8d5','#bfe9ff'][i%4])+rng(6,j=>R(i*170+20+(j%2)*60,440-(i*67)%170+Math.floor(j/2)*50,36,30,s.night?'#ffd23f':'#fff',4,'opacity=".8"')))
@@ -2870,8 +2877,10 @@ hotelroof:{name:'Rooftop pool',in:'hotelroom',icon:'floatring',pal:['#8fd3ff','#
     +R(596,670,988,30,'#ffd23f',14,ST)+R(620,690,940,100,'#4fc9f5')+R(620,690,940,10,'#ffe07a')+rng(12,i=>PA(`M${650+i*78} 676l8 8l-8 10l-8 -10z`,'#fff6e6',S3))+rng(5,i=>LN(`M${700+i*170} 716q22 -10 44 0t44 0`,'#fff',5,'opacity=".7"'))+rng(6,i=>STAR(680+i*160,760,8,'#fff','opacity=".7"'))
     +R(1652,348,116,387,'#ffd23f',8,ST)+rng(8,i=>LN(`M1680 ${390+i*44}H1740`,'#e0a81a',7))+R(1630,330,160,20,'#e0a81a',8,ST)+LN('M1640 330V260H1780V330',INK,8)+LN('M1640 330V260H1780V330','#ffd23f',4)+STAR(1710,236,20,'#ffd23f',S3)
     +LN('M1640 350Q1500 380 1470 560T1400 716',INK,58)+LN('M1640 350Q1500 380 1470 560T1400 716','#ffd23f',50)+LN('M1630 344Q1510 372 1480 548','#fff',8,'opacity=".7"')
-    +R(2010,430,300,305,'#25c2b0',10,ST)+PA('M1980 430L2020 350H2300L2340 430Z','#ffd23f',ST)+rng(4,i=>PA(`M${2020+i*70} 350h35l12 80h-48z`,'#fff6e6','opacity=".9"'))+R(1990,560,340,24,'#fff6e6',10,ST)+T(2160,664,28,'JUICE BAR','#fff6e6')+XJ('juice',2160,490,80),
-  fg:s=>PA('M620 744Q1090 724 1560 744V790H620Z','#6fd0ff','opacity=".5"'),dark:s=>s.night?.22:0},
+    +R(2010,430,300,305,'#25c2b0',10,ST)+PA('M1980 430L2020 350H2300L2340 430Z','#ffd23f',ST)+rng(4,i=>PA(`M${2020+i*70} 350h35l12 80h-48z`,'#fff6e6','opacity=".9"'))+R(1990,560,340,24,'#fff6e6',10,ST)+T(2160,664,28,'JUICE BAR','#fff6e6')+XJ('juice',2160,490,80)
+    +R(1860,660,110,75,'#e5484d',10,ST)+R(1860,676,110,12,'#ffd23f')+rng(3,i=>R(1876+i*32,620,16,44,['#6fd0ff','#ffd23f','#ff5fa2'][i],5,S3)+PA(`M${1876+i*32} 620l8 -16l8 16z`,'#fff6e6',S3))+T(1915,718,18,'BOOM',"#fff6e6")
+    +(s.fw?[[500,-60,'#ff5fa2',90],[900,-140,'#ffd23f',120],[1350,-40,'#6fd0ff',100],[1750,-150,'#5fd068',110],[2150,-70,'#c9a7ff',95],[1150,60,'#ff8a3d',70]].map(([x,y,c,r],j)=>`<g class="flick" style="animation-delay:-${j*.07}s">`+rng(12,i=>LN(`M${x+Math.cos(i*.5236)*r*.3} ${y+Math.sin(i*.5236)*r*.3}L${x+Math.cos(i*.5236)*r} ${y+Math.sin(i*.5236)*r}`,c,6)+C(x+Math.cos(i*.5236)*r,y+Math.sin(i*.5236)*r,5,'#fff'))+STAR(x,y,r*.22,'#fff')+'</g>').join(''):''),
+  fg:s=>PA('M620 744Q1090 724 1560 744V790H620Z','#6fd0ff','opacity=".5"'),dark:s=>s.night&&!s.fw?.22:s.night?.1:0},
 };
 for(const k in W){const sc=W[k];sc.doors=sc.doors||[];sc.doors.forEach(d=>d.hot!==false&&sc.hots.push({id:'door-'+d.to,x:d.x-8,y:d.y-8,w:d.w+16,h:d.h+12,label:d.label,to:d.to}));sc.surfaces.forEach(q=>q.y+=OY);sc.hots.forEach(h=>h.y+=OY);CARD[k]=[sc.pal[0],sc.icon]}
 ['parlour','petshop','hotel','hotelroom','hotelroom2','hotelvip','vipbath','hotelcine','vipcandy','viptower'].forEach(k=>INDOOR[k]=1);
@@ -4379,6 +4388,7 @@ Object.assign(ACT,{'explorers.books':show,'explorers.books2':show,'explorers.big
   'wild.film':()=>cyc('wild','film',4),'wild.sun':()=>flip('wild','night',300)})}
 /* ---------- the beach, under the sea, the pool and the restaurants: what their things do ---------- */
 Object.assign(ACT,{
+  'park.bush':()=>{flip('park','rainbow',500);if(S.st.park.rainbow){tune([523,659,784,1047,1319],110,'sine');fx(1700,OY+330,'A secret rainbow slide!','say')}},
   'beach.dive':()=>through('undersea'),
   'beach.hut':()=>{tune([880,1047],90,'sine');spawn(pick(['icecream','icecream','juice','coconut','watermelon']),2540+Math.random()*160,OY+520)},
   'beach.net':()=>{tone(300,.12,'sine',.1,600);fx(3300,OY+440,'Boing!','say');spawn('ball',3220+Math.random()*160,OY+440)},
@@ -4594,6 +4604,7 @@ Object.assign(ACT,{
   'hotelgarden.coach':()=>{[0,1,2,3].forEach(i=>setTimeout(()=>tone(i%2?500:380,.08,'square',.08),i*170));briefly('hotelgarden','go',1400)},
   'hotelgarden.fountain':()=>flip('hotelgarden','fountain',500),'hotelgarden.lights':()=>flip('hotelgarden','lights',800),
   'hotelgarden.roses':()=>{tone(900,.1,'triangle',.08,1200);spawn(pick(['rose','bouquet','flowers','butterfly'].filter(k=>ITEMS[k])),1780+Math.random()*260,OY+560)},
+  'hotelroof.fire':()=>{const s=S.st.hotelroof;s.night=true;tone(200,.5,'sawtooth',.05,1200);[0,1,2,3,4].forEach(i=>setTimeout(()=>{tone(120+i*30,.25,'sawtooth',.09,60);tone(1500+i*200,.3,'sine',.05,600)},500+i*330));fx(1915,OY+560,'Whoosh!','say');setTimeout(()=>{if(S.cur==='hotelroof')briefly('hotelroof','fw',2600)},450);refresh()},
   'hotelroof.lights':()=>flip('hotelroof','lights',800),'hotelroof.sun':()=>flip('hotelroof','night',300),
   'hotelroof.bar':()=>{tone(500,.2,'sine',.08,700);spawn(pick(['juice','juice','soda','watermelon','icecream','coconut'].filter(k=>ITEMS[k])),2030+Math.random()*260,OY+500)},
   'hotel.piano':()=>{tune([523,659,784,1047,784,659,523,392,523],170,'sine');briefly('hotel','play',1700)},
