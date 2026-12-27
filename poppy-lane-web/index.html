@@ -238,7 +238,6 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
     <div class="tools">
       <button class="pill" id="dress" aria-pressed="false">Dress up</button>
       <button class="pill" id="snd">Sound on</button>
-      <button class="pill" id="tidy">Tidy up</button>
     </div>
   </header>
   <main id="wrap">
@@ -2714,7 +2713,7 @@ function extra17(s){
   ].forEach(a=>{if(ITEMS[a[0]]&&surf(a[1],a[3]))it(...a)});
   s.pack=17;
 }
-/* ---------- the high school, backpacks you can make and fill, and the Pipkins: seven little creatures to find ---------- */
+/* ---------- the high school, backpacks you can make and fill, and the Pipkins: little creatures to find ---------- */
 const CUBDEF=[['#ffe0ee','#ff5fa2','heart'],['#dff7f0','#25c2b0','cloud'],['#ece0ff','#7a4fd6','star'],['#fff3c4','#e0a81a','crown'],['#dff1ff','#3d8bff','rainbow'],['#ffe6d6','#ff8a3d','flower'],['#e6dcff','#5a37b0','moon'],['#fff0f8','#ff8ac0','sparkle']];
 const BPC=['#ff8ac0','#9fe8d5','#c9a7ff','#ffd23f','#6fd0ff','#3a3560'],BPB=['star','heart','flower','moon','bolt','crown'];
 const BPBADGE=(b,c)=>({star:`<path d="M38 50l4 8 9 1-6.5 6 1.6 9-8.1-4.4-8.1 4.4 1.6-9-6.5-6 9-1z" fill="#ffd23f" stroke-width="2"/>`,heart:`<path d="${heart(38,56,1.3)}" fill="#ff5fa2" stroke-width="2"/>`,
@@ -2759,14 +2758,33 @@ Object.assign(ITEMS,{
 const PIPS=[['Bibi','#ffb3d5','highschool','High school: in a backpack'],['Momo','#9fe8d5','cinema','Mall: on a cinema seat'],['Zuzu','#ffd23f','hscafe','High school lunch room: in the snack machine'],['Lulu','#6fd0ff','pool','Swimming pool: on a ring'],
   ['Pogo','#c9a7ff','undersea','Beach, under the sea: by the mermaid treasure chest'],['Tiki','#ffb26b','beach','Beach: in the sandcastle'],['Nini','#b9f0a8','highschool','High school: asleep in the cubbies'],
   ['Coco','#ff9ecb','hotelgarden','Gold Hotel garden: by the rose bed'],['Fifi','#bfe9ff','rink','Ice rink: in the big tree'],['Dodo','#ffe07a','vipcandy','Gold Hotel, VIP candy room: on top of the sweet shelf'],
-  ['Mimi','#d9c9ff','hsart','High school art room: on top of the art supplies'],['Zaza','#9fe8d5','rainforest','Explorers Museum, rainforest room: in the tree house']];
-const PIPA=(i,cx,cy,r,peek,nap)=>{const c=PIPS[i][1],k=r/30,st=`stroke="${INK}" stroke-width="${3/k}"`,
-  top=[`<path d="M-16 -22Q-24 -58 -8 -54Q-2 -40 -6 -24ZM16 -22Q24 -58 8 -54Q2 -40 6 -24Z" fill="${c}" ${st}/>`,`<path d="M-24 -16L-22 -42L-6 -26ZM24 -16L22 -42L6 -26Z" fill="${c}" ${st}/>`,`<path d="M0 -28V-46" fill="none" ${st}/><circle cx="0" cy="-50" r="6" fill="#ff5fa2" ${st}/>`,
+  ['Mimi','#d9c9ff','hsart','High school art room: on top of the art supplies'],['Zaza','#9fe8d5','rainforest','Explorers Museum, rainforest room: in the tree house'],
+  /* the second twelve: they only come out to hide once the first twelve are all found. Saved games remember Pipkins by their place in this list, so only ever add to the end */
+  ['Kiki','#ff8fa3','parlour','Ice cream parlour: behind the big green seat'],['Roro','#c79a6b','library','Library: on top of the tall bookshelf'],['Gigi','#8f8cf0','space','Space room: on the flying saucer'],['Jojo','#ff9f43','jungle','Jungle: in the big bush by the waterfall'],
+  ['Vivi','#dff1ff','penguins','Penguin land: on top of the snowy mountain'],['Bobo','#f3a6e8','castle','Castle: in the high window over the door'],['Cece','#fff0cf','bakery','Bakery: on top of the menu board'],['Yoyo','#ff7a6b','clocktower','Clock tower: on top of the blue umbrella'],
+  ['Wiwi','#5fd6e8','petbird','Pet shop, bird room: on the seed jar'],['Toto','#b6e84f','aclab','Sparkle Academy science lab: behind the board'],['Sisi','#6fcf8a','treehouse','Secret treehouse: on top of the bookshelf'],['Juju','#ffc9a3','hotelroof','Gold Hotel rooftop pool: on top of the juice bar']];
+const PIP1=12;
+/* what each of the second twelve wears: [behind the head, on the face] */
+const PIPB=[
+  st=>[`<path d="M-15 -24L0 -56L15 -24Z" fill="#e7a566" ${st}/><path d="M-9 -36L7 -28M9 -36L-7 -28" fill="none" ${st} stroke-opacity=".5"/><circle cx="-13" cy="-26" r="8" fill="#fff6e6" ${st}/><circle cx="13" cy="-26" r="8" fill="#fff6e6" ${st}/>`,''],
+  st=>[`<path d="M-26 -12Q-34 -46 -20 -46Q-8 -42 -8 -26ZM26 -12Q34 -46 20 -46Q8 -42 8 -26Z" fill="#8b5a36" ${st}/>`,`<circle cx="-10" cy="-5" r="9.5" fill="#fff" fill-opacity=".35" ${st}/><circle cx="10" cy="-5" r="9.5" fill="#fff" fill-opacity=".35" ${st}/>`],
+  st=>[`<path d="M-9 -26Q-12 -42 -22 -46M9 -26Q12 -42 22 -46" fill="none" ${st}/>${[-22,22].map(x=>`<path d="M${x} -57l3 6.500 7 .8-5.200 4.700 1.500 7-6.300-3.500-6.300 3.500 1.500-7-5.200-4.700 7-.8z" fill="#ffd23f" ${st}/>`).join('')}`,`<circle cx="0" cy="-19" r="3" fill="#ffd23f"/><circle cx="-10" cy="-17" r="2" fill="#fff"/><circle cx="10" cy="-17" r="2" fill="#fff"/>`],
+  st=>[`<circle cx="-21" cy="-29" r="11" fill="#ff9f43" ${st}/><circle cx="21" cy="-29" r="11" fill="#ff9f43" ${st}/><circle cx="-21" cy="-29" r="4.500" fill="#fff0cf"/><circle cx="21" cy="-29" r="4.500" fill="#fff0cf"/>`,`<path d="M0 -26V-15M-9 -24L-7 -16M9 -24L7 -16M-26 0H-20M26 0H20" fill="none" ${st}/>`],
+  st=>['',`<path d="M-28 -14Q-26 -46 0 -46Q26 -46 28 -14Z" fill="#3d8bff" ${st}/><rect x="-31" y="-21" width="62" height="10" rx="5" fill="#fff" ${st}/><circle cx="0" cy="-49" r="8" fill="#fff" ${st}/>`],
+  st=>[`<path d="M-20 -22L-25 -50L-10 -38L0 -56L10 -38L25 -50L20 -22Z" fill="#ffd23f" ${st}/><circle cx="0" cy="-36" r="4.500" fill="#ff5fa2" ${st}/>`,''],
+  st=>[`<path d="M-18 -20V-34Q-32 -38 -24 -49Q-16 -56 -8 -51Q0 -60 8 -51Q16 -56 24 -49Q32 -38 18 -34V-20Z" fill="#fff" ${st}/>`,''],
+  st=>[`<rect x="-15" y="-54" width="30" height="32" rx="3" fill="#3a3560" ${st}/><path d="M-15 -34H15" fill="none" stroke="#ffd23f" stroke-width="6"/><rect x="-25" y="-29" width="50" height="7" rx="3.500" fill="#3a3560" ${st}/>`,`<circle cx="10" cy="-5" r="9.500" fill="none" stroke="#ffd23f" stroke-width="3.500"/>`],
+  st=>[`<path d="M0 -24Q-26 -34 -22 -52Q-8 -48 0 -24Z" fill="#ff5fa2" ${st}/><path d="M0 -24Q26 -34 22 -52Q8 -48 0 -24Z" fill="#c9a7ff" ${st}/><path d="M0 -22Q-10 -42 0 -57Q10 -42 0 -22Z" fill="#ffd23f" ${st}/>`,''],
+  st=>[`<path d="M-15 -22Q-34 -30 -26 -48Q-16 -40 -12 -46Q-4 -58 2 -42Q12 -56 16 -42Q28 -46 27 -32Q24 -24 15 -22Z" fill="#fff" ${st}/>`,`<path d="M-27 -20H27" fill="none" ${st}/><circle cx="-10" cy="-20" r="7.500" fill="#6fd0ff" ${st}/><circle cx="10" cy="-20" r="7.500" fill="#6fd0ff" ${st}/>`],
+  st=>[`<path d="M-11 -24Q-14 -40 -20 -54M-15 -40L-28 -44M11 -24Q14 -40 20 -54M15 -40L28 -44" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M-11 -24Q-14 -40 -20 -54M-15 -40L-28 -44M11 -24Q14 -40 20 -54M15 -40L28 -44" fill="none" stroke="#c98845" stroke-width="4" stroke-linecap="round"/><path d="M0 -26Q-12 -36 0 -48Q12 -36 0 -26Z" fill="#ff8a3d" ${st}/>`,''],
+  st=>[`<path d="M-20 -22Q-20 -48 0 -48Q20 -48 20 -22Z" fill="#fff3b0" ${st}/>`,`<ellipse cx="0" cy="-20" rx="36" ry="7" fill="#fff3b0" ${st}/><path d="M-19 -26Q0 -32 19 -26" fill="none" stroke="#ff5fa2" stroke-width="5"/>${[0,72,144,216,288].map(a=>`<circle cx="15" cy="-34" r="4" fill="#fff" stroke="${INK}" stroke-width="1.500" transform="rotate(${a} 15 -29)"/>`).join('')}<circle cx="15" cy="-29" r="3" fill="#ffd23f"/>`]];
+const PIPA=(i,cx,cy,r,peek,nap)=>{const c=PIPS[i][1],k=r/30,st=`stroke="${INK}" stroke-width="${3/k}"`,wear=i>=PIP1?PIPB[i-PIP1](st):null,
+  top=wear?wear[0]:[`<path d="M-16 -22Q-24 -58 -8 -54Q-2 -40 -6 -24ZM16 -22Q24 -58 8 -54Q2 -40 6 -24Z" fill="${c}" ${st}/>`,`<path d="M-24 -16L-22 -42L-6 -26ZM24 -16L22 -42L6 -26Z" fill="${c}" ${st}/>`,`<path d="M0 -28V-46" fill="none" ${st}/><circle cx="0" cy="-50" r="6" fill="#ff5fa2" ${st}/>`,
     `<path d="M0 -28Q-4 -44 -18 -46Q-10 -34 0 -28Q6 -46 20 -44Q10 -32 0 -28Z" fill="#5fd068" ${st}/>`,`<path d="M-4 -28L0 -52L6 -28Z" fill="#fff6e6" ${st}/>`,`<path d="M0 -30L-18 -44V-22ZM0 -30L18 -44V-22Z" fill="#ff5fa2" ${st}/><circle cx="0" cy="-30" r="5" fill="#ff8ac0" ${st}/>`,
     `<path d="M-26 -6Q-46 -24 -40 0Q-34 8 -26 4ZM26 -6Q46 -24 40 0Q34 8 26 4Z" fill="#fff6e6" ${st}/>`][(i*3+(i>6?1:0))%7],
   body=top+rng(10,j=>`<circle cx="${(27*Math.cos(j*.628)).toFixed(1)}" cy="${(27*Math.sin(j*.628)).toFixed(1)}" r="9" fill="${c}" ${st}/>`)+`<circle cx="0" cy="0" r="27" fill="${c}"/>`
     +(nap?`<path d="M-15 -4q5 5 10 0M5 -4q5 5 10 0" fill="none" ${st}/>`:`<circle cx="-10" cy="-5" r="5" fill="${INK}"/><circle cx="10" cy="-5" r="5" fill="${INK}"/><circle cx="-8.5" cy="-7" r="1.8" fill="#fff"/><circle cx="11.5" cy="-7" r="1.8" fill="#fff"/>`)
-    +`<path d="M-5 6q5 5 10 0" fill="none" ${st}/><circle cx="-17" cy="6" r="4.5" fill="#ff9ecb"/><circle cx="17" cy="6" r="4.5" fill="#ff9ecb"/>`;
+    +`<path d="M-5 6q5 5 10 0" fill="none" ${st}/><circle cx="-17" cy="6" r="4.5" fill="#ff9ecb"/><circle cx="17" cy="6" r="4.5" fill="#ff9ecb"/>`+(wear?wear[1]:'');
   return peek?`<svg x="${cx-r*1.7}" y="${cy-r*2}" width="${r*3.4}" height="${r*2.05}" viewBox="-51 -60 102 61.5" overflow="hidden">${body}</svg>`:`<g transform="translate(${cx} ${cy}) scale(${k})">${body}</g>`};
 {
 const XJ=(k,cx,cy,s,cl='')=>{const I=ITEMS[k];if(!I)return '';const q=s/Math.max(I.w,I.h);return `<g class="${cl}" style="transform-box:fill-box;transform-origin:50% 50%"><g transform="translate(${cx-I.w*q/2} ${cy-I.h*q/2}) scale(${q})">${G(I.svg)}</g></g>`};
@@ -4224,28 +4242,6 @@ $('#mapb').addEventListener('click',()=>showMap($('#map').hidden));
 const snd=$('#snd');
 function sndLabel(){snd.textContent=S.sound?'Sound on':'Sound off';snd.setAttribute('aria-pressed',S.sound)}
 snd.addEventListener('click',()=>{S.sound=!S.sound;sndLabel();tone(660,.1);save()});
-let tidyT=0;
-/* Tidy up puts everything back, but friends with a name stay who they are, and special presents go back in the travel bag */
-function tidyKeep(old,me){
-  let n=0;const bag=e=>{S.ents.push(Object.assign(e,{id:'e'+S.nid++,scene:'tray',x:clamp(90+n++*95,60,Math.max(60,VW-60)),y:H-14,surf:null}))};
-  for(const e of old.ents)if(e.t==='char'&&e.pro&&e!==me){
-    const f=S.ents.find(q=>q.id===e.id&&q.t==='char'&&!q.pro);
-    if(f){f.look=e.look;f.pro=e.pro}else bag({t:'char',look:e.look,pro:e.pro});
-  }
-  const got=(old.gift&&old.gift.got||[]).filter(k=>ITEMS[k]);
-  /* the special cake is eaten for good, so it only comes back if it was still there */
-  for(const k of got)if(k!=='gift_cake'||old.ents.some(e=>e.kind===k))bag({t:'item',kind:k});
-  giftClear();
-}
-$('#tidy').addEventListener('click',ev=>{
-  const b=ev.currentTarget;
-  if(!tidyT){b.textContent='Tap again to reset';tidyT=setTimeout(()=>{b.textContent='Tidy up';tidyT=0},3000);return}
-  clearTimeout(tidyT);tidyT=0;b.textContent='Tidy up';
-  const keep={cur:S.cur,sound:S.sound,gift:S.gift};const me=pfAvatar(),old=S;S=Object.assign(fresh(),keep);tidyKeep(old,me);
-  if(me){for(const k of ['on','slot','lying','bounce','swim','anim','drag','eat'])delete me[k];Object.assign(me,{id:'e'+S.nid++,scene:'tray',x:VW*.5,y:H-14,surf:null});S.ents.push(me);P.avatar=me.id;pfSave()}
-  noTwins(S,[P&&P.avatar]);save();
-  sel=null;refresh();if(!panel.hidden)renderPanel();
-});
 
 /* ---------- dress up ---------- */
 const panel=$('#panel');let sel=null;
@@ -4654,9 +4650,6 @@ const landBld=L=>()=>{const Th=THEMES[L.theme]||THEMES.meadow,I=ITEMS[Th.icon],q
 for(const L of S.lands)BLD[L.id]=landBld(L);
 /* tap spots in a land carry their own action */
 $('#hots').addEventListener('click',ev=>{const b=ev.target.closest('[data-hot]');if(!b||performance.now()<noClick)return;const h=SCENES[S.cur].hots.find(q=>S.cur+'.'+q.id===b.dataset.hot);if(h&&h.act)h.act()});
-/* Tidy up starts the game again but keeps the lands themselves */
-const fresh1=fresh;
-fresh=function(){const s=fresh1();if(S&&Array.isArray(S.lands)){s.lands=S.lands;s.nl=S.nl;for(const L of S.lands)s.st[L.id]={}}return s};
 $('#playb').insertAdjacentHTML('afterend','<button class="pill" id="landb">Make a land</button><button class="pill" id="lande" hidden>Change this land</button><button class="pill" id="grownb">Grown-ups</button>');
 $('#grownb').addEventListener('click',()=>pfGate());
 const pfBar1=pfBar;
@@ -5325,23 +5318,29 @@ SPOT.highschool=[40,62];FAR_EXTRA.highschool=['bus','busstop'];
 BLD.highschool=()=>`<rect x="6" y="88" width="88" height="8" rx="2" fill="#dccfb8"/><rect x="10" y="44" width="80" height="46" rx="3" fill="#ffeef6"/><rect x="38" y="26" width="24" height="64" rx="3" fill="#ffd9ec"/><path d="M34 28L50 12L66 28Z" fill="#7a4fd6"/><circle cx="50" cy="38" r="7" fill="#fff6e6" stroke="#2b2350" stroke-width="1.5"/><path d="M50 34v4l3 2" fill="none" stroke="#2b2350" stroke-width="1.5"/>`+[16,26,68,78].map(x=>`<rect x="${x}" y="52" width="7" height="10" rx="1" fill="#bfe9ff"/><rect x="${x}" y="70" width="7" height="10" rx="1" fill="#bfe9ff"/>`).join('')+`<rect x="44" y="68" width="12" height="22" rx="2" fill="#7a4fd6"/><path d="M50 12V4" stroke="#2b2350" stroke-width="2"/><path d="M50 4L60 7L50 10Z" fill="#ff5fa2"/>`;
 /* the Pipkins */
 S.pips=S.pips&&typeof S.pips==='object'?S.pips:{};
-const PIPAT=[['highschool',622,518,24],['cinema',1290,618,24],['hscafe',1898,590,22],['pool',1790,712,22,()=>EL(1790,724,54,16,'#ffd23f',`stroke="${INK}" stroke-width="3"`)+EL(1790,722,26,7,'#4fc9f5')],['undersea',972,676,22],['beach',625,690,22],['highschool',350,590,24],['hotelgarden',2020,640,20],['rink',2236,566,20],['vipcandy',520,300,22],['hsart',1590,180,22],['rainforest',380,348,18]];
+const PIPAT=[['highschool',622,518,24],['cinema',1290,618,24],['hscafe',1898,590,22],['pool',1790,712,22,()=>EL(1790,724,54,16,'#ffd23f',`stroke="${INK}" stroke-width="3"`)+EL(1790,722,26,7,'#4fc9f5')],['undersea',972,676,22],['beach',625,690,22],['highschool',350,590,24],['hotelgarden',2020,640,20],['rink',2236,566,20],['vipcandy',520,300,22],['hsart',1590,180,22],['rainforest',380,348,18],
+  ['parlour',1290,474,24],['library',800,132,24],['space',1275,137,20],['jungle',1150,460,24],['penguins',222,262,24],['castle',800,268,17],['bakery',1090,133,22],['clocktower',260,334,24],['petbird',1450,560,22],['aclab',900,162,22],['treehouse',1834,242,24],['hotelroof',2153,362,24]];
+/* the second twelve hide once the first twelve are found */
+const pipMore=()=>PIPS.every((_,i)=>i>=PIP1||S.pips[i]),pipTot=()=>pipMore()?PIPS.length:PIP1;
 const pipN=()=>PIPS.filter((_,i)=>S.pips[i]).length;
 $('#dress').insertAdjacentHTML('beforebegin','<button class="pill" id="pipb"></button>');
-const pipLabel=()=>{$('#pipb').textContent='Pipkins '+pipN()+'/'+PIPS.length};pipLabel();
+const pipLabel=()=>{$('#pipb').textContent='Pipkins '+pipN()+'/'+pipTot()};pipLabel();
 function findPip(i,x,y){
   if(S.pips[i]){tone(900,.12,'sine',.1,1300);fx(x,OY+y-90,PIPS[i][0]+'!','say');return}
-  S.pips[i]=true;tune([784,988,1175,1568],110,'sine');fx(x,OY+y-100,'You found '+PIPS[i][0]+'!','say');pipLabel();refresh();
-  if(pipN()===PIPS.length)setTimeout(()=>{tune([523,659,784,1047,1319],140);openPips()},1200);
+  S.pips[i]=true;if(pipMore())pipHots();tune([784,988,1175,1568],110,'sine');fx(x,OY+y-100,'You found '+PIPS[i][0]+'!','say');pipLabel();refresh();
+  if(pipN()===PIPS.length||(i<PIP1&&pipMore()))setTimeout(()=>{tune([523,659,784,1047,1319],140);openPips()},1200);
 }
+const pipHot=i=>{const [sc,x,y,r]=PIPAT[i],scn=SCENES[sc];if(scn&&!scn.hots.some(h=>h.id==='pip'+i))scn.hots.push({id:'pip'+i,x:x-r*1.5,y:y-r*2.1+OY,w:r*3,h:r*2.4,label:'Something is hiding here'})};
+const pipHots=()=>PIPAT.forEach((_,i)=>{if(i<PIP1||pipMore())pipHot(i)});
 PIPAT.forEach(([sc,x,y,r,pre],i)=>{const scn=SCENES[sc];if(!scn)return;const bg0=scn.bg;
-  scn.bg=s=>bg0(s)+(pre?pre():'')+(S.pips[i]?PIPA(i,x,y-r*.75,r,false,false)+STAR(x+r*1.1,y-r*1.9,r*.32,'#ffd23f',`stroke="${INK}" stroke-width="2"`):PIPA(i,x,y,r,true,i===6));
-  scn.hots.push({id:'pip'+i,x:x-r*1.5,y:y-r*2.1+OY,w:r*3,h:r*2.4,label:'Something is hiding here'});
+  scn.bg=s=>i>=PIP1&&!pipMore()?bg0(s):bg0(s)+(pre?pre():'')+(S.pips[i]?PIPA(i,x,y-r*.75,r,false,false)+STAR(x+r*1.1,y-r*1.9,r*.32,'#ffd23f',`stroke="${INK}" stroke-width="2"`):PIPA(i,x,y,r,true,i===6));
   ACT[sc+'.pip'+i]=()=>findPip(i,x,y)});
+pipHots();
 function openPips(sel){
-  const m=modal('pipbox',`<h2>Pipkins</h2><p>${pipN()===PIPS.length?'You found every one of them!':'Twelve little friends are hiding. Tap a picture to see where to look, then go and find it.'}</p>
-    <div class="xrow">${PIPS.map((p,i)=>`<button class="xpip" data-i="${i}" aria-label="${S.pips[i]?p[0]:'Not found yet'}"><svg viewBox="-50 -62 100 100">${S.pips[i]?PIPA(i,0,0,30,false,false):`<circle cx="0" cy="-10" r="40" fill="#e9e2d2" stroke="#2b2350" stroke-width="3"/><text x="0" y="8" font-size="50" font-weight="800" text-anchor="middle" fill="#9aa7c7">?</text>`}</svg>${S.pips[i]?p[0]:'???'}</button>`).join('')}</div>
-    ${sel!=null?`<p><b>Look here:</b> ${PIPS[sel][3]}</p>`:''}<div class="grow">${sel!=null?`<button class="pill" data-goto="${PIPS[sel][2]}" data-gi="${sel}">Go there and show me</button>`:''}<button class="pill" data-x="1">Close</button></div>`);
+  const more=pipMore(),look=sel!=null?`<p><b>Look here:</b> ${PIPS[sel][3]}</p>`:'',list=PIPS.map((p,i)=>[p,i]);
+  const m=modal('pipbox',`<h2>Pipkins</h2><p>${pipN()===PIPS.length?'You found every one of them!':more?'You found the first twelve! Now twelve new Pipkins are hiding. Tap a picture to see where to look.':'Twelve little friends are hiding. Tap a picture to see where to look, then go and find it.'}</p>
+    ${more?look:''}<div class="xrow">${(more?list.slice(PIP1).concat(list.slice(0,PIP1)):list.slice(0,PIP1)).map(([p,i])=>`<button class="xpip" data-i="${i}" aria-label="${S.pips[i]?p[0]:'Not found yet'}"><svg viewBox="-50 -62 100 100">${S.pips[i]?PIPA(i,0,0,30,false,false):`<circle cx="0" cy="-10" r="40" fill="#e9e2d2" stroke="#2b2350" stroke-width="3"/><text x="0" y="8" font-size="50" font-weight="800" text-anchor="middle" fill="#9aa7c7">?</text>`}</svg>${S.pips[i]?p[0]:'???'}</button>`).join('')}</div>
+    ${more?'':look}<div class="grow">${sel!=null?`<button class="pill" data-goto="${PIPS[sel][2]}" data-gi="${sel}">Go there and show me</button>`:''}<button class="pill" data-x="1">Close</button></div>`);
   m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;if(t.dataset.i){tone(700,.08,'triangle',.1);openPips(+t.dataset.i)}else if(t.dataset.goto){m.hidden=true;if(!$('#map').hidden)$('#mapb').click();go(t.dataset.goto);const P=PIPAT[+t.dataset.gi];setTimeout(()=>{if(S.cur!==P[0])return;slide(P[1]-VW/2);[0,1,2].forEach(k=>setTimeout(()=>{if(S.cur===P[0]){fx(P[1],OY+P[2]-P[3]*2-70,'Look here! ⬇','say');tone(900+k*150,.12,'sine',.08)}},500+k*1700))},500)}else m.hidden=true};
 }
 $('#pipb').addEventListener('click',()=>openPips());
