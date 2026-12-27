@@ -2721,6 +2721,7 @@ const BPBADGE=(b,c)=>({star:`<path d="M38 50l4 8 9 1-6.5 6 1.6 9-8.1-4.4-8.1 4.4
   moon:`<path d="M44 50a12 12 0 1 0 6 20a10 10 0 0 1 -6 -20z" fill="#fff3b0" stroke-width="2"/>`,bolt:`<path d="M42 48L30 64h8l-4 12 14-18h-8z" fill="#ffd23f" stroke-width="2"/>`,
   crown:`<path d="M26 72L24 54l8 8 6-12 6 12 8-8-2 18z" fill="#ffd23f" stroke-width="2"/>`}[b]);
 BPC.forEach((c,ci)=>BPB.forEach((b,bi)=>{ITEMS['bp'+ci+bi]={w:76,h:88,type:'back',by:-64,pack:1,svg:`<path d="M28 12Q28 3 38 3Q48 3 48 12" fill="none" stroke-width="5"/><path d="M10 32Q10 12 38 12Q66 12 66 32V78Q66 86 58 86H18Q10 86 10 78Z" fill="${c}"/><path d="M16 30Q38 20 60 30" fill="none" stroke="#fff6e6" stroke-width="3" stroke-dasharray="4 4"/><path d="M18 50Q18 44 24 44H52Q58 44 58 50V74Q58 80 52 80H24Q18 80 18 74Z" fill="#fff6e6" fill-opacity=".85"/>${BPBADGE(b,c)}<circle cx="38" cy="34" r="4" fill="#ffd23f" stroke-width="2"/>`}}));
+ITEMS.bpgem={w:88,h:100,type:'back',by:-64,pack:1,svg:`<g transform="scale(1.15)"><path d="M28 12Q28 3 38 3Q48 3 48 12" fill="none" stroke-width="5"/><path d="M10 32Q10 12 38 12Q66 12 66 32V78Q66 86 58 86H18Q10 86 10 78Z" fill="#c9a7ff"/><path d="M10 40Q38 30 66 40" fill="none" stroke="#ffd23f" stroke-width="4"/><path d="M18 52Q18 46 24 46H52Q58 46 58 52V74Q58 80 52 80H24Q18 80 18 74Z" fill="#ff8ac0"/><path d="M38 52l8 8l-8 12l-8 -12z" fill="#6fd0ff" stroke-width="2"/><path d="M22 60l4 4l-4 6l-4 -6zM54 60l4 4l-4 6l-4 -6z" fill="#ffd23f" stroke-width="1.5"/><path d="M38 20l2.4 5 5.4.7-4 3.7 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.7 5.4-.7z" fill="#ffd23f" stroke-width="2"/></g>`};
 ITEMS.backpack.pack=1;ITEMS.pencilcase.pack=1;
 /* a big pencil case that opens, and the small school things that go in it */
 const FCASE=(c,dk,gem)=>`<g transform="translate(4 4)"><path d="M56 34L50 6L68 20L84 2L100 20L118 6L112 34Z" fill="#ffd23f"/><path d="M84 6l6 7l-6 10l-6 -10z" fill="${gem}" stroke-width="2"/><circle cx="50" cy="6" r="4" fill="#fff6fb" stroke-width="2"/><circle cx="118" cy="6" r="4" fill="#fff6fb" stroke-width="2"/><rect x="4" y="30" width="160" height="82" rx="28" fill="${c}"/><path d="M24 62L52 102M52 62L80 102M80 62L108 102M108 62L136 102M136 62L152 86M52 62L24 102M80 62L52 102M108 62L80 102M136 62L108 102M152 78L136 102" stroke="${dk}" stroke-width="2" fill="none" opacity=".7"/><rect x="4" y="30" width="160" height="26" rx="13" fill="${dk}"/><path d="M16 43H150" stroke="#ffd23f" stroke-width="5" stroke-dasharray="7 4" fill="none"/><rect x="142" y="34" width="18" height="18" rx="5" fill="#ffd23f" stroke-width="2"/><path d="M151 52v10" fill="none" stroke-width="2"/><path d="M151 60l7 8l-7 12l-7 -12z" fill="${gem}" stroke-width="2"/>`+[38,66,94,122].map((x,i)=>`<path d="M${x} 76l5 6l-5 8l-5 -8z" fill="${i%2?'#fff6fb':gem}" stroke-width="1.5"/>`).join('')+[18,34,50,66,84,102,118,134,150].map(x=>`<circle cx="${x}" cy="108" r="3" fill="#fff6fb" stroke-width="1.5"/>`).join('')+`<path d="M26 56L8 46V68ZM26 56L44 46V68Z" fill="#ff8ac0" stroke-width="2"/><circle cx="26" cy="56" r="5" fill="#ffd23f" stroke-width="2"/><path d="M130 96l2 4.4 4.8.5-3.6 3.2 1 4.7-4.2-2.4-4.2 2.4 1-4.7-3.6-3.2 4.8-.5z" fill="#ffd23f" stroke-width="1.5"/></g>`;
@@ -2786,6 +2787,9 @@ const PIPA=(i,cx,cy,r,peek,nap)=>{const c=PIPS[i][1],k=r/30,st=`stroke="${INK}" 
     +(nap?`<path d="M-15 -4q5 5 10 0M5 -4q5 5 10 0" fill="none" ${st}/>`:`<circle cx="-10" cy="-5" r="5" fill="${INK}"/><circle cx="10" cy="-5" r="5" fill="${INK}"/><circle cx="-8.5" cy="-7" r="1.8" fill="#fff"/><circle cx="11.5" cy="-7" r="1.8" fill="#fff"/>`)
     +`<path d="M-5 6q5 5 10 0" fill="none" ${st}/><circle cx="-17" cy="6" r="4.5" fill="#ff9ecb"/><circle cx="17" cy="6" r="4.5" fill="#ff9ecb"/>`+(wear?wear[1]:'');
   return peek?`<svg x="${cx-r*1.7}" y="${cy-r*2}" width="${r*3.4}" height="${r*2.05}" viewBox="-51 -60 102 61.5" overflow="hidden">${body}</svg>`:`<g transform="translate(${cx} ${cy}) scale(${k})">${body}</g>`};
+/* a found Pipkin is a thing like any other: pick it up, carry it, give it to a friend or put it in a bag */
+PIPS.forEach((p,i)=>{ITEMS['pipkin'+i]={w:76,h:80,type:'toy',pip:1,svg:`<g stroke="none">${PIPA(i,38,49,25,false,false)}</g>`,
+  act:e=>{const o=e.on&&byId(e.on)||e;animate(e,'jump');tone(900,.12,'sine',.1,1300);fx(o.x,o.y-(e.on?250:110),p[0]+'!','say')}}});
 {
 const XJ=(k,cx,cy,s,cl='')=>{const I=ITEMS[k];if(!I)return '';const q=s/Math.max(I.w,I.h);return `<g class="${cl}" style="transform-box:fill-box;transform-origin:50% 50%"><g transform="translate(${cx-I.w*q/2} ${cy-I.h*q/2}) scale(${q})">${G(I.svg)}</g></g>`};
 const ST=`stroke="${INK}" stroke-width="4"`,S3=`stroke="${INK}" stroke-width="3"`;
@@ -2834,8 +2838,8 @@ highschool:{name:'High school',icon:'bp05',pal:['#ffeef6','#d9b98f'],dc:'#7a4fd6
     /* princess cubbies: eight fluffy cubbies, no two alike, each with gems and a little fluffy statue */
     +SIGN(420,'CUBBIES','#ff5fa2',220)+PA('M330 200L360 160L390 190L420 150L450 190L480 160L510 200Z','#ffd23f',ST)+C(420,150,8,'#ff5fa2',S3)
     +CUBART(s)
-    /* the most beautiful backpack of all, in its own cubby */
-    +`<g transform="translate(576 508) scale(1.22)">${G(`<path d="M28 12Q28 3 38 3Q48 3 48 12" fill="none" stroke-width="5"/><path d="M10 32Q10 12 38 12Q66 12 66 32V78Q66 86 58 86H18Q10 86 10 78Z" fill="#c9a7ff"/><path d="M10 40Q38 30 66 40" fill="none" stroke="#ffd23f" stroke-width="4"/><path d="M18 52Q18 46 24 46H52Q58 46 58 52V74Q58 80 52 80H24Q18 80 18 74Z" fill="#ff8ac0"/><path d="M38 52l8 8l-8 12l-8 -12z" fill="#6fd0ff" stroke-width="2"/><path d="M22 60l4 4l-4 6l-4 -6zM54 60l4 4l-4 6l-4 -6z" fill="#ffd23f" stroke-width="1.5"/><path d="M38 20l2.4 5 5.4.7-4 3.7 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.7 5.4-.7z" fill="#ffd23f" stroke-width="2"/>`)}</g>`+STAR(588,520,9,'#fff',S3)+STAR(668,596,8,'#fff',S3)+STAR(676,530,6,'#ffd23f')
+    /* the most beautiful backpack of all sits in this cubby; it is a real thing (bpgem), so it can be taken out */
+    +STAR(588,520,9,'#fff',S3)+STAR(668,596,8,'#fff',S3)+STAR(676,530,6,'#ffd23f')
     /* backpack maker */
     +SIGN(890,'BACKPACK MAKER','#25c2b0',280)+R(790,330,200,240,'#fff6e6',14,ST)+[0,1,2].map(j=>XJ('bp'+[0,2,4][j]+[1,0,5][j],826+j*64,410,54)).join('')+T(890,500,22,'Tap to make',INK)+T(890,530,22,'your own!','#ff5fa2')
     +LN('M800 626V735M980 626V735','#c98845',14)+R(770,600,240,26,'#e7a566',12,ST)
@@ -5127,7 +5131,7 @@ function takeOut(p,e,i){
 function emptyBag(){
   const gone=new Set(S.ents.filter(e=>e.t==='item'&&e.scene==='tray'&&!e.on&&!e.drag).map(e=>e.id));
   for(let more=true;more;){more=false;for(const e of S.ents)if(!gone.has(e.id)&&e.t==='item'&&(gone.has(e.inPack)||gone.has(e.on))){gone.add(e.id);more=true}}
-  S.ents=S.ents.filter(e=>!gone.has(e.id));renderEnts();save();tone(500,.25,'triangle',.1,160);
+  S.ents=S.ents.filter(e=>!gone.has(e.id));pipBack();renderEnts();save();tone(500,.25,'triangle',.1,160);
 }
 {const b=document.createElement('button');b.id='emptybag';b.className='pill';b.textContent='Empty your travel bag';let t=0;
   b.addEventListener('pointerdown',ev=>ev.stopPropagation());
@@ -5365,7 +5369,7 @@ SPOT.highschool=[40,62];FAR_EXTRA.highschool=['bus','busstop'];
 BLD.highschool=()=>`<rect x="6" y="88" width="88" height="8" rx="2" fill="#dccfb8"/><rect x="10" y="44" width="80" height="46" rx="3" fill="#ffeef6"/><rect x="38" y="26" width="24" height="64" rx="3" fill="#ffd9ec"/><path d="M34 28L50 12L66 28Z" fill="#7a4fd6"/><circle cx="50" cy="38" r="7" fill="#fff6e6" stroke="#2b2350" stroke-width="1.5"/><path d="M50 34v4l3 2" fill="none" stroke="#2b2350" stroke-width="1.5"/>`+[16,26,68,78].map(x=>`<rect x="${x}" y="52" width="7" height="10" rx="1" fill="#bfe9ff"/><rect x="${x}" y="70" width="7" height="10" rx="1" fill="#bfe9ff"/>`).join('')+`<rect x="44" y="68" width="12" height="22" rx="2" fill="#7a4fd6"/><path d="M50 12V4" stroke="#2b2350" stroke-width="2"/><path d="M50 4L60 7L50 10Z" fill="#ff5fa2"/>`;
 /* the Pipkins */
 S.pips=S.pips&&typeof S.pips==='object'?S.pips:{};
-const PIPAT=[['highschool',622,518,24],['cinema',1290,618,24],['hscafe',1898,590,22],['pool',1790,712,22,()=>EL(1790,724,54,16,'#ffd23f',`stroke="${INK}" stroke-width="3"`)+EL(1790,722,26,7,'#4fc9f5')],['undersea',972,676,22],['beach',625,690,22],['highschool',350,590,24],['hotelgarden',2020,640,20],['rink',2236,566,20],['vipcandy',520,300,22],['hsart',1590,180,22],['rainforest',380,348,18],
+const PIPAT=[['highschool',622,506,22,()=>[['#ff8ac0',584],['#6fd0ff',564],['#ffd23f',544],['#5fd068',524],['#c9a7ff',504]].map(([c,y],j)=>R(590+(j%2)*5,y,60,20,c,5,`stroke="${INK}" stroke-width="3"`)).join('')],['cinema',1290,618,24],['hscafe',1898,590,22],['pool',1790,712,22,()=>EL(1790,724,54,16,'#ffd23f',`stroke="${INK}" stroke-width="3"`)+EL(1790,722,26,7,'#4fc9f5')],['undersea',972,676,22],['beach',625,690,22],['highschool',350,590,24],['hotelgarden',2020,640,20],['rink',2236,566,20],['vipcandy',520,300,22],['hsart',1590,180,22],['rainforest',380,348,18],
   ['parlour',1290,474,24],['library',800,132,24],['space',1275,137,20],['jungle',1150,460,24],['penguins',222,262,24],['castle',800,268,17],['bakery',1090,133,22],['clocktower',260,334,24],['petbird',1450,560,22],['aclab',900,162,22],['treehouse',1834,242,24],['hotelroof',2153,362,24]];
 /* the second twelve hide once the first twelve are found */
 const pipMore=()=>PIPS.every((_,i)=>i>=PIP1||S.pips[i]),pipTot=()=>pipMore()?PIPS.length:PIP1;
@@ -5373,22 +5377,35 @@ const pipN=()=>PIPS.filter((_,i)=>S.pips[i]).length;
 $('#dress').insertAdjacentHTML('beforebegin','<button class="pill" id="pipb"></button>');
 const pipLabel=()=>{$('#pipb').textContent='Pipkins '+pipN()+'/'+pipTot()};pipLabel();
 function findPip(i,x,y){
-  if(S.pips[i]){tone(900,.12,'sine',.1,1300);fx(x,OY+y-90,PIPS[i][0]+'!','say');return}
-  S.pips[i]=true;if(pipMore())pipHots();tune([784,988,1175,1568],110,'sine');fx(x,OY+y-100,'You found '+PIPS[i][0]+'!','say');pipLabel();refresh();
+  if(S.pips[i])return;
+  S.pips[i]=true;pipHots();pipBack();tune([784,988,1175,1568],110,'sine');fx(x,OY+y-100,'You found '+PIPS[i][0]+'!','say');pipLabel();refresh();const me=pipEnt(i);if(me)animate(me,'pop');
   if(pipN()===PIPS.length||(i<PIP1&&pipMore()))setTimeout(()=>{tune([523,659,784,1047,1319],140);openPips()},1200);
 }
-const pipHot=i=>{const [sc,x,y,r]=PIPAT[i],scn=SCENES[sc];if(scn&&!scn.hots.some(h=>h.id==='pip'+i))scn.hots.push({id:'pip'+i,x:x-r*1.5,y:y-r*2.1+OY,w:r*3,h:r*2.4,label:'Something is hiding here'})};
-const pipHots=()=>PIPAT.forEach((_,i)=>{if(i<PIP1||pipMore())pipHot(i)});
+/* only the ones still hiding have a tap spot, so a found one never gets in the way of the things around it */
+const pipHots=()=>PIPAT.forEach(([sc,x,y,r],i)=>{const scn=SCENES[sc];if(!scn)return;scn.hots=scn.hots.filter(h=>h.id!=='pip'+i);
+  if(!S.pips[i]&&(i<PIP1||pipMore()))scn.hots.push({id:'pip'+i,x:x-r*1.5,y:y-r*2.1+OY,w:r*3,h:r*2.4,label:'Something is hiding here'})});
+const pipEnt=i=>S.ents.find(e=>e.kind==='pipkin'+i);
+/* every found Pipkin is somewhere in the game: one that is missing (an older saved game, an emptied travel bag, a deleted land) goes back to its hiding spot. The school's fancy backpack is put in once */
+globalThis.pipBack=()=>{
+  PIPAT.forEach(([scene,x,y],i)=>{if(S.pips[i]&&SCENES[scene]&&!pipEnt(i))S.ents.push({id:'e'+S.nid++,t:'item',kind:'pipkin'+i,scene,x,y:y+OY,surf:'pip'+i})});
+  if(!S.gemPack){S.gemPack=1;const q=surf('highschool','cub2');S.ents.push({id:'e'+S.nid++,t:'item',kind:'bpgem',scene:'highschool',x:622,y:q.y,surf:'cub2'})}
+};
+/* where a found Pipkin is now, counting whoever or whatever is carrying it */
+const pipAt=i=>{let e=S.pips[i]&&pipEnt(i);for(let n=0;e&&n<4&&(e.on||e.inPack);n++)e=byId(e.on||e.inPack)||null;return e||null};
+const pipWhere=i=>{const e=pipAt(i);if(!e)return PIPS[i][3];if(e.scene==='tray')return 'in your travel bag';const s=SCENES[e.scene];return s?(s.in&&SCENES[s.in]?SCENES[s.in].name+', ':'')+s.name:PIPS[i][3]};
 PIPAT.forEach(([sc,x,y,r,pre],i)=>{const scn=SCENES[sc];if(!scn)return;const bg0=scn.bg;
-  scn.bg=s=>i>=PIP1&&!pipMore()?bg0(s):bg0(s)+(pre?pre():'')+(S.pips[i]?PIPA(i,x,y-r*.75,r,false,false)+STAR(x+r*1.1,y-r*1.9,r*.32,'#ffd23f',`stroke="${INK}" stroke-width="2"`):PIPA(i,x,y,r,true,i===6));
+  /* a ledge just big enough for this Pipkin, so it can sit in its spot until someone picks it up */
+  scn.surfaces.push({id:'pip'+i,x1:x,x2:x,y:y+OY});
+  scn.bg=s=>i>=PIP1&&!pipMore()?bg0(s):bg0(s)+(pre?pre():'')+(S.pips[i]?'':PIPA(i,x,y,r,true,i===6));
   ACT[sc+'.pip'+i]=()=>findPip(i,x,y)});
-pipHots();
+pipHots();pipBack();
+{const go0=go;go=function(...a){pipBack();return go0(...a)}}
 function openPips(sel){
-  const more=pipMore(),look=sel!=null?`<p><b>Look here:</b> ${PIPS[sel][3]}</p>`:'',list=PIPS.map((p,i)=>[p,i]);
+  const more=pipMore(),look=sel!=null?`<p><b>${S.pips[sel]?PIPS[sel][0]+' is here:':'Look here:'}</b> ${pipWhere(sel)}</p>`:'',list=PIPS.map((p,i)=>[p,i]);
   const m=modal('pipbox',`<h2>Pipkins</h2><p>${pipN()===PIPS.length?'You found every one of them!':more?'You found the first twelve! Now twelve new Pipkins are hiding. Tap a picture to see where to look.':'Twelve little friends are hiding. Tap a picture to see where to look, then go and find it.'}</p>
     ${more?look:''}<div class="xrow">${(more?list.slice(PIP1).concat(list.slice(0,PIP1)):list.slice(0,PIP1)).map(([p,i])=>`<button class="xpip" data-i="${i}" aria-label="${S.pips[i]?p[0]:'Not found yet'}"><svg viewBox="-50 -62 100 100">${S.pips[i]?PIPA(i,0,0,30,false,false):`<circle cx="0" cy="-10" r="40" fill="#e9e2d2" stroke="#2b2350" stroke-width="3"/><text x="0" y="8" font-size="50" font-weight="800" text-anchor="middle" fill="#9aa7c7">?</text>`}</svg>${S.pips[i]?p[0]:'???'}</button>`).join('')}</div>
-    ${more?'':look}<div class="grow">${sel!=null?`<button class="pill" data-goto="${PIPS[sel][2]}" data-gi="${sel}">Go there and show me</button>`:''}<button class="pill" data-x="1">Close</button></div>`);
-  m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;if(t.dataset.i){tone(700,.08,'triangle',.1);openPips(+t.dataset.i)}else if(t.dataset.goto){m.hidden=true;if(!$('#map').hidden)$('#mapb').click();go(t.dataset.goto);const P=PIPAT[+t.dataset.gi];setTimeout(()=>{if(S.cur!==P[0])return;slide(P[1]-VW/2);[0,1,2].forEach(k=>setTimeout(()=>{if(S.cur===P[0]){fx(P[1],OY+P[2]-P[3]*2-70,'Look here! ⬇','say');tone(900+k*150,.12,'sine',.08)}},500+k*1700))},500)}else m.hidden=true};
+    ${more?'':look}<div class="grow">${sel!=null&&(pipAt(sel)||{}).scene!=='tray'?`<button class="pill" data-goto="${(pipAt(sel)||{scene:PIPS[sel][2]}).scene}" data-gi="${sel}">Go there and show me</button>`:''}<button class="pill" data-x="1">Close</button></div>`);
+  m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;if(t.dataset.i){tone(700,.08,'triangle',.1);openPips(+t.dataset.i)}else if(t.dataset.goto){m.hidden=true;if(!$('#map').hidden)$('#mapb').click();go(t.dataset.goto);const gi=+t.dataset.gi,at=pipAt(gi),P=at?[at.scene,at.x,at.y-OY,at.t==='char'?80:20]:PIPAT[gi];setTimeout(()=>{if(S.cur!==P[0])return;slide(P[1]-VW/2);[0,1,2].forEach(k=>setTimeout(()=>{if(S.cur===P[0]){fx(P[1],OY+P[2]-P[3]*2-70,'Look here! ⬇','say');tone(900+k*150,.12,'sine',.08)}},500+k*1700))},500)}else m.hidden=true};
 }
 $('#pipb').addEventListener('click',()=>openPips());
 }
