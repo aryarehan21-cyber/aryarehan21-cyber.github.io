@@ -157,6 +157,9 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 /* screens for a friend's name and birthday and for making a land; they cover the play area like the map does */
 .sheet{position:absolute;inset:0;z-index:22;background:var(--deep);overflow-y:auto;padding:8px 10px 24px;display:flex;flex-direction:column;gap:12px;align-items:center}
 #ed{z-index:24}
+/* the way out of the land maker stays in the corner while the page scrolls */
+#mkExit{position:sticky;top:4px;z-index:2;align-self:flex-start;display:flex;align-items:center;gap:8px;font-size:20px;background:var(--pink);color:#fff;margin-bottom:-56px;flex:none}
+@media (max-width:560px){#mkExit{margin-bottom:-8px}}
 .sheet h2{margin:6px 0 0;font-size:32px;font-weight:800;color:var(--sun);text-wrap:balance;text-align:center;line-height:1.1}
 .sheet h3{margin:8px 0 0;font-size:22px;font-weight:800;color:#fff;text-align:center}
 .sheet .row{justify-content:center}
@@ -281,6 +284,7 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
     </section>
     <section id="hello" hidden aria-label="Profile"></section>
     <section id="mk" class="sheet" hidden aria-label="Make a land">
+      <button class="pill" id="mkExit"><svg viewBox="0 0 24 26" width="24" height="26" aria-hidden="true"><path d="M3 24V3H17V24Z" fill="#ffd23f" stroke="#2b2350" stroke-width="2.5" stroke-linejoin="round"/><circle cx="13" cy="14" r="1.8" fill="#2b2350"/></svg>Exit</button>
       <h2 id="mkH">Make a land</h2>
       <label class="fld">Name <input id="mkN" maxlength="18" autocomplete="off" placeholder="My land"></label>
       <h3>Pick a look</h3>
@@ -4883,7 +4887,7 @@ $('#mk').addEventListener('click',ev=>{
   else return;
   tone(620,.06,'sine',.08,800);markMaker();
 });
-$('#mkX').addEventListener('click',()=>{$('#mk').hidden=true});
+for(const q of ['#mkX','#mkExit'])$(q).addEventListener('click',()=>{$('#mk').hidden=true});
 $('#mkGo').addEventListener('click',()=>{
   const name=plain($('#mkN').value).slice(0,18)||'My land',ground=FLOOR.y+OY;let L=S.lands.find(q=>q.id===mkd.id);
   if(!L){
