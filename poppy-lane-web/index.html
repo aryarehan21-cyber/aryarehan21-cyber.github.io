@@ -3178,9 +3178,14 @@ KINDS=[['living','Living room'],['kitchen','Kitchen'],['bathroom','Bathroom'],['
 const OWNWALL={living:0,kitchen:3,bathroom:1,play:5,girl:0,baby:4,bedroom:2,office:1,empty:7};
 const DEFH={fl:0,roof:0,rooms:['living','kitchen','play','office','girl','baby','bedroom','bathroom'],walls:[]};
 const X0=230,PW=880,UP=262,DOWN=735,END=X0+PW*4,SH='#5a3520';
-/* the house as saved, with anything missing filled in. Houses made before there was an upstairs keep their four rooms downstairs and their wall colour */
-const houseOf=st=>{const s=st||{},r=Array.isArray(s.rooms)?s.rooms:[],old=r.length===4,up=['girl','baby','bedroom','bathroom'];
-  const rooms=DEFH.rooms.map((k,i)=>KINDS.some(q=>q[0]===r[i])?r[i]:old&&i>3?up[i-4]:k),w=Array.isArray(s.walls)?s.walls:[];
+/* the house as saved, with anything missing filled in. A house from before there was an upstairs has its four rooms downstairs and its wall colour.
+   Such a house already had a bedroom and a bathroom, and the new upstairs brought the same two again. So until the player has picked rooms in
+   the new maker (made: 2), a double makes way for a kind the house does not have yet: first in the two places the old house put them by itself,
+   then in the upstairs that was added to it. Rooms the player picked stay, also when they picked the same kind twice. */
+const OLDOWN={2:'bedroom',3:'bathroom'},UPS=['girl','baby','bedroom','bathroom'],SPARE=['play','office','living','kitchen','empty'];
+const houseOf=st=>{const s=st||{},r=Array.isArray(s.rooms)?s.rooms:[],w=Array.isArray(s.walls)?s.walls:[],old=r.length===4;
+  const rooms=DEFH.rooms.map((k,i)=>KINDS.some(q=>q[0]===r[i])?r[i]:old&&i>3?UPS[i-4]:k);
+  if(r.length&&s.made!==2)for(const i of old?[2,3,4,5,6,7]:[2,3])if((i>3||rooms[i]===OLDOWN[i])&&rooms.some((k,j)=>j!==i&&k===rooms[i]))rooms[i]=SPARE.find(k=>!rooms.includes(k))||'empty';
   return {fl:FLOORS[s.fl]?s.fl:0,roof:ROOFS[s.roof]?s.roof:0,rooms,walls:rooms.map((k,i)=>WALLS[w[i]]?w[i]:WALLS[s.wall]?s.wall:OWNWALL[k])}};
 const roomAt=i=>[X0+(i%4)*PW,i<4?DOWN:UP];
 /* soft drawing: no ink lines, a light-to-dark fill and a faint shadow behind each piece */
@@ -3752,6 +3757,7 @@ function farReset(){
   const L=farSide(k,-1,O),Rt=farSide(k,1,O);farSurf=L.ss.concat(Rt.ss);
   farSvg.innerHTML=`<g transform="translate(0 ${OY})">${L.a}${Rt.a}</g>`;
   /* things left further out, or on a ledge that is not there any more, come back onto the ground */
+  if(k==='myhouse')houseDrop();
   const fl=SCENES[k].surfaces[0],ids=new Set(SF(k).map(q=>q.id));
   for(const e of S.ents)if(e.scene===k&&!e.on){
     if(e.x<LX+40||e.x>WR-40){e.x=clamp(e.x,LX+80+Math.random()*200,WR-80-Math.random()*200);e.y=fl.y;e.surf=fl.id;e.lying=false;e.bounce=false;e.swim=false;e.anim=null}
@@ -5129,7 +5135,7 @@ globalThis.openHouse=function(sel=4){
     if(t.dataset.sel){tone(620,.06,'sine',.08,800);openHouse(+t.dataset.sel);return}
     if(t.dataset.k==='wall'){st.walls=Array.from({length:8},(_,i)=>(st.walls||[])[i]??null);st.walls[sel]=+t.dataset.v}
     else if(t.dataset.k)st[t.dataset.k]=+t.dataset.v;
-    else if(t.dataset.rk){st.rooms=h.rooms.slice();st.rooms[sel]=t.dataset.rk;houseDrop()}
+    else if(t.dataset.rk){st.rooms=h.rooms.slice();st.rooms[sel]=t.dataset.rk;st.made=2;houseDrop()}
     else{m.hidden=true;return}
     tone(760,.08,'triangle',.1);refresh();openHouse(sel)};
 };
