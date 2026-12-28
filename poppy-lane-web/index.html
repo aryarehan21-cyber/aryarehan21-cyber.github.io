@@ -3532,7 +3532,8 @@ A.bg=s=>abg(s)+EL(2250,752,460,30,'#ffc7e0')+EL(2250,752,430,20,'none','stroke="
   +PA('M2776 640Q2700 560 2716 500Q2768 530 2776 640ZM2776 640Q2852 560 2836 500Q2784 530 2776 640ZM2776 640Q2744 540 2776 460Q2808 540 2776 640Z','#4fb860',ST)+PA('M2730 636H2822L2810 735H2742Z','#ffd23f',ST)+C(2776,684,13,'#ff5fa2',S3)
   +X0.map((x,i)=>locker(i,s)).join('');
 A.surfaces.push(...X0.flatMap((x,i)=>[{id:'lk'+i+'a',x1:x+14,x2:x+176,y:Y0+150,group:'lk'+i},{id:'lk'+i+'b',x1:x+14,x2:x+176,y:Y0+490,group:'lk'+i}]));
-A.hots.push(...X0.map((x,i)=>({id:'lk'+i,x,y:Y0-10,w:190,h:530,label:TALL[i].n+' locker: open or close'})));
+/* an open door is part of its own locker, so a tap on it shuts that one */
+A.spots=s=>X0.map((x,i)=>({id:'lk'+i,x,y:Y0-10+OY,w:(s||{})['lk'+i]?256:190,h:530,label:TALL[i].n+' locker: open or close'}));
 }
 W.aclockers.doors=[{to:'academy',...ON,label:'Door back to the academy hall'}];
 W.acclass=room4('Classroom','book','CLASSROOM',0,[{id:'board',x:560,y:140,w:680,h:300,label:'Board: a new lesson'}],[{id:'d1',x1:360,x2:620,y:640},{id:'d2',x1:760,x2:1020,y:640},{id:'d3',x1:1160,x2:1420,y:640}],
@@ -3767,10 +3768,12 @@ selem:{name:'Elementary school',icon:'pencil',pal:['#d8f0ff','#e8c79a'],dc:'#e54
 /* 9 middle */
 smiddle:{name:'Middle school',icon:'backpack',pal:['#dff7ee','#c9d3e8'],dc:'#25c2b0',
  surfaces:[{...FLOOR},{id:'lab',x1:740,x2:1340,y:590},{id:'comp',x1:1420,x2:1940,y:600}],
- hots:[{id:'locks',x:50,y:230,w:624,h:505,label:'Lockers: open the next one'},{id:'volcano',x:760,y:-30,w:560,h:360,label:'Science fair: make the volcano pop'},{id:'fizz',x:800,y:430,w:350,h:160,label:'Test tubes: fizz, fizz'},{id:'clubs',x:1420,y:40,w:520,h:300,label:'Clubs: join one'},{id:'screens',x:1450,y:430,w:450,h:140,label:'Computers: something new'}],
+ /* each locker is its own button, and an open door belongs to its own locker, not to the one it hangs over */
+ spots:s=>{const o=MLOCK(s),b=[0,1,2,3,4,5].map(i=>({id:'lock'+i,x:50+i*104-(o[i]?i?46:30:0),y:230+OY,w:104+(o[i]?i?46:30:0),h:505,label:'Locker '+(i+1)+': open or close'}));return b.filter((q,i)=>!o[i]).concat(b.filter((q,i)=>o[i]))},
+ hots:[{id:'volcano',x:760,y:-30,w:560,h:360,label:'Science fair: make the volcano pop'},{id:'fizz',x:800,y:430,w:350,h:160,label:'Test tubes: fizz, fizz'},{id:'clubs',x:1420,y:40,w:520,h:300,label:'Clubs: join one'},{id:'screens',x:1450,y:430,w:450,h:140,label:'Computers: something new'}],
  bg:s=>room('#dff7ee','#c9d3e8','#25c2b0')+TILES('#b7c4e0')+R(0,470,4000,162,'#a8e6d2')+SIGN('MIDDLE SCHOOL','#25c2b0')
   /* lockers */
-  +rng(6,i=>{const x=50+i*104,c=RB[i];return i===(s.lk==null?2:s.lk)?R(x,230,104,505,'#3a3560',6,ST)+R(x+8,360,88,12,'#8a97c4',3)+R(x+8,560,88,12,'#8a97c4',3)+rng(4,j=>R(x+14+j*19,296,16,64,RB[(j+3)%6],3,S3))+XJ(['laptop','teddy','backpack','headphones','cupcake','guitar'][i],x+52,508,80)+XJ(['ball','book','ball','skateboard','duck','note'][i],x+52,690,66)+(i?PA(`M${x} 230l-46 26v452l46 27z`,c,ST)+PA(heart(x-23,440,2.4),'#fff'):PA(`M${x} 230l-30 26v452l30 27z`,c,ST)):R(x,230,104,505,c,6,ST)+[0,1,2].map(j=>LN(`M${x+28} ${268+j*18}H${x+76}`,INK,5)).join('')+C(x+80,480,10,'#fff6e6',S3)+(i%2?STAR(x+52,370,24,'#fff'):PA(heart(x+52,370,3.4),'#fff'))})
+  +rng(6,i=>{const x=50+i*104,c=RB[i];return MLOCK(s)[i]?R(x,230,104,505,'#3a3560',6,ST)+R(x+8,360,88,12,'#8a97c4',3)+R(x+8,560,88,12,'#8a97c4',3)+rng(4,j=>R(x+14+j*19,296,16,64,RB[(j+3)%6],3,S3))+XJ(['laptop','teddy','backpack','headphones','cupcake','guitar'][i],x+52,508,80)+XJ(['ball','book','ball','skateboard','duck','note'][i],x+52,690,66)+(i?PA(`M${x} 230l-46 26v452l46 27z`,c,ST)+PA(heart(x-23,440,2.4),'#fff'):PA(`M${x} 230l-30 26v452l30 27z`,c,ST)):R(x,230,104,505,c,6,ST)+[0,1,2].map(j=>LN(`M${x+28} ${268+j*18}H${x+76}`,INK,5)).join('')+C(x+80,480,10,'#fff6e6',S3)+(i%2?STAR(x+52,370,24,'#fff'):PA(heart(x+52,370,3.4),'#fff'))})
   +R(40,90,640,100,'#fff',12,ST)+T(360,156,44,'GO, TIGERS, GO!','#ff8a3d')
   /* science table */
   +R(760,-30,560,360,'#fff',16,ST)+T(1040,32,38,'SCIENCE FAIR','#3d8bff')+PA('M850 300L950 130L1050 300Z','#a8683a',ST)+PA('M914 192L950 130L986 192q-18 16 -36 0q-18 16 -36 0z','#e5484d',S3)+(s.boom?rng(12,i=>C(950+(i%2?-1:1)*(10+i*9),110-(i*37)%110,14-i%4*2,['#e5484d','#ff8a3d','#ffd23f'][i%3],S3)):'')+C(950,100,18,'#ff8a3d')+C(925,84,12,'#ffd23f')+C(976,82,12,'#ffd23f')+C(1190,200,44,'#ffd23f',S3)+rng(3,i=>EL(1190,200,62+i*24,30+i*14,'none',`stroke="${RB[i+3]}" stroke-width="5"`)+C(1190+(62+i*24)*(i%2?-1:1),200,9+i*2,RB[i],S3))
@@ -4462,6 +4465,8 @@ function follow(d){const r=stage.getBoundingClientRect(),e=d.e;e.x=clamp((d.cx-r
 function closed(e){const q=e.surf&&surf(e.scene,e.surf);return !!(q&&q.group&&!S.st[e.scene][q.group])}
 const visible=e=>!e.gone&&!e.on&&(e.scene===S.cur||e.scene==='tray')&&!closed(e);
 /* a scene's buttons, with the ones that depend on how the player set it up */
+/* which of the middle school's six lockers are open. Older saves had just one open at a time, kept as lk */
+function MLOCK(s){s=s||{};return Array.isArray(s.lks)?[0,1,2,3,4,5].map(i=>!!s.lks[i]):[0,1,2,3,4,5].map(i=>i===(s.lk==null?2:s.lk))}
 const hotsOf=k=>SCENES[k].spots?SCENES[k].spots(S.st[k]).concat(SCENES[k].hots):SCENES[k].hots;
 function renderBG(){
   const sc=SCENES[S.cur],st=S.st[S.cur];
@@ -6381,7 +6386,7 @@ Object.assign(ACT,{
   'selem.window':()=>flip('selem','snow',600),
   'selem.board':()=>{step('selem','lesson',4);tune([659,784],110);refresh()},
   'selem.books':()=>out(['book','storybook','stickerbook','notebook'],1440,600,120),
-  'smiddle.locks':()=>{const s=S.st.smiddle;s.lk=((s.lk==null?2:s.lk)+1)%6;tone(260,.12,'square',.06,520);refresh()},
+  ...Object.fromEntries([0,1,2,3,4,5].map(i=>['smiddle.lock'+i,()=>{const s=S.st.smiddle,o=MLOCK(s);o[i]=!o[i];s.lks=o;tone(o[i]?260:360,.12,'square',.06,o[i]?520:200);refresh()}])),
   'smiddle.volcano':()=>{tone(70,1,'sawtooth',.1,40);briefly('smiddle','boom',1500);say(950,20,'Boom!')},
   'smiddle.fizz':()=>{tone(300,.7,'sine',.1,1200);briefly('smiddle','fizz',1500)},
   'smiddle.clubs':()=>{const n=step('smiddle','club',5);tune([659,880],110);if(n)out([['ball'],['palette','crayons'],['tambourine','guitar'],['book','storybook']][n-1],1700,420);refresh()},
