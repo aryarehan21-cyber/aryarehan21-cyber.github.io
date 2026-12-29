@@ -241,6 +241,9 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.wspin{animation:none}}
 /* on a swing a friend sits: the body drops so the hips rest on the seat and the legs hang down in front of it */
 .anim.swing>*,.anim.swing2>*{translate:0 58px}
+/* the same on a chair, with bent knees (charSVG draws those) */
+.anim.sit>*{translate:0 58px}.anim.sit.big>*{translate:0 83px}
+.foam{position:absolute;pointer-events:none;overflow:visible}
 .rock{animation:rock .8s ease-in-out infinite alternate;transform-origin:0 117px}
 .rockb{animation:rock .8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes rock{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
@@ -548,7 +551,7 @@ const BARE={topK:null,botK:null,shoeK:null,tailTop:null};
 /* a pair of shoes: where the first one ends in the picture, the middle of its ankle, the ground, and how far on the second one is */
 const SHOEAT=k=>/boots$/.test(k)?[41,19,50,38]:/^pk_/.test(k)?[38,16,36,36]:[39.5,12,32,38];
 function charSVG(c,thumb){
-  const L=look(c),face=thumb?'':c.eat?'eat':c.lying?'sleep':c.face||'';
+  const L=look(c),sit=!thumb&&sitting(c),face=thumb?'':c.eat?'eat':c.lying?'sleep':c.face||'';
   const ns='stroke="none"',two=f=>f(-1)+f(1),E=23,EY=-182,dk='#a8324f';
   const sk=`fill="${L.skin}"`,tc=`fill="${L.top}"`,bc=`fill="${L.bot}"`,t2=`fill="${L.top2}"`,hc=`fill="${L.hairC}"`;
   const [hb,hf]=hair(L.hair,L.hairC,L.top2);
@@ -599,6 +602,9 @@ function charSVG(c,thumb){
   const botArt=L.tail?wear(TAILART(L.tail),L.grown?1.2:1.08,40,94,0,1):bK?wear(bK.svg,bK.type==='shorts'?1:1.25,bK.w/2,6,0,-96):'';
   const feet=L.skates?[-1,1].map(d=>wear(ITEMS.skates.svg,.62,27,56,d*11.5,0,d)).join('')
     :sK?(([w,ax,fl,gap])=>[-1,1].map(d=>wear(`<g clip-path="url(#w${d<0?'l':'r'}${w*2})">${sK.svg}</g>`,.85,ax+(d<0?0:gap),fl,d*11.5,-1,d)).join(''))(SHOEAT(L.shoeK)):'';
+  /* sitting: the knees come forward over the edge of the seat and the shins hang down */
+  const lc=L.botS===1||wide?bc:sk,shin=d=>`<rect x="${d*15-lw/2}" y="-56" width="${lw}" height="46" rx="7" ${lc}/>`+(L.botS===4?`<rect x="${d*15-lw/2}" y="-32" width="${lw}" height="22" rx="5" fill="#fff"/>`:''),
+    knee=d=>`<ellipse cx="${d*15}" cy="-54" rx="${lw/2+3.5}" ry="10.5" ${lc}/>`;
   const skirt=L.botS===0&&!low&&!gown?`<path d="M-26 -94L-44 -52Q-22 -43 0 -47Q22 -43 44 -52L26 -94Z" ${bc}/><path d="M-14 -90L-20 -50M0 -90V-49M14 -90L20 -50" fill="none" stroke-width="2" opacity=".35"/>`:'';
   const dress=L.topS===0&&!tK&&!low?`<path d="M-24 -102L-52 -46Q-26 -35 0 -40Q26 -35 52 -46L24 -102Z" ${tc}/><path d="M-49 -53Q-26 -42 0 -47Q26 -42 49 -53" fill="none" stroke="${L.top2}" stroke-width="5"/>`:'';
   const arm=d=>{const t=`transform="translate(${d*(gown?14:tK?20:24)} -132) rotate(${-d*(gown?34:tK?28:24)})"`;
@@ -615,8 +621,9 @@ function charSVG(c,thumb){
   ][L.topS];
   /* a grown-up has a longer body and legs under the same head */
   const HG=x=>L.grown?`<g transform="translate(0 -62)">${x}</g>`:x,BGa=L.grown?'<g transform="scale(1.06 1.43)">':'',BGz=L.grown?'</g>':'';
-  const inner=`<g stroke="${INK}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">${thumb||c.lying?'':`<ellipse cx="0" cy="-5" rx="42" ry="9" fill="${INK}" opacity=".16" stroke="none"/>`}${HG(S3(hb,'g3s')+S3(exB,'g3s'))}${BGa}${L.tail?'':S3(leg(-1)+leg(1),'g3c')}${(L.topS!==0||tK)&&L.botS!==0&&!low&&!gown?S3(`<rect x="-22" y="-100" width="44" height="38" rx="11" ${bc}/>`,'g3w'):''}${L.tail?(low?'':botArt):feet||S3(shoe(-1)+shoe(1),'g3s')}${S3(skirt+dress,'g3w')}<g class="armL">${S3(arm(-1),'g3c')}</g><g class="armR">${S3(arm(1),'g3c')}</g>
-    ${S3(`<rect x="-7" y="-144" width="14" height="14" ${sk}/>`,'g3c')}${tK?S3(`<rect x="${gown&&!low?-9:-20}" y="-138" width="${gown&&!low?18:40}" height="${gown&&!low?36:50}" rx="8" ${sk}/>`,'g3w'):S3(`<rect x="-26" y="-138" width="52" height="${L.topS===0&&!low?40:50}" rx="15" ${tc}/>`,'g3w')}${deco}${topArt}${low?botArt:''}<ellipse cx="0" cy="-135" rx="24" ry="7" fill="${INK}" opacity=".2" stroke="none"/>${BGz}
+  const knees=sit&&!L.tail&&!gown?S3(knee(-1)+knee(1),'g3c'):'';
+  const inner=`<g stroke="${INK}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">${thumb||c.lying||sit?'':`<ellipse cx="0" cy="-5" rx="42" ry="9" fill="${INK}" opacity=".16" stroke="none"/>`}${HG(S3(hb,'g3s')+S3(exB,'g3s'))}${BGa}${L.tail?'':S3(sit?shin(-1)+shin(1):leg(-1)+leg(1),'g3c')}${(L.topS!==0||tK)&&L.botS!==0&&!low&&!gown?S3(`<rect x="-22" y="-100" width="44" height="38" rx="11" ${bc}/>`,'g3w'):''}${L.tail?(low?'':botArt):feet||S3(shoe(-1)+shoe(1),'g3s')}${S3(skirt+dress,'g3w')}${low?'':knees}<g class="armL">${S3(arm(-1),'g3c')}</g><g class="armR">${S3(arm(1),'g3c')}</g>
+    ${S3(`<rect x="-7" y="-144" width="14" height="14" ${sk}/>`,'g3c')}${tK?S3(`<rect x="${gown&&!low?-9:-20}" y="-138" width="${gown&&!low?18:40}" height="${gown&&!low?36:50}" rx="8" ${sk}/>`,'g3w'):S3(`<rect x="-26" y="-138" width="52" height="${L.topS===0&&!low?40:50}" rx="15" ${tc}/>`,'g3w')}${deco}${topArt}${low?botArt+knees:''}<ellipse cx="0" cy="-135" rx="24" ry="7" fill="${INK}" opacity=".2" stroke="none"/>${BGz}
     ${HG(S3(ears,'g3k')+S3(headS,'g3k')+cheeks+brows+eyes+nose+mouth+S3(hf,'g3s')+S3(exF,'g3s'))}</g>`;
   if(thumb==='head')return `<svg viewBox="-78 ${L.grown?-348:-286} 156 156" width="54" height="54">${inner}</svg>`;
   if(thumb)return `<svg viewBox="-95 ${L.grown?-370:-300} 190 ${L.grown?370:300}" width="118" height="186">${inner}</svg>`;
@@ -1562,7 +1569,7 @@ function sceneW(k){
 }
 function extSurf(k){
   const a=[],W=SCENES[k].was||sceneW(k),wide=W>1900;
-  if(SCENES[k].tops)a.push(...SCENES[k].tops((S&&S.st||{})[k]).map(q=>({...q,y:q.y+OY})));
+  if(SCENES[k].tops)a.push(...SCENES[k].tops((S&&S.st||{})[k]).map(q=>({...q,y:q.y+OY,...(q.tub?{tub:q.tub+OY,cut:q.cut+OY}:q.chute?{chute:q.chute.map(([a,b])=>[a,b+OY])}:{})})));
   if(INDOOR[k]&&!SCENES[k].noLoft){a.push({id:'loft',x1:70,x2:W-70,y:OY+22});if(wide&&!SCENES[k].far)a.push({id:'x1',x1:1670,x2:W-70,y:OY+300},{id:'x2',x1:1670,x2:W-70,y:OY+470},{id:'x3',x1:1720,x2:W-130,y:OY+640})}
   if(k==='park'){a.push({id:'cloud1',x1:545,x2:715,y:OY+112},{id:'cloud2',x1:1055,x2:1185,y:OY+176});if(wide)a.push({id:'x1',x1:1670,x2:W-70,y:OY+630})}
   if((k==='playground'||k==='castle')&&wide)a.push({id:'x1',x1:1670,x2:W-70,y:OY+630});
@@ -3573,15 +3580,15 @@ const ART=Object.fromEntries(Object.entries(PARTS).map(([k,P])=>[k,(x,y,on)=>Obj
 const PINFO={
   living:{window:['Window','wall','b',128,372,344,306,,['curtain']],pic:['Picture','wall','w',722,350,110,130],rug:['Rug','rug','r',40,0,520,44],sofa:['Sofa','sit','f',62,195,476,195,['sofa']],lamp:['Tall lamp','small','f',588,345,104,345,,['lamp']],cab:['TV cupboard','keep','f',688,98,184,98,[['on',696,866,98]],['cab']],tv:['Television','small','s',700,208,160,110,,['tv']]},
   kitchen:{wall:['Tiles','wall','b',70,215,500,46],cupl:['Cupboard','cook','w',70,385,130,150,,['cupl']],cupr:['Cupboard','cook','w',440,385,130,150,,['cupr']],window:['Window','wall','b',224,384,192,174,,['pane']],counter:['Kitchen','cook','f',58,254,524,254,['counter','counter2'],['low','low2','oven','tap']],pot:['Pot','cook','s',228,238,82,56],fruit:['Fruit','cook','s',480,234,84,52],fridge:['Fridge','cook','f',620,350,165,350,,['freezer','fridge']],bread:['Bread box','cook','s',82,230,118,46,,['bread']],yum:['Poster','wall','w',785,371,78,94],berry:['Poster','wall','w',785,267,78,94]},
-  bathroom:{tiles:['Tiles','wall','b',14,190,852,146],window:['Window','wall','b',226,369,178,137,,['pane']],rug:['Rug','rug','r',60,0,440,44],bath:['Bath','cook','f',68,350,448,350,,['shower']],cab:['Cupboard','cook','w',412,356,146,130,,['cab']],towels:['Towels','wall','w',772,326,94,118],mirror:['Mirror','wall','w',606,358,140,176],sink:['Sink','cook','f',574,215,207,215,['sink'],['drawer','tap']],plant:['Plant','small','s',774,94,104,94]},
+  bathroom:{tiles:['Tiles','wall','b',14,190,852,146],window:['Window','wall','b',226,369,178,137,,['pane']],rug:['Rug','rug','r',60,0,440,44],bath:['Bath','cook','f',68,350,448,350,['tub'],['shower']],cab:['Cupboard','cook','w',412,356,146,130,,['cab']],towels:['Towels','wall','w',772,326,94,118],mirror:['Mirror','wall','w',606,358,140,176],sink:['Sink','cook','f',574,215,207,215,['sink'],['drawer','tap']],plant:['Plant','small','s',774,94,104,94]},
   play:{robot:['Poster','wall','w',590,380,86,100],castle:['Poster','wall','w',678,380,86,100],dragon:['Poster','wall','w',766,380,86,100],lights:['Lights','wall','w',72,388,456,46],rug:['Rug','rug','r',180,0,480,44],shelf:['Toy shelf','keep','f',55,300,280,300,['shelf'],['bin1','bin2','bin3']],slide:['Slide','sit','f',490,277,350,277,['slide'],['slide']],trunk:['Trunk','keep','f',342,92,150,92,['trunk'],['dress']],blocks:['Blocks','small','s',660,86,88,86]},
-  girl:{lights:['Lights','wall','w',250,388,176,46],rug:['Rug','rug','r',180,0,500,44],bed:['Princess bed','sit','f',44,400,390,400,['bed','cub1','bench'],['under','hair','fairy']],vanity:['Makeup table','keep','f',440,156,238,156,['vanity'],['makeup','jewels']],mirror:['Light mirror','small','s',495,390,128,234],makeup:['Makeup','small','s',446,222,52,66],jewels:['Jewelry','small','s',624,218,54,66],stool:['Stool','sit','f',516,62,86,62,[['on',520,598,62]]],butterfly:['Poster','wall','w',428,378,68,84],unicorn:['Poster','wall','w',624,378,68,84],tiara:['Poster','wall','w',246,182,78,92],closet:['Closet','keep','f',684,340,188,340,,['closet']]},
+  girl:{lights:['Lights','wall','w',250,388,176,46],rug:['Rug','rug','r',180,0,500,44],bed:['Princess bed','sit','f',44,400,390,400,['bed','cub1','bench'],['under','hair','fairy']],vanity:['Makeup table','keep','f',440,156,238,156,['vanity'],['makeup','jewels']],mirror:['Light mirror','small','s',495,390,128,234],makeup:['Makeup','small','s',446,222,52,66],jewels:['Jewelry','small','s',624,218,54,66],stool:['Stool','sit','f',516,62,86,62,['stool']],butterfly:['Poster','wall','w',428,378,68,84],unicorn:['Poster','wall','w',624,378,68,84],tiara:['Poster','wall','w',246,182,78,92],closet:['Closet','keep','f',684,340,188,340,,['closet']]},
   baby:{window:['Window','wall','b',378,370,274,256,,['curtain']],rug:['Rug','rug','r',180,0,500,44],mobile:['Baby music','wall','w',138,408,180,112,,['mobile']],cot:['Baby bed','sit','f',64,216,316,216,['cot']],chest:['Drawers','keep','f',554,178,242,178,['chest'],['chest']],lamp:['Lamp','small','s',722,246,68,90,,['lamp']],trunk:['Toy trunk','keep','f',392,92,154,92,['trunk'],['toys']],rocket:['Poster','wall','w',634,380,74,88],elephant:['Poster','wall','w',708,380,74,88],car:['Poster','wall','w',782,380,74,88],blocks:['Blocks','small','s',822,76,36,76]},
   bedroom:{pic:['Picture','wall','w',150,372,96,112],pic2:['Picture','wall','w',282,372,96,112],window:['Window','wall','b',468,370,234,256,,['curtain']],rug:['Rug','rug','r',50,0,600,44],bed:['Big bed','sit','f',44,222,452,222,['bed'],['mom','dad']],side:['Little drawers','keep','f',510,112,112,112,[['on',516,616,112]],['drawer']],lamp:['Lamp','small','s',532,200,68,88,,['lamp']],ward:['Wardrobe','keep','f',640,342,224,342,,['ward']]},
-  office:{window:['Window','wall','b',238,379,314,200,,['curtain']],map:['Map','wall','w',578,376,130,104],clock:['Clock','wall','w',738,366,84,84],rug:['Rug','rug','r',180,0,540,44],shelf:['Bookshelf','keep','f',56,336,176,336,['shelf'],['boxes']],desk:['Desk','keep','f',284,148,356,148,['desk'],['drawer']],screen:['Computer','small','s',392,252,156,104,,['screen']],lamp:['Lamp','small','s',298,238,68,88,,['lamp']],mug:['Mug','small','s',574,182,42,34],chair:['Desk chair','sit','f',456,172,120,172],files:['Drawers','keep','f',686,180,152,180,['files'],['files']],plant:['Little plant','small','s',758,256,84,76]},
+  office:{window:['Window','wall','b',238,379,314,200,,['curtain']],map:['Map','wall','w',578,376,130,104],clock:['Clock','wall','w',738,366,84,84],rug:['Rug','rug','r',180,0,540,44],shelf:['Bookshelf','keep','f',56,336,176,336,['shelf'],['boxes']],desk:['Desk','keep','f',284,148,356,148,['desk'],['drawer']],screen:['Computer','small','s',392,252,156,104,,['screen']],lamp:['Lamp','small','s',298,238,68,88,,['lamp']],mug:['Mug','small','s',574,182,42,34],chair:['Desk chair','sit','f',456,172,120,172,['chair']],files:['Drawers','keep','f',686,180,152,180,['files'],['files']],plant:['Little plant','small','s',758,256,84,76]},
   empty:{window:['Big window','wall','b',268,368,334,326,,['curtain']]},
-  girly:{canopy:['Canopy bed','girly','f',4,408,424,408,[['bed',34,396,118,1]]],bigvanity:['Big vanity','girly','f',0,374,330,374,[['on',8,322,146]],['vdraw','vdraw2']],starlights:['Fairy lights','girly','w',0,394,304,254,,['stars']],chandelier:['Chandelier','girly','w',6,404,208,160,,['chand']],prettywindow:['Pretty window','girly','b',2,376,346,284,,['drapes']],rack:['Dress rack','girly','f',4,274,252,274],heartsofa:['Heart sofa','girly','f',6,232,308,232,[['sofa',44,276,84]]],dollhouse:['Dollhouse','girly','f',0,278,220,278],heartmirror:['Heart mirror','girly','w',8,332,148,144],garland:['Heart string','girly','w',-14,376,448,58],bow:['Big bow','girly','w',4,356,172,158],butterflies:['Butterflies','girly','w',0,352,282,126],heartshelf:['Heart shelf','girly','w',0,250,240,46,[['on',8,232,250]]],frilllamp:['Frilly lamp','girly','f',0,354,132,354,,['glow']],pouf:['Pouf','girly','f',6,84,128,84,[['on',18,122,72]]],bunny:['Bunny','girly','s',4,190,104,190],bowrug:['Bow rug','girly','r',0,0,460,44]},
-  more:{cozy:['Cozy bed','sit','f',14,240,368,240,[['bed',30,366,112,1]]],table:['Table','keep','f',0,116,260,116,[['on',8,252,116]]],chair:['Chair','sit','f',2,184,108,184],bean:['Beanbag','sit','f',4,136,152,136],heart:['Heart rug','rug','r',12,0,276,46],teddy:['Teddy','small','s',0,136,90,136],palm:['Big plant','small','s',0,200,208,200],cloud:['Cloud','wall','w',0,392,218,166]}};
+  girly:{canopy:['Canopy bed','girly','f',4,408,424,408,[['bed',34,396,118,1]]],bigvanity:['Big vanity','girly','f',0,374,330,374,[['on',8,322,146]],['vdraw','vdraw2']],starlights:['Fairy lights','girly','w',0,394,304,254,,['stars']],chandelier:['Chandelier','girly','w',6,404,208,160,,['chand']],prettywindow:['Pretty window','girly','b',2,376,346,284,,['drapes']],rack:['Dress rack','girly','f',4,274,252,274],heartsofa:['Heart sofa','girly','f',6,232,308,232,[['sofa',44,276,84,{sit:1}]]],dollhouse:['Dollhouse','girly','f',0,278,220,278],heartmirror:['Heart mirror','girly','w',8,332,148,144],garland:['Heart string','girly','w',-14,376,448,58],bow:['Big bow','girly','w',4,356,172,158],butterflies:['Butterflies','girly','w',0,352,282,126],heartshelf:['Heart shelf','girly','w',0,250,240,46,[['on',8,232,250]]],frilllamp:['Frilly lamp','girly','f',0,354,132,354,,['glow']],pouf:['Pouf','girly','f',6,84,128,84,[['on',18,122,72,{sit:1}]]],bunny:['Bunny','girly','s',4,190,104,190],bowrug:['Bow rug','girly','r',0,0,460,44]},
+  more:{cozy:['Cozy bed','sit','f',14,240,368,240,[['bed',30,366,112,1]]],table:['Table','keep','f',0,116,260,116,[['on',8,252,116]]],chair:['Chair','sit','f',2,184,108,184,[['on',8,104,74,{sit:1}]]],bean:['Beanbag','sit','f',4,136,152,136,[['on',24,136,66,{sit:1}]]],heart:['Heart rug','rug','r',12,0,276,46],teddy:['Teddy','small','s',0,136,90,136],palm:['Big plant','small','s',0,200,208,200],cloud:['Cloud','wall','w',0,392,218,166]}};
 const partOf=q=>{const [k,n]=String(q&&q.k).split('/');return PINFO[k]&&PINFO[k][n]};
 /* where a point of a piece, measured from the edge and the floor of the room it was drawn for, is in the player's room */
 const spotOf=q=>{const I=partOf(q),cx=I[3]+I[5]/2,b=I[4]-I[6],f=q.f?-1:1;return {cx,b,X:v=>q.x+q.s*f*(v-cx),Y:v=>q.y+q.s*(v-b),span:(a,c)=>f<0?[q.x-q.s*(c-cx),q.x-q.s*(a-cx)]:[q.x+q.s*(a-cx),q.x+q.s*(c-cx)]}};
@@ -3589,7 +3596,7 @@ const spotOf=q=>{const I=partOf(q),cx=I[3]+I[5]/2,b=I[4]-I[6],f=q.f?-1:1;return 
 const piecesOf=k=>Object.entries(PINFO[k]).map(([n,I],j)=>({i:'q'+j,k:k+'/'+n,x:I[3]+I[5]/2,y:I[4]-I[6],s:1}));
 const tidyPieces=L=>(Array.isArray(L)?L:[]).filter(q=>partOf(q)&&isFinite(q.x)&&isFinite(q.y)&&typeof q.i==='string').slice(0,60).map(q=>({...q,s:Math.min(1.5,Math.max(.5,+q.s||1))}));
 /* where things can be put in each kind of room: x from the room's left edge, height above its floor */
-const TOPS={living:[['sofa',120,480,82]],kitchen:[['counter',62,200,182],['counter2',330,572,182]],bathroom:[['sink',584,770,150]],play:[['shelf',60,330,300],['slide',505,590,196],['trunk',354,480,92]],girl:[['bed',84,408,238,1],['cub1',80,180,94],['bench',200,352,78],['vanity',442,676,156]],baby:[['cot',80,364,110,1],['chest',566,730,158],['trunk',404,534,92]],bedroom:[['bed',100,480,110,1]],office:[['desk',296,626,148],['shelf',62,226,336],['files',692,776,180]],empty:[]};
+const TOPS={living:[['sofa',120,480,82,{sit:1}]],kitchen:[['counter',62,200,182],['counter2',330,572,182]],bathroom:[['sink',584,770,150],['tub',120,470,56,{tub:140}]],play:[['shelf',60,330,300],['slide',505,590,196,{chute:[[575,196],[630,180],[675,130],[715,70],[760,30],[800,0]]}],['trunk',354,480,92]],girl:[['bed',84,408,238,1],['cub1',80,180,94],['bench',200,352,78,{sit:1}],['vanity',442,676,156],['stool',520,598,62,{sit:1}]],baby:[['cot',80,364,110,1],['chest',566,730,158],['trunk',404,534,92]],bedroom:[['bed',100,480,110,1]],office:[['chair',462,570,82,{sit:1}],['desk',296,626,148],['shelf',62,226,336],['files',692,776,180]],empty:[]};
 /* what opens or switches on when tapped, in each kind of room. x is from the room's left edge and y is up from its floor to the top of the thing.
    box: doors with shelves (heights above the thing's bottom edge); pull: a drawer; the rest just switch. in: what waits inside the first time. */
 const OPENS={
@@ -3613,7 +3620,7 @@ const slot=(i,k,id)=>'o'+i+k+id;
 const ledges=o=>o.ledge||(o.t==='pull'?[o.h>70?34:26]:[]);
 /* the places to put things and the things that open in one room: the usual ones of its kind, or those of the pieces the player put there */
 const keyOf=(i,h)=>h.own[i]?'own':h.rooms[i];
-const topsIn=(i,h)=>h.own[i]?[].concat(...h.own[i].map(q=>{const k=q.k.split('/')[0],p=spotOf(q);return (partOf(q)[7]||[]).map(t=>typeof t==='string'?TOPS[k].find(o=>o[0]===t):t).map(([id,a,b,ht,bed])=>[q.i+id,...p.span(a,b),p.Y(ht),bed])})):TOPS[h.rooms[i]];
+const topsIn=(i,h)=>h.own[i]?[].concat(...h.own[i].map(q=>{const k=q.k.split('/')[0],p=spotOf(q);return (partOf(q)[7]||[]).map(t=>typeof t==='string'?TOPS[k].find(o=>o[0]===t):t).map(([id,a,b,ht,bed])=>[q.i+id,...p.span(a,b),p.Y(ht),bed&&bed.tub?{tub:p.Y(bed.tub)}:bed&&bed.chute?{chute:bed.chute.map(([a,b])=>[p.X(a),p.Y(b)])}:bed])})):TOPS[h.rooms[i]];
 const opensOf=q=>{const k=q.k.split('/')[0];return (partOf(q)[8]||[]).map(id=>OPENS[k].find(o=>o.id===id))};
 const opensIn=(i,h)=>h.own[i]?[].concat(...h.own[i].map(q=>{const p=spotOf(q);return opensOf(q).map(o=>({...o,id:q.i+o.id,x:p.span(o.x,o.x+o.w)[0],y:p.Y(o.y),w:o.w*q.s,h:o.h*q.s,ledge:ledges(o).map(l=>l*q.s),at:(a,b)=>[p.X(a),p.Y(b)]}))})):OPENS[h.rooms[i]];
 /* one piece where the player put it, in its own colour or the room's, with its doors open if they are */
@@ -3638,6 +3645,7 @@ const inOpen=(i,h)=>{const [x,y]=roomAt(i),k=keyOf(i,h);return [].concat(...open
 const houseSpots=st=>[].concat(...houseOf(st).rooms.map((_,i,R)=>{const h=houseOf(st),k=keyOf(i,h),[x,y]=roomAt(i);return opensIn(i,h).map(o=>{const g=slot(i,k,o.id),d=st[g]&&o.t==='box'?30:0;return {id:g,x:x+o.x-(o.one?0:d),y:y-o.y+OY,w:o.w+(o.one?d:d*2),h:o.h,label:o.say,act:()=>houseTap(i,k,o)}})}),(({x,w})=>[{id:'ballights',x:x+262,y:-30+OY,w:w-262,h:90,label:'Balcony lights',act:()=>{const q=S.st.myhouse;q.ballights=!q.ballights;tone(q.ballights?420:820,.12,'triangle',.1);refresh()}}])(balAt(houseOf(st).rooms.length)),houseOf(st).rooms.length<MAXROOMS?(([x,y])=>[{id:'add',x,y:y+OY,w:240,h:250,label:'Add a room',act:houseAdd}])(addAt(houseOf(st).rooms.length)):[]);
 /* the things waiting inside come out once for each cupboard, so opening it again and again does not fill the house */
 const houseTap=(i,k,o)=>{const st=S.st.myhouse,g=slot(i,k,o.id),up=surf('myhouse','r'+i+k+o.id),[rx,ry]=roomAt(i),P=o.at&&o.t==='slide'?(a,b)=>{const q=o.at(a,b);return [rx+q[0],ry-q[1]+OY]}:(a,b)=>[rx+a,ry-b+OY];
+  if(o.t==='slide'&&up&&up.chute){if(!slideTap(up,[up.id]))fx(...P(548,230),'Put a friend up here!','say');return}
   if(o.t==='slide'){const fl=isUp(i)?'up':'floor',down=S.ents.filter(e=>e.scene==='myhouse'&&e.surf===up.id&&!e.on&&!e.drag);
     if(!down.length){tone(420,.15,'sine',.08,620);fx(...P(548,230),'Put a friend up here!','say');return}
     down.forEach((e,n)=>{const a=[e.x,e.y];Object.assign(e,{x:clamp(P(800-n*30,0)[0],rx+60,rx+PW-60),y:ry+OY,surf:fl,lying:false,bounce:false,anim:null});place(e);const q=nodes.get(e.id);
@@ -3665,8 +3673,8 @@ const balcony=(n,s)=>{const {x,w,open}=balAt(n),y=UP,E=x+w,on=!s.ballights,FL=['
     +GR(x+160,y+2,105)+[[78],[232]].map(([a])=>R(x+a,y-52,12,52,U('white'),4)).join('')+B(x+66,y-128,190,18,U('white'),8)+rng(6,i=>R(x+80+i*31,y-112,10,50,U('white'),3))+B(x+62,y-62,198,18,U('white'),7)+B(x+72,y-78,180,20,U('pink'),9)+B(x+78,y-120,50,46,U('lilac'),14)+B(x+194,y-120,50,46,U('sun'),14)
     +GR(x+300,y+2,40)+R(x+295,y-70,11,68,U('white'),4)+EL(x+300,y-3,28,6,'#e4dcd1')+B(x+262,y-82,78,14,'#fffaf2',7)
     +plant(E-56,y,.75)+B(E-10,84,22,196,U('white'),6)+C(E+1,78,14,U('sun'))+(open?'':beam(x,300,w+14,24))};
-const balTops=n=>{const {x}=balAt(n);return [{id:'balbench',x1:x+72,x2:x+250,y:UP-76},{id:'baltable',x1:x+264,x2:x+338,y:UP-82}]};
-const houseTops=st=>[{id:'up',x1:X0,x2:(b=>b.x+b.w)(balAt(houseOf(st).rooms.length)),y:UP}].concat(balTops(houseOf(st).rooms.length),...houseOf(st).rooms.map((_,i)=>{const h=houseOf(st),k=keyOf(i,h),[x,y]=roomAt(i);return topsIn(i,h).map(([id,a,b,h,bed])=>({id:'r'+i+k+id,x1:x+a,x2:x+b,y:y-h,...(bed?{bed:true}:{})})).concat(inOpen(i,h))}));
+const balTops=n=>{const {x}=balAt(n);return [{id:'balbench',x1:x+72,x2:x+250,y:UP-76,sit:true},{id:'baltable',x1:x+264,x2:x+338,y:UP-82}]};
+const houseTops=st=>[{id:'up',x1:X0,x2:(b=>b.x+b.w)(balAt(houseOf(st).rooms.length)),y:UP}].concat(balTops(houseOf(st).rooms.length),...houseOf(st).rooms.map((_,i)=>{const h=houseOf(st),k=keyOf(i,h),[x,y]=roomAt(i);return topsIn(i,h).map(([id,a,b,h,bed])=>({id:'r'+i+k+id,x1:x+a,x2:x+b,y:y-h,...(!bed?{}:bed.sit?{sit:true}:bed.tub?{swim:true,tub:y-bed.tub,cut:y-bed.tub,lift:bed.tub-h}:bed.chute?{chute:bed.chute.map(([a,b])=>[x+a,y-b])}:{bed:true})})).concat(inOpen(i,h))}));
 const shell=(i,k,wall,fl)=>{const [x,y]=roomAt(i),top=isUp(i)?-151:322,back=y-44,front=isUp(i)?300:790,dark=wall===WALLS[6];
   return R(x,top,PW,back-top,wall)+rng(15,j=>R(x+j*60,top,30,back-top,'#fff',0,`opacity="${dark?.04:.2}"`))+R(x,top,PW,54,U('top'))+R(x,back-26,PW,28,'#fffaf2')
     +R(x,back,PW,front-back,fl)+(k==='bathroom'?R(x,back,PW,front-back,'#fff',0,'opacity=".45"')+rng(12,j=>PA(`M${x+j*74} ${back}h37l-6 ${(front-back)/2}h-37Z`,'#fff','opacity=".34"')+PA(`M${x+j*74+31} ${back+(front-back)/2}h37l-6 ${(front-back)/2}h-37Z`,'#fff','opacity=".34"'))
@@ -5064,7 +5072,7 @@ for(const k in OPENS){const sc=SCENES[k],bg0=sc.bg;
 let S;
 /* lands the player made are places too, so they are set up before the saved game is checked */
 try{const j0=JSON.parse(localStorage.getItem(KEY));if(j0&&Array.isArray(j0.lands))j0.lands.slice(0,6).forEach(L=>{try{if(L&&/^L\d+$/.test(L.id)&&!SCENES[L.id])addLand(L)}catch(e){}})}catch(e){}
-try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1&&Array.isArray(j.ents)&&SCENES[j.cur])S=j}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1&&Array.isArray(j.ents)){if(!SCENES[j.cur])j.cur=fresh().cur;S=j}}catch(e){}
 if(S&&(S.pack||1)<3)S.ents.forEach(e=>{if(e.scene==='tray')e.y=H-14;else e.y+=OY;if(e.home)e.home.y+=OY});
 if(!S)S=fresh();
 if((S.pack||1)<2)extra(S);
@@ -5193,7 +5201,21 @@ if(!S.foundAll){S.foundAll=1;
     if(!near&&S.ents.some(e=>e.kind===q.kind&&(e.home?e.home.scene===q.scene&&Math.abs(e.home.x-q.x)<3:e.scene===q.scene)))continue;
     if(near&&S.ents.some(e=>e.kind===q.kind&&e.scene===q.scene&&Math.abs(e.x-q.x)<3))continue;
     have[q.kind]=(have[q.kind]||0)+1;S.ents.push(Object.assign({},q,{id:'e'+S.nid++}))}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* The game can be open in two tabs. The tab played last wins: a tab that finds a newer save, written by the other one, stops saving and loads
+   the newer save as soon as the player comes back to it. Else it would put its old rooms, friends and things back over the new ones.
+   A tab nobody looks at does not save either, but for the moment right after it is left. */
+let lastSave=null,behind=false,leftAt=0;
+try{lastSave=localStorage.getItem(KEY)}catch(e){}
+function save(){
+  if(behind||document.hidden&&Date.now()-leftAt>3000)return;
+  try{const now=localStorage.getItem(KEY);if(now&&now!==lastSave){behind=true;return}
+    const s=JSON.stringify(S);localStorage.setItem(KEY,s);lastSave=s}catch(e){}}
+const catchUp=ev=>{if(!behind||document.hidden)return;if(ev&&ev.type==='pointerdown'){ev.preventDefault();ev.stopImmediatePropagation()}location.reload()};
+addEventListener('storage',ev=>{if(ev.key===KEY&&ev.newValue&&ev.newValue!==lastSave)behind=true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leftAt=Date.now();else catchUp()});
+addEventListener('focus',()=>catchUp());
+addEventListener('pageshow',ev=>{if(ev.persisted){try{const now=localStorage.getItem(KEY);if(now&&now!==lastSave)behind=true}catch(e){}catchUp()}});
+addEventListener('pointerdown',catchUp,true);
 const byId=id=>S.ents.find(e=>e.id===id);
 
 /* ---------- sound ---------- */
@@ -5260,7 +5282,7 @@ const FP={
   bush:(x,r,c)=>({a:C(x-36,640,34,c||'#5cc46a')+C(x+30,642,30,c||'#5cc46a')+C(x,622,40,c||'#6fd07a')+C(x-14,606,10,'#fff','opacity=".2"')}),
   flowers:(x,r)=>({a:rng(5,i=>{const fx=x-80+i*40+Math.round(r()*14),fy=716+(i%2)*18,c=['#ff5fa2','#ffd23f','#c9a7ff','#ff8a3d','#fff'][Math.floor(r()*5)];
     return LN(`M${fx} ${fy}v-30`,'#4fb860',5)+C(fx,fy-36,11,c)+C(fx,fy-36,4.5,'#ffd23f')})}),
-  bench:(x)=>({a:LN(`M${x-60} 652V700M${x+60} 652V700M${x-60} 600V640M${x+60} 600V640`,'#8a5a3a',10)+R(x-82,594,164,18,'#e7a566',9)+R(x-86,640,172,18,'#e7a566',9),s:{x1:x-74,x2:x+74,y:640}}),
+  bench:(x)=>({a:LN(`M${x-60} 652V700M${x+60} 652V700M${x-60} 600V640M${x+60} 600V640`,'#8a5a3a',10)+R(x-82,594,164,18,'#e7a566',9)+R(x-86,640,172,18,'#e7a566',9),s:{x1:x-74,x2:x+74,y:640,sit:true}}),
   lamp:(x)=>({a:LN(`M${x} 700V470`,'#5a5a7a',10)+LN(`M${x} 476q0 -26 26 -26`,'#5a5a7a',8)+C(x+30,452,20,'#fff3b0')+C(x+30,452,34,'#fff3b0','opacity=".35"')+R(x-16,690,32,18,'#5a5a7a',6)}),
   fence:(x)=>({a:R(x-120,640,240,12,'#fff6e6',5)+R(x-120,606,240,12,'#fff6e6',5)+rng(6,i=>PA(`M${x-112+i*44} 690V596l9 -14l9 14V690Z`,'#fff6e6'))}),
   rock:(x,r,c)=>({a:EL(x,684,76,48,c||'#b9b4c9')+EL(x-20,664,30,12,'#fff','opacity=".25"'),s:{x1:x-56,x2:x+56,y:646}}),
@@ -5318,7 +5340,7 @@ const FS={
       +C(x-110,610,22,INK)+C(x-110,610,8,'#d9dbe6')+C(x+110,610,22,INK)+C(x+110,610,8,'#d9dbe6'),s:{x1:x-160,x2:x+160,y:498}}),
   lamp:x=>({a:LN(`M${x} 712V470`,'#5a5a7a',10)+LN(`M${x} 476q0 -26 26 -26`,'#5a5a7a',8)+C(x+30,452,20,'#fff3b0')+C(x+30,452,34,'#fff3b0','opacity=".35"')+R(x-16,700,32,16,'#5a5a7a',6)}),
   planter:(x,r)=>({a:R(x-12,560,24,100,'#a8754f',8)+C(x,540,62,'#5cc46a')+C(x-20,520,20,'#fff','opacity=".18"')+R(x-50,650,100,56,'#c97b5a',10)+R(x-56,644,112,14,'#d98b6a',6),s:{x1:x-46,x2:x+46,y:644}}),
-  bench:x=>({a:LN(`M${x-60} 664V712M${x+60} 664V712M${x-60} 612V652M${x+60} 612V652`,'#8a5a3a',10)+R(x-82,606,164,18,'#e7a566',9)+R(x-86,652,172,18,'#e7a566',9),s:{x1:x-74,x2:x+74,y:652}}),
+  bench:x=>({a:LN(`M${x-60} 664V712M${x+60} 664V712M${x-60} 612V652M${x+60} 612V652`,'#8a5a3a',10)+R(x-82,606,164,18,'#e7a566',9)+R(x-86,652,172,18,'#e7a566',9),s:{x1:x-74,x2:x+74,y:652,sit:true}}),
   hydrant:x=>({a:R(x-16,646,32,62,'#e5484d',9)+C(x,646,18,'#e5484d')+R(x-28,664,56,12,'#e5484d',5)+C(x,640,6,'#ffd23f')}),
   busstop:x=>({a:LN(`M${x} 712V500`,'#5a5a7a',8)+C(x,486,32,'#4fc3ff')+T(x,496,26,'BUS','#fff')}),
   cafe:(x,r)=>({a:LN(`M${x} 712V520`,'#fff6e6',8)+PA(`M${x-100} 540Q${x} 440 ${x+100} 540Z`,AWN[Math.floor(r()*AWN.length)])+LN(`M${x-40} 700V660M${x+40} 700V660`,'#8a5a3a',8)+R(x-62,646,124,14,'#fff6e6',6),s:{x1:x-58,x2:x+58,y:646}}),
@@ -5381,12 +5403,14 @@ function farApply(){
   const d=$('#dark');d.style.left=LX+'px';d.style.width=(WR-LX)+'px';
   stage.style.width=W+'px';camMax=WR-VW;
 }
+/* some benches and tables near the end of a long place used to reach out for ever, and a friend could be left standing on nothing */
+const offEdge=(k,e)=>{const q=surf(k,e.surf);return q.x2>=3000&&!/^floor/.test(q.id)&&!q.fixed&&!q.swim&&e.x>q.x2+60};
 function farReset(){
   const k=S.cur,O=farOut();
   W=sceneW(k);farK=k;farW=W;farO=O;LX=-O;WR=W+O;
   /* the place's floor reaches out under the land on both sides, so things dropped there have ground to land on */
   const fl0=SCENES[k].surfaces[0];if(fl0.x1<=10)fl0.x1=-99999;
-  for(const q of SCENES[k].surfaces)if(q.x2>=3000&&!q.fixed)q.x2=99999;
+  for(const q of SCENES[k].surfaces)if(q.x2>=3000&&/^floor/.test(q.id))q.x2=99999;
   const L=farSide(k,-1,O),Rt=farSide(k,1,O);farSurf=L.ss.concat(Rt.ss);
   farSvg.innerHTML=`<g transform="translate(0 ${OY})">${L.a}${Rt.a}</g>`;
   /* things left further out, or on a ledge that is not there any more, come back onto the ground */
@@ -5395,7 +5419,7 @@ function farReset(){
   for(const e of S.ents)if(e.scene===k&&!e.on){
     if(e.x<LX+40||e.x>WR-40){e.x=clamp(e.x,LX+80+Math.random()*200,WR-80-Math.random()*200);e.y=fl.y;e.surf=fl.id;e.lying=false;e.bounce=false;e.swim=false;e.anim=null}
     /* on a ledge that is gone, or left hanging because the page closed in the middle of a throw */
-    else if(!e.drag&&!sims.has(e)&&!ids.has(e.surf)){e.y=fl.y;e.surf=fl.id;e.lying=false;e.bounce=false;e.swim=false;e.anim=null}
+    else if(!e.drag&&!sims.has(e)&&(!ids.has(e.surf)||offEdge(k,e))){e.y=fl.y;e.surf=fl.id;e.lying=false;e.bounce=false;e.swim=false;e.anim=null}
   }
   farApply();
 }
@@ -5436,16 +5460,25 @@ function renderBG(){
   $('#dark').style.opacity=sc.dark?sc.dark(st):0;
   $('#here').textContent=sc.in?SCENES[sc.in].name+' · '+sc.name:sc.name;
 }
+/* ---------- sitting, baths and slides ----------
+   What a surface says about friends: sit (a chair; seats: how many side by side), cut (its front edge hides a friend from here down: a bath, or a chair
+   behind a table), ghost (only friends can use it, and only by being let go near it), chute (the points a friend slides through, from the top; the last one is where they get off). */
+const riding=new Map();
+const under=e=>e.surf&&e.scene!=='tray'&&!e.drag&&!e.on?surf(e.scene,e.surf):null;
+const sitting=e=>{if(e.t!=='char'||e.drag||e.on)return false;const q=under(e);return riding.has(e)||!!(q&&q.sit)};
+const inBath=e=>{const q=e.t==='char'&&under(e);return q&&q.tub?q:null};
+const FOAM=y=>`<svg class="foam" width="1" height="1" style="left:0;top:${y}px" aria-hidden="true"><g fill="#fff" stroke="#bfe9ff" stroke-width="3">${[[-62,-4,15],[62,-6,16],[-38,-12,18],[36,-10,17],[-12,-6,16],[14,-14,18]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g></svg>`;
 function mk(e){
   const n=document.createElement('div');n.className='ent';n.dataset.id=e.id;
   const I=ITEMS[e.kind];
-  n.innerHTML=`<div class="body"><div class="anim${e.drag?'':e.bounce?' boing':e.swim?' bob':e.anim?' '+e.anim:''}"${!e.drag&&e.anim==='rock'?` style="${ph()}"`:!e.drag&&/^swing/.test(e.anim||'')?` style="${swph()}"`:!e.drag&&e.anim==='dance'?` style="--dd:-${(parseInt(e.id.slice(1))*733)%4000}ms"`:''}>${e.t==='char'?drawn(e)+'<div class="hit" style="left:-70px;top:-250px;width:140px;height:250px"></div>':drawn(e)+`<div class="hit" style="left:${-I.w/2-8}px;top:${-I.h-8}px;width:${I.w+16}px;height:${I.h+16}px"></div>`}</div></div>`;
+  n.innerHTML=`<div class="body"><div class="anim${e.drag?'':e.bounce?' boing':e.swim?' bob':e.anim?' '+e.anim:''}${sitting(e)?look(e).grown?' sit big':' sit':''}"${!e.drag&&e.anim==='rock'?` style="${ph()}"`:!e.drag&&/^swing/.test(e.anim||'')?` style="${swph()}"`:!e.drag&&e.anim==='dance'?` style="--dd:-${(parseInt(e.id.slice(1))*733)%4000}ms"`:''}>${e.t==='char'?drawn(e)+'<div class="hit" style="left:-70px;top:-250px;width:140px;height:250px"></div>':drawn(e)+`<div class="hit" style="left:${-I.w/2-8}px;top:${-I.h-8}px;width:${I.w+16}px;height:${I.h+16}px"></div>`}</div></div>`;
+  const tub=inBath(e);if(tub)n.insertAdjacentHTML('beforeend',FOAM(tub.tub-e.y));
   return n;
 }
 function add(e,parent){
   const n=mk(e);nodes.set(e.id,n);if(e.on&&e.slot==='back')parent.prepend(n);else parent.appendChild(n);
   if(e.t==='char')for(const a of S.ents)if(a.on===e.id&&!a.gone)add(a,n.querySelector('.anim'));
-  place(e);
+  place(e);const r=riding.get(e);if(r)r(n);
 }
 function place(e){
   const n=nodes.get(e.id);if(!n)return;
@@ -5458,7 +5491,8 @@ function place(e){
   }
   n.style.transform=`translate(${e.scene==='tray'?cam+clamp(e.x,50,Math.max(50,VW-50)):e.x}px,${e.y}px)`;
   n.style.zIndex=e.drag?8000:Math.round(e.y)+(e.t==='item'?1:0)+(e.scene==='tray'?1000:0);
-  const k=e.t==='char'?SIZES[look(e).size]||1:1;
+  const k=e.t==='char'?SIZES[look(e).size]||1:1,q=e.t==='char'&&under(e),cut=q&&q.cut!=null&&!riding.has(e);
+  n.style.clipPath=cut?`polygon(-400px -700px,400px -700px,400px ${q.cut-e.y}px,-400px ${q.cut-e.y}px)`:'';if(cut)n.style.zIndex=Math.round(q.cut)-9;
   b.style.transform=(e.lying?`translate(${k<.7?'73px,-34px':'118px,-62px'}) rotate(-90deg) `:'')+(e.drag?`scale(${1.08*k}) rotate(-4deg)`:`scale(${(e.scene==='tray'?(e.t==='item'?.8:.5):1)*k})`);
 }
 function renderEnts(){if(VW>200)bagSpread();if(globalThis.bagLabel)bagLabel();layer.innerHTML='';nodes.clear();for(const e of S.ents)if(visible(e))add(e,layer)}
@@ -5469,15 +5503,66 @@ function refresh(){renderBG();renderEnts();save()}
 
 /* ---------- play rules ---------- */
 function landing(x,y){
-  const ss=SF(S.cur).filter(q=>x>=q.x1&&x<=q.x2&&q.y>=y-28&&(!q.group||S.st[S.cur][q.group])).sort((a,b)=>a.y-b.y);
+  const ss=SF(S.cur).filter(q=>x>=q.x1&&x<=q.x2&&!q.ghost&&q.y>=y-28&&(!q.group||S.st[S.cur][q.group])).sort((a,b)=>a.y-b.y);
   return ss[0]||SCENES[S.cur].surfaces[0];
 }
+/* a friend let go near a chair, a bed, a swing, a bath or a slide means that one, even when their feet are not exactly on it */
+function near(a,b,x,y){const dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)}
+function grab(e){
+  const fl=SCENES[S.cur].surfaces[0].y,st=S.st[S.cur]||{};let best=null,bd=1e9;
+  const base=q=>S.cur==='myhouse'&&q.y<OY+262?OY+262:fl;
+  for(const q of SF(S.cur)){
+    if(q.group&&!st[q.group]||q.when&&!st[q.when])continue;
+    const w=q.x2-q.x1,g=base(q);let d=1e9;
+    if(q.chute){
+      if(e.y<g-25)for(let i=0;i<q.chute.length-2;i++)d=Math.min(d,near(q.chute[i],q.chute[i+1],e.x,e.y)-20,near(q.chute[i],q.chute[i+1],e.x,e.y-70)-20);
+      if(e.x>=q.x1-20&&e.x<=q.x2+20&&Math.abs(e.y-q.y)<60)d=Math.min(d,10);
+      if(d>50)continue;
+    }else if(q.sit||q.tub||q.bed||/^swing/.test(q.anim||'')){
+      const one=w<200,out=one?24:10,far=e.x<q.x1-out?q.x1-out-e.x:e.x>q.x2+out?e.x-q.x2-out:0;
+      if(far||e.y<(q.sit&&q.cut!=null?q.cut-50:q.y-30)||e.y>g+20)continue;
+      if(!(q.tub||q.sit&&(one||q.cut!=null))&&e.y>Math.min(q.y+80,g-6))continue;
+      d=Math.abs(q.y+20-e.y)*.6+(one?Math.abs(e.x-(q.x1+q.x2)/2):0);
+    }else continue;
+    if(d<bd){bd=d;best=q}
+  }
+  return best;
+}
+/* the middle of a chair, or the nearest free seat in a row */
+function seatX(e,q){
+  const w=q.x2-q.x1,n=q.seats||(w<170?1:0);if(!n)return clamp(e.x,q.x1+40,q.x2-40);
+  const at=i=>q.x1+(i+.5)*w/n,busy=x=>S.ents.some(o=>o!==e&&o.t==='char'&&o.scene===S.cur&&o.surf===q.id&&!o.drag&&!o.on&&Math.abs(o.x-x)<w/n/2);
+  const L=rng2(n).map(at).sort((a,b)=>Math.abs(a-e.x)-Math.abs(b-e.x));return L.find(x=>!busy(x))??L[0];
+}
+const rng2=n=>Array.from({length:n},(_,i)=>i);
+/* down a slide: the friend sits at the top and follows it all the way. They are put at the bottom straight away, so nothing is lost if the page closes */
+function ride(e,q,wait=0){
+  const P=q.chute,z=P[P.length-1],to=landing(z[0],z[1]-12),x=clamp(z[0]+Math.random()*50-25,to.x1+30,to.x2-30);
+  Object.assign(e,{x,y:to.y,surf:to.id,scene:S.cur,swim:!!to.swim,anim:to.anim||null,lying:false,bounce:!!to.bounce});save();
+  if(calm.matches){renderEnts();return}
+  const L=[...P.slice(0,-1),[x,to.y]],D=L.map((p,i)=>i?Math.hypot(p[0]-L[i-1][0],p[1]-L[i-1][1]):0),all=D.reduce((a,b)=>a+b,0),ms=450+all*1.5,t0=performance.now()+wait;let run=0;
+  const kf=[{transform:`translate(${L[0][0]}px,${L[0][1]}px)`,offset:0},...L.map((p,i)=>({transform:`translate(${p[0]}px,${p[1]}px)`,offset:.18+.82*Math.pow((run+=D[i])/all,.8)}))];
+  riding.set(e,n=>{n.style.zIndex=7000;const a=n.animate(kf,{duration:ms,fill:'both'});a.currentTime=performance.now()-t0});
+  renderEnts();setTimeout(()=>{if(riding.has(e)){tone(900,.7,'sine',.09,260);if(e.scene===S.cur)fx(L[0][0],L[0][1]-230,'Wheee!','say')}},wait+ms*.15);
+  setTimeout(()=>{riding.delete(e);if(e.drag||e.scene!==S.cur)return;renderEnts();if(e.swim)bubbles(e);else animate(e,'land')},wait+ms);
+}
+/* a tap on a slide: whoever is at the top goes down, or else the nearest friend standing about climbs up and has a go. False when nobody is here */
+function slideTap(q,tops){
+  const C=S.ents.filter(e=>e.t==='char'&&e.scene===S.cur&&!e.on&&!e.drag&&!riding.has(e));let l=C.filter(e=>tops.includes(e.surf));
+  if(!l.length){const fl=landing(q.chute[q.chute.length-1][0],q.chute[q.chute.length-1][1]-12),x=q.chute[0][0];
+    l=C.filter(e=>e.surf===fl.id||e.surf==='floor'&&S.cur!=='myhouse').filter(e=>Math.abs(e.x-x)<900).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,1)}
+  l.forEach((e,i)=>ride(e,q,i*420));return !!l.length;
+}
+const bubbles=e=>{for(let i=0;i<5;i++)setTimeout(()=>{if(e.scene===S.cur&&!e.drag)fx(e.x-60+i*30,e.y-150-(i%2)*30,'o','bub',(i-2)*18)},i*110)};
 function settle(e){
-  const q=landing(e.x,e.y),dist=Math.max(0,q.y-e.y);
+  const c=e.t==='char',g=c&&grab(e),q=g||landing(e.x,e.y);
+  if(c&&q.chute&&(!q.when||S.st[S.cur][q.when])){ride(e,q);return}
+  if(c&&(q.sit||q.tub)||g&&!q.bed)e.x=seatX(e,q);
+  const dist=Math.max(0,q.y-e.y);
   e.y=q.y-(e.t==='item'&&q.lift||0);e.surf=q.id;e.scene=S.cur;
   e.swim=!!q.swim;e.anim=q.anim||null;if(e.t==='char'){e.lying=!!q.bed;if(q.bed)e.x=clamp(e.x,q.x1+130,q.x2-120);e.bounce=!!q.bounce}
   const n=nodes.get(e.id),dur=Math.min(.45,Math.sqrt(dist)/38);
-  const done=()=>{if(e.drag)return;renderEnts();if(q.slide){glide(e,q);return}if(!e.bounce&&!e.swim&&!e.anim)animate(e,'land');if(e.swim)tone(900,.25,'sine',.07,300);else tone(e.bounce?260:150,.1,'sine',.1,e.bounce?520:90)};
+  const done=()=>{if(e.drag)return;renderEnts();if(q.slide){glide(e,q);return}if(!e.bounce&&!e.swim&&!e.anim)animate(e,'land');if(q.tub&&c){bubbles(e);fx(e.x,q.tub-190,'Splish splash!','say')}if(e.swim)tone(900,.25,'sine',.07,300);else tone(e.bounce?260:150,.1,'sine',.1,e.bounce?520:90)};
   if(n&&dur>.03){n.style.transition=`transform ${dur}s cubic-bezier(.5,0,.9,.6)`;place(e);setTimeout(done,dur*1000)}else done();
   save();
 }
@@ -5491,7 +5576,7 @@ function charAt(it){
   const I=ITEMS[it.kind],cx=it.x,cy=it.y-I.h/2;let best=null;
   for(const c of S.ents){
     if(c.t!=='char'||c.scene!==S.cur||!visible(c)||c.drag)continue;
-    const hit=c.lying?Math.abs(cx-c.x)<150&&cy>c.y-160&&cy<c.y+20:Math.abs(cx-c.x)<75&&cy>c.y-270&&cy<c.y+10;
+    const cy=it.y-I.h/2-(sitting(c)?look(c).grown?83:58:0),hit=c.lying?Math.abs(cx-c.x)<150&&cy>c.y-160&&cy<c.y+20:Math.abs(cx-c.x)<75&&cy>c.y-270&&cy<c.y+10;
     if(hit&&(!best||c.y>best.y))best=c;
   }
   return best;
@@ -5749,7 +5834,7 @@ stage.addEventListener('pointerdown',ev=>{
   if(ev.pointerType==='mouse'&&ev.button!==0)return;
   const n=ev.target.closest('.ent');camV=0;
   if(!n){if(!pan&&camMax&&ev.button===0)pan={id:ev.pointerId,sx:ev.clientX,v:0,moved:false};return}
-  const e=byId(n.dataset.id);if(!e||e.drag)return;
+  const e=byId(n.dataset.id);if(!e||e.drag||riding.has(e))return;
   ev.preventDefault();const p=pt(ev);
   drags.set(ev.pointerId,{e,sx:p.x,sy:p.y,moved:false});
   try{stage.setPointerCapture(ev.pointerId)}catch(x){}
@@ -5815,6 +5900,9 @@ function drop(e,py){
 function tap(e){
   if(e.t==='char'){
     if(e.lying){fx(e.x-60,e.y-150,'z','zz');return}
+    if(riding.has(e))return;
+    const on=under(e);if(on&&on.chute&&(!on.when||S.st[e.scene][on.when])){ride(e,on);return}
+    if(on&&on.tub)bubbles(e);
     e.face='wow';redraw(e);if(!e.bounce)animate(e,'jump');
     tone(500+Math.random()*300,.18,'triangle',.12,900+Math.random()*300);
     setTimeout(()=>{delete e.face;redraw(e)},700);
@@ -6612,7 +6700,7 @@ stage.addEventListener('pointermove',()=>{for(const d of drags.values()){const e
 const settle0=settle;
 settle=function(e){
   const h=e._vh;delete e._vh;
-  if(calm.matches||e.on||e.scene==='tray'||!nodes.get(e.id))return settle0(e);
+  if(calm.matches||e.on||e.scene==='tray'||!nodes.get(e.id)||e.t==='char'&&grab(e))return settle0(e);
   let vx=0,vy=0;
   if(h&&h.length>1){const a=h[0],b=h[h.length-1];if(performance.now()-b[0]<90&&b[0]-a[0]>8){vx=(b[1]-a[1])/(b[0]-a[0])*1000;vy=(b[2]-a[2])/(b[0]-a[0])*1000}}
   const sp=Math.hypot(vx,vy);if(sp>2600){vx*=2600/sp;vy*=2600/sp}
@@ -6646,7 +6734,7 @@ function simStep(t){
       if(e.y<OY-150){e.y=OY-150;e.vy=Math.abs(e.vy)*.3}
       if(e.y>H){simDone(e,SCENES[S.cur].surfaces[0]);continue}
       if(e.vy>0){
-        const q=SF(S.cur).filter(s=>e.x>=s.x1&&e.x<=s.x2&&(!s.group||S.st[S.cur][s.group])&&s.y-liftOf(e,s)>=py-1&&s.y-liftOf(e,s)<=e.y).sort((a,b)=>a.y-b.y)[0];
+        const q=SF(S.cur).filter(s=>e.x>=s.x1&&e.x<=s.x2&&!s.ghost&&(!s.group||S.st[S.cur][s.group])&&s.y-liftOf(e,s)>=py-1&&s.y-liftOf(e,s)<=e.y).sort((a,b)=>a.y-b.y)[0];
         if(q){
           e.y=q.y-liftOf(e,q);
           const plain=!q.swim&&!q.bed&&!q.slide&&!q.anim,r=e.t==='char'||!plain?0:(BOUNCY[e.kind]||.15)*(q.bounce?1.3:1);
@@ -6974,7 +7062,7 @@ const front=(L,q)=>{L.splice(L.indexOf(q),1);let n=0;L.forEach((o,j)=>{if(lay(o)
 const fit=q=>{const b=box(q),t=type(q),top=Math.max(0,412-b.h);q.x=clamp(q.x,30,850);q.y=t==='f'?clamp(q.y,-30,14):t==='r'?clamp(q.y,-52,-8):clamp(q.y,t==='s'?-30:0,top)};
 /* the small things standing on a piece go along with it */
 const ridersOf=q=>{const L=mine().q,T=HOUSE.topsIn(RM.i,H()).filter(t=>t[0].startsWith(q.i)&&!/^\d/.test(t[0].slice(q.i.length)));return type(q)==='s'?[]:L.filter(o=>o!==q&&type(o)==='s'&&T.some(t=>o.x>=t[1]-10&&o.x<=t[2]+10&&Math.abs(o.y-t[3])<16)).map(o=>({o,dx:o.x-q.x,dy:o.y-q.y}))};
-const stand=q=>{if(type(q)!=='s')return;let y=null;for(const t of HOUSE.topsIn(RM.i,H()))if(q.x>=t[1]-6&&q.x<=t[2]+6&&t[3]<=q.y+26&&t[3]>(y??30))y=t[3];q.y=y??clamp(q.y,-30,0)};
+const stand=q=>{if(type(q)!=='s')return;let y=null;for(const t of HOUSE.topsIn(RM.i,H()))if(q.x>=t[1]-6&&q.x<=t[2]+6&&!(t[4]&&t[4].tub)&&t[3]<=q.y+26&&t[3]>(y??30))y=t[3];q.y=y??clamp(q.y,-30,0)};
 const picked=()=>RM.sel&&(list()||{q:[]}).q.find(q=>q.i===RM.sel);
 const art=()=>{const i=RM.i,h=H(),[x,y]=HOUSE.roomAt(i),q=picked();let o=`<svg x="${x}" ${HOUSE.view(i).replace(/viewBox="\S+ (\S+) (\S+) (\S+)"/,'y="$1" width="$2" height="$3" $&')}>${HOUSE.inside(i,h)}</svg>`;if(q){const b=box(q);o+=`<rect x="${x+b.x1-6}" y="${y-b.y2-6}" width="${b.w+12}" height="${b.h+12}" rx="16" fill="none" stroke="#fff" stroke-width="9" opacity=".85"/><rect x="${x+b.x1-6}" y="${y-b.y2-6}" width="${b.w+12}" height="${b.h+12}" rx="16" fill="none" stroke="#ff2f8a" stroke-width="5" stroke-dasharray="15 9"/>`}return o};
 const redrawRoom=()=>{const g=$('#roombox .rmstage>svg');if(g)g.innerHTML=art()};
@@ -7288,6 +7376,7 @@ const CPAL=more=>`<span class="cpal">${charSVG({id:'cool',t:'char',look:Object.a
 const CPIP=(i,peek)=>`<svg width="130" height="120" viewBox="-60 -64 120 110">${PIPA(i,0,14,38,peek,false)}</svg>`;
 const COOL={
   fresh:[
+    {on:'2026-12-29',name:'Sit, slide and splash',text:'Drop a friend on a chair, a slide or a bath!',pic:()=>SHOT('bath',150,250,null,900),show:()=>spot('bath',520,500,'Put a friend in here!')},
     {on:'2026-12-29',name:'Pack houses',text:'Packs come with a house now! Open Packs and get one.',pic:()=>SHOT('ph_mermaid',0,-240,[{},{closet:1}],2220),show:()=>openPacks(PACKS.findIndex(p=>p.title==='Mermaid Cove furniture'))},
     {on:'2026-12-29',name:'Lots more library books',text:'The shelves are full! Give a book to a friend.',pic:()=>CROW(CTHING('cover_unicorn',110),CTHING('cover_dragon',110),CTHING('cover_cat',110)),show:()=>spot('library',300,400,'Pick a book!')},
     {on:'2026-12-29',name:'Photo album',text:'Tap the camera to take a photo of your game!',pic:()=>CROW(...[...document.querySelectorAll('#phbar svg')].map(q=>`<svg width="110" height="110" ${q.outerHTML.slice(4)}`)),show:()=>$('#photob').animate([{transform:'scale(1)'},{transform:'scale(1.35) rotate(-8deg)'},{transform:'scale(1)'}],{duration:700,iterations:5})},
@@ -7987,7 +8076,8 @@ Object.assign(ACT,{
   'skinder.blocks':()=>out(['blockA','blockB','blockC','crayons'],820,600,30),
   'skinder.bags':()=>out(['backpack'],1370,480,40),
   /* anyone standing at the top goes down the slide */
-  'skinder.slide':()=>{const l=here().filter(e=>e.surf==='top');tone(900,.6,'sine',.1,300);if(!l.length){say(1700,470,'Put a friend at the top!');return}
+  'skinder.slide':()=>{const Q=surf('skinder','top');if(Q.chute){if(!slideTap(Q,['top']))say(1700,470,'Put a friend at the top!');return}
+    const l=here().filter(e=>e.surf==='top');tone(900,.6,'sine',.1,300);if(!l.length){say(1700,470,'Put a friend at the top!');return}
     say(1760,560,'Wheee!');l.forEach((e,i)=>{e.x=1900-i*70;e.y=OY+735;e.surf='floor'});refresh();l.forEach(e=>animate(e,'jump'))},
   'selem.clock':()=>{tune([1047,1047,1047],200);briefly('selem','ring',900);say(280,-40,some(['Ring ring!','Time to play!','Lunch time!']));hop()},
   'selem.window':()=>flip('selem','snow',600),
@@ -8020,7 +8110,8 @@ const TAPS={
   out:(k,l,x,y)=>out(l,x,y,40),flip:(k,f)=>flip(k,f,520),cyc:(k,f,n)=>{step(k,f,n);tune([659,880],110);refresh()},
   brief:(k,f,ms,t,x,y,notes)=>{if(S.st[k][f])return;tune(notes,170);say(x,y,t);briefly(k,f,ms)},
   hop:(k,t,x,y)=>{tune(up,110);say(x,y,t);hop()},
-  slide:(k,top,x0,gap)=>{const l=here().filter(e=>e.surf===top);tone(900,.6,'sine',.1,300);if(!l.length){say(x0-160,430,'Put a friend at the top!');return}
+  slide:(k,top,x0,gap)=>{const Q=surf(k,top);if(Q&&Q.chute){if(!slideTap(Q,[top]))say(x0-160,430,'Put a friend at the top!');return}
+    const l=here().filter(e=>e.surf===top);tone(900,.6,'sine',.1,300);if(!l.length){say(x0-160,430,'Put a friend at the top!');return}
     say(x0-130,520,'Wheee!');l.forEach((e,i)=>{e.x=x0+i*gap;const w=SCENES[k].surfaces.find(q=>q.swim&&q.y>OY+700&&q.x1<e.x&&q.x2>e.x);e.y=w?w.y:OY+735;e.surf=w?w.id:'floor';e.swim=!!w});refresh();l.forEach(e=>animate(e,'jump'))}};
 for(const k in SCENES)for(const id in SCENES[k].taps||{}){const [how,...a]=SCENES[k].taps[id];ACT[k+'.'+id]=()=>TAPS[how](k,...a)}
 /* the secret door in the ballet school, and the disco behind it */
@@ -8136,6 +8227,34 @@ eat=function(c,e){const g=ITEMS[e.kind].gum,f=c.t==='char';if(f&&BLOW.has(c.id))
 tap=function(e){if(e.t==='char'&&e.gum&&!e.eat&&!e.lying){BLOW.has(e.id)?pop(e):blow(e);return}tap0(e)};
 /* gum always goes to the mouth, never into a hand */
 const give0=give;give=function(c,e){if(ITEMS[e.kind]&&ITEMS[e.kind].gum){eat(c,e);return true}return give0(c,e)}}
+/* ---------- which surfaces are chairs, baths and slides (see the notes at mk) ---------- */
+{const SIT={home:'sofa',cafe:'st1 st2',salon:'chair1 chair2 bench',hospital:'bench wait',school:'bean',bank:'sofa',firehouse:'bench2',library:'bag',throne:'t1 t2',tower:'seat pouf',playroom:'horse',bath:'loo',beauty:'pouf',
+  studio:'stool',nursery:'chair',bakery:'s1 s2',office:'chair',crew:'sofa',den:'bag',dining:'c1 c2',art:'s1 s2',cinema:'seats*8',jungle:'log',explorers:'rest bench',upstairs:'seat jeep*2',diner:'s1 s2 s3 booth',highschool:'bench',
+  hsup:'sofa',hsclass:'ch1 ch2 ch3',hscafe:'bench1 bench2',hsgym:'st1 st2',hsrecess:'bench',hsoffice:'chair seat',hshang:'sofa',rink:'bench',parlour:'bench',hotel:'sofa stool',hotelvip:'th1 th2',viptower:'seat',hotelcine:'row*6 r3',
+  hotelgarden:'bench coach',themepark:'bench bench2',academy:'bench',acroof:'bench',sballet:'msofa',sforest:'log log2',smermaid:'s1 s2 mclam',smiddle:'msofa',shorse:'saddle hay mbench mpony',sbshow:'seat*2',scgarden:'bench',sfpond:'log',
+  sscock:'seat1 seat2',skplay:'duck',seplay:'bench',smiband:'bench',smisport:'s1 s2',sclect:'r1 r2',scdorm:'sofa',shstable:'hay',shring:'saddle saddle2',saglow:'cush',msdino:'rock',msstars:'seat1*3 seat2*3',msweather:'bench',flowergarden:'bench',
+  mngold0:'sofa',mnrose0:'sofa',mnsea0:'sofa',mnsnow0:'sofa',mnrain0:'sofa',mngold1:'couch',mnsea1:'bench',mnsea2:'lounge',mnsnow1:'throne',mnsnow2:'sofa',mnsnow3:'seat',mnrain1:'s1*3 s2*3'};
+const has=(k,id)=>SCENES[k]&&SCENES[k].surfaces.find(q=>q.id===id);
+for(const k in SIT)for(const t of SIT[k].split(' ')){const [id,n]=t.split('*'),q=has(k,id);if(q){q.sit=true;if(n)q.seats=+n}}
+/* chairs that were only drawn: id, middle, seat height, half its width, and the edge of the table when the chair is behind one */
+const MORE={aclockers:[['seatb',1220,650,120]],scollege:[['stoolL',2070,640,34],['stoolR',2410,640,34]],mngold1:[['pstool',430,650,54]],selunch:[910,1130,1380,1600].map((x,i)=>['sl'+i,x,704,44]),
+  mngold3:[522,712,902,1092,1282].map((x,i)=>['ch'+i,x,638,66,584]),mnrose3:[600,760,980,1140].map((x,i)=>['ch'+i,x,645,56,600]),hsclass:[['tch',1444,620,50,560]]};
+for(const k in MORE)if(SCENES[k])for(const [id,x,y,w,cut] of MORE[k])SCENES[k].surfaces.push({id,x1:x-w,x2:x+w,y:y+OY,fixed:1,sit:true,...(cut?{cut:cut+OY,ghost:true}:{})});
+if(has('hsoffice','chair'))has('hsoffice','chair').cut=560+OY;
+/* baths: the height of the rim, and, for the ones whose front is not drawn over the friends, how deep they sit in it */
+const TUB={bath:['tub',566],vipbath:['tub',664],hotelroom:['bath',664],hotelroom2:['bath',664],petsalon:['tub',602,700],petshop:['tub',642,724],mngold6:['tub',548,650]};
+for(const k in TUB){const [id,rim,y]=TUB[k],q=has(k,id);if(!q)continue;q.tub=rim+OY;q.swim=true;if(y){q.y=y+OY;q.cut=rim+OY;q.lift=y-rim}
+  /* never so deep that the foam hides a child's mouth */
+  const up=q.y-q.tub-84;if(up>0){q.y-=up;if(q.lift)q.lift=Math.max(0,q.lift-up)}
+  if(y||up>0)for(const e of S.ents)if(e.scene===k&&e.surf===id&&!e.on){e.y=q.y-liftOf(e,q);e.swim=true}}
+/* slides: the surfaces at the top, and the way down */
+const SL={playground:[['slide tower',[340,405],[430,430],[500,500],[560,600],[605,710],[680,735]]],bigplay:[['bigslide tower',[255,340],[350,385],[420,470],[462,580],[490,705],[560,735]],['smslide smplat',[665,565],[712,590],[735,650],[752,718],[785,735]]],
+  penguins:[['slide',[880,365],[920,410],[960,500],[1000,600],[1060,690],[1190,735]]],pool:[['wslide top',[2100,345],[2200,385],[2260,470],[2290,600],[2330,690],[2420,735]]],hotelroof:[['wslide top',[1640,345],[1540,390],[1480,480],[1450,600],[1420,690],[1350,745]]],
+  park:[['rslide rtop',[1722,420],[1780,450],[1815,540],[1828,640],[1850,710],[1900,735]]],hsrecess:[['slide tower',[1300,405],[1400,440],[1480,520],[1530,620],[1562,710],[1640,735]]],treehouse:[['tslide top',[1300,340],[1380,380],[1430,480],[1460,600],[1500,700],[1580,735]]],
+  petpuppy:[['sl',[1000,445],[1080,520],[1150,610],[1210,700],[1290,735]]],skinder:[['top',[1580,460],[1630,560],[1700,640],[1800,700],[1910,722],[1970,735]]],seplay:[['deck',[1010,415],[1060,520],[1130,620],[1210,690],[1310,735]]],
+  daycare:[['dctop',[890,335],[920,440],[970,540],[1030,610],[1070,728]]],mngold4:[['top',[2780,260],[2680,285],[2630,380],[2560,480],[2450,540],[2400,620],[2350,728]]],mnsea2:[['top',[490,350],[540,450],[620,560],[720,640],[800,728]]],mnsnow3:[['top',[1380,370],[1430,500],[1500,590],[1600,660],[1730,735]]]};
+if(SCENES.daycare)SCENES.daycare.surfaces.push({id:'dctop',x1:770,x2:905,y:330+OY,ghost:true});
+for(const k in SL)for(const [ids,...P] of SL[k])for(const id of ids.split(' ')){const q=has(k,id);if(q)Object.assign(q,{chute:P.map(([x,y])=>[x,y+OY]),...(k==='park'?{when:'rainbow'}:{})})}}
 fit();slide(camHome(),true);sndLabel();renderBG();renderEnts();pfStart();topWait();
 </script>
 </body>
