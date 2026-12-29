@@ -165,9 +165,13 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 /* screens for a friend's name and birthday and for making a land; they cover the play area like the map does */
 .sheet{position:absolute;inset:0;z-index:22;background:var(--deep);overflow-y:auto;padding:8px 10px 24px;display:flex;flex-direction:column;gap:12px;align-items:center}
 #ed{z-index:24}
-/* the way out of the land maker stays in the corner while the page scrolls */
-#mkExit{position:sticky;top:4px;z-index:2;align-self:flex-start;display:flex;align-items:center;gap:8px;font-size:20px;background:var(--pink);color:#fff;margin-bottom:-56px;flex:none}
-@media (max-width:560px){#mkExit{margin-bottom:-8px}}
+/* the way out stays in the corner while the page scrolls */
+.exit{display:flex;align-items:center;gap:8px;font-size:20px;background:var(--pink);color:#fff;flex:none}
+.sheet .exit{position:sticky;top:4px;z-index:2;align-self:flex-start;margin-bottom:-56px}
+/* on the maker boxes it sits outside the card, so it keeps its size when the card shrinks; a tall screen keeps a strip free for it */
+.xbox>.exit{position:absolute;left:10px;top:10px;z-index:2}
+@media (max-width:1200px) and (orientation:portrait),(max-width:560px){.xbox:has(>.exit){border-top:62px solid transparent}.xbox>.exit{top:-54px}}
+@media (max-width:560px){.sheet .exit{margin-bottom:-8px}}
 .sheet h2{margin:6px 0 0;font-size:32px;font-weight:800;color:var(--sun);text-wrap:balance;text-align:center;line-height:1.1}
 .sheet h3{margin:8px 0 0;font-size:22px;font-weight:800;color:#fff;text-align:center}
 .sheet .row{justify-content:center}
@@ -292,7 +296,7 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
     </section>
     <section id="hello" hidden aria-label="Profile"></section>
     <section id="mk" class="sheet" hidden aria-label="Make a land">
-      <button class="pill" id="mkExit"><svg viewBox="0 0 24 26" width="24" height="26" aria-hidden="true"><path d="M3 24V3H17V24Z" fill="#ffd23f" stroke="#2b2350" stroke-width="2.5" stroke-linejoin="round"/><circle cx="13" cy="14" r="1.8" fill="#2b2350"/></svg>Exit</button>
+      <button class="pill exit" id="mkExit"><svg viewBox="0 0 24 26" width="24" height="26" aria-hidden="true"><path d="M3 24V3H17V24Z" fill="#ffd23f" stroke="#2b2350" stroke-width="2.5" stroke-linejoin="round"/><circle cx="13" cy="14" r="1.8" fill="#2b2350"/></svg>Exit</button>
       <h2 id="mkH">Make a land</h2>
       <label class="fld">Name <input id="mkN" maxlength="18" autocomplete="off" placeholder="My land"></label>
       <h3>Pick a look</h3>
@@ -302,6 +306,7 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
       <div class="row"><button class="pill ok" id="mkGo">Make my land</button><button class="pill" id="mkX">Cancel</button><button class="pill" id="mkDel" hidden>Delete this land</button></div>
     </section>
     <section id="ed" class="sheet" hidden aria-label="Friend profile">
+      <button class="pill exit" id="edExit"><svg viewBox="0 0 24 26" width="24" height="26" aria-hidden="true"><path d="M3 24V3H17V24Z" fill="#ffd23f" stroke="#2b2350" stroke-width="2.5" stroke-linejoin="round"/><circle cx="13" cy="14" r="1.8" fill="#2b2350"/></svg>Exit</button>
       <h2 id="edH">Friend profile</h2>
       <div id="edPic"></div>
       <label class="fld">Name <input id="edN" maxlength="14" autocomplete="off"></label>
@@ -6205,7 +6210,7 @@ $('#edOK').addEventListener('click',()=>{
   if(c){if(o.name||o.age||o.bm||o.bd)c.pro=o;else delete c.pro}
   tone(660,.12,'triangle',.12,990);closeEd();save();if(!panel.hidden)renderPanel();
 });
-$('#edX').addEventListener('click',closeEd);
+for(const q of ['#edX','#edExit'])$(q).addEventListener('click',closeEd);
 $('#edDel').addEventListener('click',ev=>{
   const b=ev.currentTarget;
   if(!fdT){b.textContent='Tap again to clear';fdT=setTimeout(()=>{b.textContent='Clear';fdT=0},3000);return}
@@ -6659,7 +6664,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>.xbox{position:absolute;ins
 .xbox .lkcard{width:96%;max-width:960px;padding:12px 16px;gap:6px}.lkcard h2{margin:0}.lkcols{display:flex;gap:14px;align-items:flex-start;width:100%}.lkpic{position:sticky;top:0;flex:0 0 26%}.lkpic svg{width:100%;height:min(66vh,460px);touch-action:none;cursor:grab;display:block}.lkopt{flex:1;min-width:0}.lkopt p{margin:10px 0 6px;font-weight:800}
 .lkth{height:118px;display:flex;flex-direction:column;align-items:center;font:inherit;font-weight:800;font-size:13px;color:#2b2350}.lkth svg{height:86px}.lkst{width:64px;height:64px;border-radius:14px}.lkcard .lkcs{width:74px;height:74px}.lkth[aria-pressed=true]{outline:5px solid #ff5fa2;outline-offset:1px}
 .xpip{width:84px;border:0;background:none;cursor:pointer;font:inherit;color:inherit;font-weight:800;font-size:15px}.xpip svg{width:70px;height:70px;display:block;margin:0 auto}</style>`);
-const modal=(id,html)=>{let m=$('#'+id);if(!m){$('#map').parentNode.insertAdjacentHTML('beforeend',`<section id="${id}" class="xbox" hidden><div class="gcard"></div></section>`);m=$('#'+id);m.addEventListener('click',ev=>{if(ev.target===m)m.hidden=true});for(const t of ['wheel','touchstart','touchmove','pointerdown','pointermove'])m.addEventListener(t,ev=>ev.stopPropagation(),{passive:true})}m.firstChild.innerHTML=html;m.hidden=false;return m};
+/* the maker boxes are long, so they also get the big Exit button */
+const EXITS=['housebox','bpbox','cubbox'];
+const modal=(id,html)=>{let m=$('#'+id);if(!m){$('#map').parentNode.insertAdjacentHTML('beforeend',`<section id="${id}" class="xbox" hidden><div class="gcard"></div></section>`);m=$('#'+id);if(EXITS.includes(id)){const b=$('#mkExit').cloneNode(true);b.removeAttribute('id');b.dataset.x='1';m.append(b)}m.addEventListener('click',ev=>{if(ev.target===m)m.hidden=true});for(const t of ['wheel','touchstart','touchmove','pointerdown','pointermove'])m.addEventListener(t,ev=>ev.stopPropagation(),{passive:true})}m.firstChild.innerHTML=html;m.hidden=false;return m};
 const isvg=(k,e)=>k==='bpx'&&e?`<svg viewBox="-4 -12 88 104">${G(bpxArt(e.d))}</svg>`:`<svg viewBox="-4 -4 ${ITEMS[k].w+8} ${ITEMS[k].h+8}">${G(ITEMS[k].svg)}</svg>`;
 /* make your own backpack: pick a colour and a badge */
 const mk2={c:0,pc:0,b:0,pt:0,ch:0,top:0,st:0};
@@ -7049,6 +7056,123 @@ function joinEvent(i){
     if(S.evDay!==stamp){S.evDay=stamp;const made=things.filter(k=>ITEMS[k]).map((kind,n)=>{const e={id:'e'+S.nid++,t:'item',kind,scene:place,x:cam+VW*.18+n*VW*.15,y:OY+360};S.ents.push(e);return e});renderEnts();made.forEach(e=>{animate(e,'pop');settle(e)});save()}
     tune([659,784,988,1319],120,'triangle');fx(cam+VW/2,OY+260,'Happy '+name+'!','say')},600);
 }
+/* ---------- friends talk: two friends standing close together chat in speech bubbles when one is tapped ----------
+   To add a chat, add one line to CHATS: what the tapped friend says, what the other one says, and so on in turn. A line is [words] or [words, a thing to show].
+   Nothing about a chat is saved. */
+const CHATS=[
+  [['Do you want to play?','ball'],['Yes! Let’s play!'],['Yay! You go first!']],
+  [['What do you like to eat?','pizza'],['I love ice cream!','icecream'],['Me too! Yum!']],
+  [['Will you be my friend?'],['Yes! Friends forever!'],['Hooray!']],
+  [['What is your favorite animal?','bunny'],['I like cats! Meow!','cat'],['I like dogs! Woof!','dog']],
+  [['How are you today?'],['I am so happy!'],['That makes me happy too!']],
+  [['Do you want to hear a joke?'],['Yes, please!'],['What do cows drink? Moo-shakes!'],['Ha ha ha!']],
+  [['Knock knock!'],['Who is there?'],['Boo!'],['Boo who?'],['Don’t cry! It is just me!']],
+  [['Can you sing?','mic'],['La la la! Your turn!'],['La la laaa!']],
+  [['Do you like stories?','book'],['Yes! Read me one!'],['Once upon a time...']],
+  [['Shall we have a picnic?','cookie'],['Yes! I will bring cupcakes!','cupcake'],['Yummy!']],
+  [['Where shall we go next?','rocket'],['To the moon!'],['3, 2, 1, go!']],
+  [['Can you hop like a bunny?','bunny'],['Hop, hop, hop!'],['Great hopping!']],
+  [['Shall we fly a kite?','kite'],['Yes! Up, up, up!'],['Look how high!']],
+  [['Did you see the butterfly?','butterfly'],['Ooh, it is so pretty!'],['It likes you!']],
+  [['Do you need a hug?'],['Yes! A big one!'],['Squeeze!']],
+];
+const talkers=e=>e&&e.t==='char'&&e.scene===S.cur&&!e.on&&!e.gone&&!e.drag&&!e.lying&&!!e.surf&&!sims.has(e)&&visible(e);
+/* the closest friend who is near enough to talk to e, in any place */
+function chatPal(e){
+  let best=null,b=250;
+  for(const c of S.ents)if(c!==e&&c.t==='char'&&c.scene===e.scene&&!c.on&&!c.gone&&!c.drag&&!c.lying&&c.surf&&!closed(c)&&!sims.has(c)&&Math.abs(c.y-e.y)<150){const d=Math.abs(c.x-e.x);if(d<b){b=d;best=c}}
+  return best;
+}
+const topOf=e=>e.y-((look(e).grown?330:268)*(SIZES[look(e).size]||1))-(held(e,'hat')?34:0);
+let chat=null,chatLast=-1,chatHint=null;
+/* a speech bubble over a friend's head, kept inside the screen, with its tail pointing at the friend */
+function talkBubble(e,words,kind){
+  const n=document.createElement('div'),b=document.createElement('b');n.className='talk';n.setAttribute('role','status');
+  if(kind&&ITEMS[kind])n.innerHTML=isvg(kind);
+  b.textContent=words;n.append(b);fxL.append(n);
+  const w=n.offsetWidth,h=n.offsetHeight,x=clamp(e.x-w/2,cam+8,Math.max(cam+8,cam+VW-w-8));
+  n.style.left=x+'px';n.style.top=Math.max(6,topOf(e)-h-22)+'px';n.style.setProperty('--tail',clamp(e.x-x,34,w-34)+'px');
+  return n;
+}
+function chatEnd(){if(!chat)return;const c=chat;chat=null;clearTimeout(c.t);clearInterval(c.m);if(c.n)c.n.remove();[c.a,c.b].forEach(e=>{if(e.face==='wow'){delete e.face;redraw(e)}})}
+function chatHintOff(){if(chatHint){clearTimeout(chatHint.t);chatHint.n.remove();chatHint=null}}
+/* what two friends say. Some chats come from what they wear or hold, or whose birthday it is */
+function chatLines(a,b){
+  const nm=e=>e.pro&&e.pro.name,tiny=e=>look(e).size===3,had=e=>held(e,'L')||held(e,'R'),some=[];
+  if(tiny(a))return [['Goo goo?'],[tiny(b)?'Ga ga!':'Aww! Hello, little one!'],['Hee hee!']];
+  if(tiny(b))return [['Peekaboo! Who is this?'],['Ga ga goo!'],['You are so cute!']];
+  if(bdayToday(b.pro))some.push([['Is it your birthday?','gift'],['Yes! It is today!'],['Happy birthday!','cupcake']]);
+  const h=had(b),food=h&&ITEMS[h.kind].type==='food';
+  if(h)some.push(food?[['Can I have a bite?',h.kind],['Yes! Let’s share!'],['Thank you! Yum!']]:[['What do you have there?',h.kind],['Look! You can have a turn!'],['Thank you!']]);
+  if(held(b,'hat'))some.push([['Where did you get that?',held(b,'hat').kind],['It is my favorite!'],['You look great!']]);
+  let l;
+  if(some.length&&Math.random()<.5)l=pick(some);
+  else{let i;do i=Math.floor(Math.random()*CHATS.length);while(i===chatLast);chatLast=i;l=CHATS[i]}
+  l=l.map(q=>q.slice());
+  if(nm(b))l[0][0]='Hi, '+nm(b)+'! '+l[0][0];
+  return l;
+}
+function chatSay(){
+  const c=chat;if(!c)return;
+  if(c.n)c.n.remove();clearTimeout(c.t);clearInterval(c.m);[c.a,c.b].forEach(e=>{if(e.face==='wow'){delete e.face;redraw(e)}});
+  if(c.i>=c.lines.length){chatEnd();return}
+  const e=c.i%2?c.b:c.a,[words,kind]=c.lines[c.i++],asks=/\?$/.test(words);
+  c.n=talkBubble(e,words,kind);c.at=performance.now();
+  /* the mouth moves and a little voice babbles; every friend has their own voice */
+  const base=(look(e).grown?300:look(e).size===3?760:480)+(parseInt(e.id.slice(1))*37)%160,beats=clamp(Math.round(words.length/4),3,8);let k=0;
+  c.m=setInterval(()=>{
+    if(k>=beats*2){clearInterval(c.m);return}
+    if(k%2){delete e.face}else{e.face='wow';const last=k===beats*2-2;tone(base*(1+Math.random()*.25)*(last&&asks?1.35:1),.09,'triangle',.07,base*(last&&asks?1.8:1.1))}
+    k++;redraw(e)},95);
+  c.t=setTimeout(chatSay,1700+words.length*50);
+}
+function chatStart(a,b){chatHintOff();chatEnd();chat={a,b,i:0,lines:chatLines(a,b)};if(!b.bounce&&!b.swim&&!b.anim)animate(b,'jump');chatSay()}
+/* a chat stops when one of the two is picked up or goes away, or when the player goes somewhere else */
+setInterval(()=>{
+  if(chat&&(!talkers(chat.a)||!talkers(chat.b)||chatPal(chat.a)===null||!chat.n.isConnected||!$('#map').hidden))chatEnd();
+  if(chatHint&&(!talkers(chatHint.a)||!talkers(chatHint.b)||!chatHint.n.isConnected))chatHintOff();
+},120);
+/* the round bubble with a question mark that comes up when a friend is put down next to another one */
+function chatAsk(e){
+  const b=chatPal(e);if(!b||chat)return;chatHintOff();
+  const n=document.createElement('button');n.className='talkq';n.textContent='?';n.setAttribute('aria-label','Let them talk');
+  n.style.left=(e.x+b.x)/2+'px';n.style.top=Math.max(6,Math.min(topOf(e),topOf(b))-104)+'px';
+  n.addEventListener('pointerdown',ev=>ev.stopPropagation());
+  n.addEventListener('click',()=>{if(talkers(e)&&talkers(b))chatStart(e,b)});
+  fxL.append(n);tone(700,.1,'sine',.07,1050);
+  chatHint={n,a:e,b,t:setTimeout(chatHintOff,9000)};
+}
+{const settleC=settle;settle=function(e){settleC(e);if(e.t!=='char')return;let n=0;
+  const look=()=>{if(talkers(e))chatAsk(e);else if(!e.drag&&e.scene===S.cur&&++n<10)setTimeout(look,300)};setTimeout(look,550)}}
+{const tapC=tap,sayNameC=sayName;let quiet=false;
+/* in a chat the name is part of what is said, so the name bubble stays away */
+sayName=function(e){if(!quiet)sayNameC(e)};
+tap=function(e){
+  const b=talkers(e)?chatPal(e):null;
+  if(!b){tapC(e);return}
+  /* a tap during a chat goes on to the next line */
+  if(chat&&(e===chat.a||e===chat.b)){if(performance.now()-chat.at>350)chatSay();return}
+  quiet=true;try{tapC(e)}finally{quiet=false}
+  chatStart(e,b)}}
+/* for the Cool tricks card: go to two friends who are close together, here if there are any */
+function showChat(){
+  const all=S.ents.filter(e=>e.t==='char'&&!e.on&&!e.gone&&!e.lying&&e.surf&&SCENES[e.scene]),near=l=>l.find(e=>chatPal(e));
+  const e=near(all.filter(q=>q.scene===S.cur))||near(all.filter(q=>!SCENES[q.scene].in))||near(all.filter(q=>q.scene!=='sbdisco'));
+  if(!e){fx(cam+VW/2,OY+260,'Put two friends close together!','say');return}
+  spot(e.scene,e.x,e.y-OY-120,'Tap me! We will talk!');
+}
+document.head.insertAdjacentHTML('beforeend',`<style>
+.talk{position:absolute;box-sizing:border-box;width:max-content;max-width:400px;display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:28px;padding:8px 20px;font-size:32px;line-height:1.12;text-align:center;animation:talkin .22s ease-out}
+.talk b{font-weight:800}.talk svg{height:66px;width:66px;flex:none}
+.talk::before,.talk::after{content:"";position:absolute;left:var(--tail);width:0;height:0;border:solid transparent;transform:translateX(-50%)}
+.talk::before{top:100%;border-width:22px 15px 0;border-top-color:var(--ink)}
+.talk::after{top:calc(100% - 2px);border-width:16px 10px 0;border-top-color:#fff}
+.talkq{pointer-events:auto;cursor:pointer;position:absolute;margin-left:-44px;width:88px;height:80px;border-radius:50%;background:#fff;color:var(--pink);border:4px solid var(--ink);font:inherit;font-weight:800;font-size:52px;line-height:1;padding:0;animation:talkin .25s ease-out,talkbob 1.3s ease-in-out .25s infinite}
+.talkq::after{content:"";position:absolute;left:50%;bottom:-20px;width:14px;height:12px;margin-left:-9px;border-radius:50%;background:#fff;border:4px solid var(--ink)}
+@keyframes talkin{from{transform:scale(.4);opacity:0}}@keyframes talkbob{50%{transform:translateY(-9px)}}
+@media (prefers-reduced-motion:reduce){.talk,.talkq{animation:none}}
+</style>`);
+
 /* ---------- the Cool tricks button: new things, tricks, small hacks and ways to find Pipkins ----------
    To add a card, add one line to a list. New things go at the TOP of COOL.fresh with the day they went live; the first six show, and the button says NEW until the player has looked.
    pic draws the picture. show is what the Show me button does: spot = go to a place and tap there, bring = drag one thing to another, or any function. */
@@ -7062,6 +7186,9 @@ const CPAL=more=>`<span class="cpal">${charSVG({id:'cool',t:'char',look:Object.a
 const CPIP=(i,peek)=>`<svg width="130" height="120" viewBox="-60 -64 120 110">${PIPA(i,0,14,38,peek,false)}</svg>`;
 const COOL={
   fresh:[
+    {on:'2026-12-29',name:'Photo album',text:'Tap the camera to take a photo of your game!',pic:()=>CROW(...[...document.querySelectorAll('#phbar svg')].map(q=>`<svg width="110" height="110" ${q.outerHTML.slice(4)}`)),show:()=>$('#photob').animate([{transform:'scale(1)'},{transform:'scale(1.35) rotate(-8deg)'},{transform:'scale(1)'}],{duration:700,iterations:5})},
+    {on:'2026-12-29',name:'Friends can talk',text:'Put two friends close together. Tap one and they talk!',pic:()=>CROW(CPAL({}),'<span class="cbig">💬</span>',CPAL({hair:3,hairC:HAIRC[5],top:CLOTH[3]})),show:showChat},
+    {on:'2026-12-29',name:'Tap twice to skate',text:'In the ice rink, tap a friend 2 times. They skate all by themselves!',pic:()=>`<span class="cwalk">${CPAL({skates:true})}</span>`+FINGER('tap',50,55),show:()=>{const l=S.ents.filter(e=>e.t==='char'&&e.scene==='rink'&&!e.on&&!e.lying),e=l.find(q=>q.surf==='ice')||l[0];e?spot('rink',e.x,e.y-OY-150,'Tap me 2 times!'):spot('rink',1360,600,'Bring a friend here!')}},
     {on:'2026-12-29',name:'Bubblegum',text:'Give a friend some gum. Tap the friend to blow a big bubble. Pop!',pic:()=>CROW(...GUMS.map(k=>CTHING(k,80))),show:()=>spot('sweets',1160,440,'Tap for bubblegum!')},
     {on:'2026-12-29',name:'Make your own room',text:'Move the beds! Pick girly things and colors.',pic:()=>{const r={made:2,rooms:HOUSE.houseOf({}).rooms,tones:[0,0,0,0,'pink']};return SHOT('myhouse',230,-170,[r,{...r,own:{4:{girl:{n:9,q:READYROOMS[0][1].map(([k,x,y,s=1],i)=>({i:'q'+i,k,x,y,s}))}}}}],880)},show:()=>spot('myhouse',120,400,'Tap here, then tap Move and change things!')},
     {on:'2026-12-29',name:'A balcony',text:'Sit outside with a friend! Tap the lights.',pic:()=>{const x=230+880*4;return SHOT('myhouse',x-60,-170,[{},{ballights:1}],880)},show:()=>{const b=surf('myhouse','balbench')||{x1:3822};spot('myhouse',b.x1+90,150,'Put a friend on the bench!')}},
@@ -7280,6 +7407,106 @@ function popPart(p,k,m){
   if(k==='light')on?tune([784,988,1319],70,'sine'):tone(500,.12,'sine',.1,300);else if(k==='drawer'&&on)tune([523,659,784,1047],80);else tone(on?520:760,.12,'triangle',.12,on?1040:380);
   save();
 }
+/* ---------- photos: the camera button takes a picture of the play scene and puts it in the photo album ----------
+   The picture is made from the game's own drawing, never from the device's camera. Photos live in their own IndexedDB store on this device,
+   away from the saved game in localStorage, so a full album can never stop the game from saving. */
+const PHMAX=60,PHDB='poppy-lane-photos-v1';
+let phMem=null,phQ=Promise.resolve();
+const phEsc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+/* f gets the store and gives back a request; without a working store (some private windows) photos last until the game is closed */
+const phStore=(mode,f)=>new Promise((ok,no)=>{const o=indexedDB.open(PHDB,1);o.onupgradeneeded=()=>o.result.createObjectStore('photos',{keyPath:'id',autoIncrement:true});o.onerror=()=>no(o.error);
+  o.onsuccess=()=>{const db=o.result;try{const t=db.transaction('photos',mode),r=f(t.objectStore('photos'));t.oncomplete=()=>{db.close();ok(r.result)};t.onabort=t.onerror=()=>{db.close();no(t.error)}}catch(e){db.close();no(e)}}});
+const phAll=async()=>{if(!phMem)try{return await phStore('readonly',s=>s.getAll())}catch(e){phMem=[]}return phMem.slice()};
+const phAdd=async p=>{if(phMem){p.id=Date.now()+Math.random();phMem.push(p)}else p.id=await phStore('readwrite',s=>s.add(p))};
+const phDel=async id=>{if(phMem)phMem=phMem.filter(p=>p.id!==id);else await phStore('readwrite',s=>s.delete(id))};
+/* what is on the stage right now, as one drawing. Moves that come from the page's styles are written into it, so a jumping friend is caught in the air */
+function phScene(){
+  const w=Math.round(Math.min(VW,WR-LX)),num=q=>parseFloat(q)||0,ser=new XMLSerializer();
+  const pose=(n,c,cs)=>{const m=cs.transform,o=cs.transformOrigin.split(' ').map(num),sh=(cs.translate||'none').split(' ').map(num);let ox=o[0],oy=o[1];
+    if(n.ownerSVGElement&&cs.transformBox==='fill-box'){const b=n.getBBox();ox+=b.x;oy+=b.y}
+    c.setAttribute('transform',(cs.translate&&cs.translate!=='none'?`translate(${sh[0]} ${sh[1]||0}) `:'')+(m&&m!=='none'?`translate(${ox} ${oy}) ${m} translate(${-ox} ${-oy})`:''))};
+  const art=svg=>{const c=svg.cloneNode(true),a=svg.querySelectorAll('[class]'),b=c.querySelectorAll('[class]');
+    a.forEach((n,i)=>{const cs=getComputedStyle(n);
+      if(cs.animationName!=='none'||cs.transformBox==='fill-box'){pose(n,b[i],cs);b[i].style.transform='';b[i].setAttribute('opacity',cs.opacity)}
+      if(n.classList.contains('flow'))b[i].setAttribute('stroke-dasharray','14 8');b[i].removeAttribute('class')});
+    c.removeAttribute('class');c.removeAttribute('id');return c};
+  const NS='http://www.w3.org/2000/svg',g=(n,kids)=>{const q=document.createElementNS(NS,'g');if(n)pose(n,q,getComputedStyle(n));kids.forEach(k=>k&&q.appendChild(k));return q};
+  const pic=n=>{const c=art(n),s=getComputedStyle(n);c.setAttribute('x',num(s.left));c.setAttribute('y',num(s.top));c.removeAttribute('style');c.setAttribute('overflow','visible');
+    /* on a swing the page shifts the drawing down; the shift goes on a group round it */
+    return s.translate&&s.translate!=='none'?g(n,[c]):c};
+  const ent=n=>{const body=n.firstElementChild,anim=body.firstElementChild;return g(n,[g(body,[g(anim,[...anim.children].map(k=>k.matches('.art')?pic(k):k.matches('.ent')?ent(k):null))])])};
+  const layerOf=q=>{const n=$(q),c=art(n),s=getComputedStyle(n);c.setAttribute('x',num(s.left));c.setAttribute('y',num(s.top));c.removeAttribute('style');return ser.serializeToString(c)};
+  const seen=S.ents.filter(e=>e.scene===S.cur&&visible(e)&&nodes.get(e.id)&&e.x>cam-400&&e.x<cam+w+400).map(e=>nodes.get(e.id)),z=n=>+n.style.zIndex||0;
+  seen.sort((a,b)=>z(a)-z(b)||(a.compareDocumentPosition(b)&4?-1:1));
+  const defs=[...document.querySelectorAll('body>svg>defs')].map(d=>ser.serializeToString(d)).join('');
+  const back=layerOf('#far')+layerOf('#bg'),front=layerOf('#fgs'),pals=seen.map(n=>ser.serializeToString(ent(n))).join('');
+  return {w,h:TRAY,svg:`<svg xmlns="${NS}" width="${w}" height="${TRAY}" viewBox="${cam} 0 ${w} ${TRAY}" font-family="'Baloo 2','Arial Rounded MT Bold','Trebuchet MS',sans-serif">${defs}${back}${pals}${front}<rect x="${cam}" y="0" width="${w}" height="${TRAY}" fill="#14124a" opacity="${getComputedStyle($('#dark')).opacity}"/></svg>`};
+}
+function phDraw(p){return new Promise((ok,no)=>{const u=URL.createObjectURL(new Blob([p.svg],{type:'image/svg+xml'})),im=new Image();
+  im.onerror=()=>{URL.revokeObjectURL(u);no(Error('photo'))};
+  im.onload=()=>{try{const k=Math.min(1,1100/Math.max(p.w,p.h)),c=document.createElement('canvas');c.width=Math.round(p.w*k);c.height=Math.round(p.h*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85))}catch(e){no(e)}finally{URL.revokeObjectURL(u)}};
+  im.src=u})}
+function phSay(t){let n=$('#phsay');if(!n){n=document.createElement('div');n.id='phsay';n.setAttribute('role','status');wrap.append(n)}n.textContent=t;n.hidden=false;clearTimeout(n.t);n.t=setTimeout(()=>n.hidden=true,2600)}
+function takePhoto(){
+  let p;try{p=phScene()}catch(e){phSay('Oops! Try again.');return}
+  const sc=SCENES[S.cur],name=sc.in&&SCENES[sc.in]?SCENES[sc.in].name+' · '+sc.name:sc.name,at=Date.now();
+  tone(1500,.05,'square',.08,700);setTimeout(()=>tone(900,.06,'square',.06,1400),90);
+  if(!calm.matches){const f=document.createElement('div');f.className='phflash';wrap.append(f);setTimeout(()=>f.remove(),450)}
+  phQ=phQ.then(async()=>{
+    if((await phAll()).length>=PHMAX){phSay('Your album is full! Take out an old photo.');return}
+    const src=await phDraw(p);await phAdd({src,name,at});phFly(src);
+  }).catch(()=>phSay('Oops! That photo did not save.'));
+  return phQ;
+}
+/* the new photo shows for a moment, then drops into the album button */
+function phFly(src){
+  const n=document.createElement('img');n.src=src;n.alt='';n.className='phfly';wrap.append(n);
+  const done=()=>{n.remove();tone(784,.1,'sine',.1,1175);const b=$('#albumb');if(!calm.matches)b.animate([{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'scale(1)'}],300)};
+  if(calm.matches){setTimeout(done,900);return}
+  const a=wrap.getBoundingClientRect(),b=$('#albumb').getBoundingClientRect(),dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2,mid='translate(-50%,-50%) ';
+  n.animate([{transform:mid+'scale(.7) rotate(-8deg)',opacity:0},{transform:mid+'rotate(-4deg)',opacity:1,offset:.2},{transform:mid+'rotate(-4deg)',opacity:1,offset:.6},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.08)`,opacity:.6}],{duration:1300,easing:'ease-in-out'}).onfinish=done;
+}
+const phDay=t=>new Date(t).toLocaleDateString('en',{month:'long',day:'numeric'});
+async function openAlbum(id){
+  let v=$('#albumfull');if(!v){v=document.createElement('section');v.id='albumfull';v.hidden=true;v.setAttribute('aria-label','Photo album');document.body.append(v)}
+  const wasShut=v.hidden;await phQ;
+  const L=(await phAll()).reverse(),i=L.findIndex(p=>p.id===id),p=L[i],shut=()=>{v.hidden=true;v.innerHTML=''};
+  const top=(t,b)=>`<div class="ctop"><h2>${t}</h2>${b}<button class="pill cx" data-x="1" aria-label="Close">✕</button></div>`,cap=q=>`<b>${phEsc(q.name)}</b><span>${phDay(q.at)}</span>`;
+  v.innerHTML=p?top('My photo','<button class="pill" data-all="1">All photos</button>')
+      +`<div class="phbig"><button class="pill" data-go="${i-1}" aria-label="Photo before"${i?'':' disabled'}>◀</button><figure class="phcard"><img src="${p.src}" alt="A photo of ${phEsc(p.name)}">${cap(p)}</figure><button class="pill" data-go="${i+1}" aria-label="Next photo"${i<L.length-1?'':' disabled'}>▶</button></div><div class="phend"><button class="pill" data-ask="1">Take out this photo</button></div>`
+    :top('My photo album','')+(L.length?`<div class="phgrid">${L.map((q,n)=>`<button class="phcard" data-go="${n}" style="rotate:${[-1.5,1,-.5,1.5][n%4]}deg"><img src="${q.src}" alt="A photo of ${phEsc(q.name)}">${cap(q)}</button>`).join('')}</div>`
+      :'<p class="phnone">No photos yet!<br>Tap the camera to take one.</p>');
+  v.hidden=false;if(!p||wasShut)v.scrollTop=0;
+  v.onclick=async ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+    if(d.x)shut();else if(d.all||d.keep)openAlbum(d.keep?id:null);else if(d.go)openAlbum(L[+d.go].id);
+    else if(d.ask){v.querySelector('.phend').innerHTML='<b>Take it out for good?</b><button class="pill" data-keep="1">No, keep it</button><button class="pill phout" data-out="1">Yes, take it out</button>';return}
+    else if(d.out){try{await phDel(id)}catch(e){}openAlbum(null)}
+    tone(700,.08,'triangle',.1)};
+  if(wasShut)tone(880,.1,'sine',.1,1200);
+}
+addEventListener('keydown',ev=>{const v=$('#albumfull');if(ev.key==='Escape'&&v&&!v.hidden){v.hidden=true;v.innerHTML=''}});
+document.head.insertAdjacentHTML('beforeend',`<style>
+#phbar{position:absolute;right:12px;top:10px;z-index:5;display:flex;gap:10px}
+#phbar button{width:58px;height:58px;border-radius:50%;border:3px solid var(--ink);background:var(--pink);box-shadow:0 4px 0 var(--ink);padding:7px}
+#phbar #albumb{background:var(--sun)}#phbar button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}#phbar svg{display:block;width:100%;height:100%}
+.phflash{position:absolute;inset:0;z-index:6;border-radius:28px;background:#fff;pointer-events:none;animation:flash .45s ease-out forwards}
+.phfly{position:absolute;left:50%;top:45%;z-index:7;max-width:46%;max-height:56%;transform:translate(-50%,-50%) rotate(-4deg);border:10px solid #fff;border-bottom-width:30px;border-radius:8px;box-shadow:0 0 0 3px var(--ink),0 10px 0 rgba(43,35,80,.35);pointer-events:none}
+#phsay{position:absolute;left:50%;top:80px;transform:translateX(-50%);z-index:7;width:max-content;max-width:90%;background:var(--sun);color:var(--ink);border:4px solid var(--ink);border-radius:20px;font-weight:800;font-size:22px;line-height:1.2;text-align:center;padding:6px 18px;pointer-events:none}
+#albumfull{position:fixed;inset:0;z-index:90;overflow:auto;padding:14px 18px 28px;color:var(--ink);background:#ff9ecb radial-gradient(circle,#fff 0 2px,transparent 2.6px) 0 0/70px 70px;display:flex;flex-direction:column}
+#albumfull h2{margin:0;font-size:34px;line-height:1.1}#albumfull .pill:disabled{opacity:.3}
+.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,44%),1fr));gap:20px;margin-top:18px;align-items:start}
+.phcard{font:inherit;color:inherit;margin:0;background:#fff;border:4px solid var(--ink);border-radius:14px;box-shadow:0 6px 0 var(--ink);padding:10px 10px 6px;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.2}
+.phcard img{display:block;width:100%;border-radius:6px}.phgrid .phcard img{aspect-ratio:4/3;object-fit:cover}.phcard b{font-size:20px;margin-top:6px}.phcard span{font-size:16px}
+.phbig{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0}.phbig .phcard{min-width:0}.phbig img{width:auto;max-width:100%;max-height:calc(100vh - 230px)}.phbig .pill{flex:none;font-size:22px}
+.phend{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;font-size:20px}.phout{background:#e5484d;color:#fff}
+.phnone{margin:auto;font-size:30px;font-weight:800;text-align:center;line-height:1.3}
+@media (max-width:560px),(max-height:560px){#phbar{right:8px;top:8px;gap:7px}#phbar button{width:48px;height:48px;padding:5px}#albumfull h2{font-size:24px}.phgrid{gap:12px}.phcard{padding:6px 6px 4px}.phcard b{font-size:16px}.phcard span{font-size:14px}.phbig{gap:6px}.phbig .pill{padding:4px 9px;font-size:16px}.phbig img{max-height:calc(100vh - 190px)}}
+</style>`);
+{const n=document.createElement('div'),I='stroke="#2b2350" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';n.id='phbar';
+n.innerHTML=`<button id="photob" aria-label="Take a photo" title="Take a photo"><svg viewBox="0 0 40 40" aria-hidden="true" ${I}><path d="M4 13Q4 10 7 10H12L15 5H25L28 10H33Q36 10 36 13V31Q36 34 33 34H7Q4 34 4 31Z" fill="#fff"/><circle cx="20" cy="21" r="8.5" fill="#6fd0ff"/><circle cx="20" cy="21" r="4" fill="#2b2350" stroke="none"/><circle cx="17.5" cy="18.5" r="1.8" fill="#fff" stroke="none"/><path d="M31 15h.1" stroke="#e5484d" stroke-width="4"/></svg></button>
+<button id="albumb" aria-label="Photo album" title="Photo album"><svg viewBox="0 0 40 40" aria-hidden="true" ${I}><rect x="6" y="4" width="29" height="32" rx="4" fill="#7a4fd6"/><path d="M12 4V36" fill="none"/><rect x="16" y="10" width="15" height="17" rx="1.5" fill="#fff"/><path d="M23.5 23Q17.5 19 19 16Q21 13.5 23.5 16.5Q26 13.5 28 16Q29.5 19 23.5 23Z" fill="#ff5fa2" stroke-width="1.6"/></svg></button>`;
+wrap.append(n);$('#photob').addEventListener('click',takePhoto);$('#albumb').addEventListener('click',()=>openAlbum())}
+globalThis.ALBUM={all:phAll,add:phAdd,scene:phScene,take:takePhoto,max:PHMAX,ready:()=>phQ};
 function openPack(p){
   const multi=/_multi$/.test(p.kind);
   const L=inside(p);
@@ -7299,7 +7526,7 @@ function openPack(p){
 }
 /* skates go on a friend's feet when dropped on them, and come off when dropped again */
 const giveT=give;give=function(c,e){const I=ITEMS[e.kind];if(I&&I.type==='tail'){c.look.tail=c.look.tail===I.color?null:I.color;c.look.tailTop=c.look.tail?1:null;redraw(c);if(!c.lying&&!c.bounce)animate(c,'jump');tone(880,.15,'triangle',.1,1320);fx(c.x,c.y-290,c.look.tail?'A mermaid!':'Legs again!','say');save();return false}return giveT(c,e)};
-const give0=give;give=function(c,e){if(ITEMS[e.kind]&&ITEMS[e.kind].type==='skate'){c.look.skates=!c.look.skates;redraw(c);if(!c.lying&&!c.bounce)animate(c,'jump');tone(880,.15,'triangle',.1,1320);fx(c.x,c.y-290,c.look.skates?'Skates on!':'Skates off!','say');save();return false}return give0(c,e)};
+const give0=give;give=function(c,e){if(ITEMS[e.kind]&&ITEMS[e.kind].type==='skate'){c.look.skates=!c.look.skates;delete c.sk;redraw(c);if(!c.lying&&!c.bounce)animate(c,'jump');tone(880,.15,'triangle',.1,1320);fx(c.x,c.y-290,c.look.skates?'Skates on!':'Skates off!','say');save();return false}return give0(c,e)};
 let dn=null;addEventListener('pointerdown',ev=>{dn=[ev.clientX,ev.clientY,ev.timeStamp]},true);let upAt=null;addEventListener('pointerup',ev=>{upAt=[ev.clientX,ev.clientY,ev.timeStamp]},true);
 const tapA=tap;tap=function(e){const I=e.t==='item'&&ITEMS[e.kind];if(I&&I.act){I.act(e);return}tapA(e)};
 const tap0=tap;tap=function(e){if(e.t==='item'&&ITEMS[e.kind]&&ITEMS[e.kind].pack){animate(e,'wig');openPack(e);return}tap0(e)};
@@ -7423,6 +7650,75 @@ function openWish(){
   m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
     if(t.dataset.k){const k=t.dataset.k,i=s.wishes.indexOf(k);if(i>=0)s.wishes.splice(i,1);else{if(s.wishes.length>=3)s.wishes.shift();s.wishes.push(k)}tone(800,.08,'triangle',.1);save();openWish()}
     else if(t.dataset.post){m.hidden=true;s.sent=true;tune([659,784,988,1319],120,'sine');refresh();if(S.cur==='rink')sayx(2415,440,s.wishes.length?'Off it goes to Santa!':'A hello for Santa!')}else m.hidden=true};
+}
+/* ---------- tap a friend twice in the ice rink and they skate by themselves; twice again, or picking them up, stops it ---------- */
+{
+const TWICE=600,ICE=()=>SCENES.rink.surfaces.find(q=>q.id==='ice'),skaters=new Map();let raf=0,last=0,was=null;
+document.head.insertAdjacentHTML('beforeend',`<style>
+.iceskate .armL,.iceskate .armR{transform-box:view-box;transition:transform .35s}
+.iceskate .armL{transform-origin:-24px -132px;transform:rotate(38deg)}.iceskate .armR{transform-origin:24px -132px;transform:rotate(-38deg)}
+.iceskate.up .armL{transform:rotate(150deg)}.iceskate.up .armR{transform:rotate(-150deg)}
+</style>`);
+/* a save made in the middle of a lap can have a friend a little above or below the ice */
+for(const e of S.ents)if(e.t==='char'&&e.scene==='rink'&&e.surf==='ice'&&!e.on)e.y=ICE().y;
+const run=()=>{if(!raf&&skaters.size&&S.cur==='rink'){last=0;raf=requestAnimationFrame(step)}};
+/* skates that were put on just for this come off again when the friend goes somewhere else */
+const skatesOff=e=>{if(e.sk){delete e.sk;e.look.skates=false}};
+function stop(e){
+  skaters.delete(e);const n=nodes.get(e.id),a=n&&n.querySelector('.anim');
+  if(a){a.classList.remove('iceskate','up');a.style.transform='';const h=a.querySelector('.hit');if(h)h.style.transform=''}
+  if(!e.drag&&e.scene==='rink'&&e.surf==='ice'){e.y=ICE().y;place(e)}
+}
+function start(e){
+  const q=ICE();
+  if(q.swim){slide(630-VW/2);coolHand([[630,OY+430]],'Too warm! Tap for ice.');return}
+  if(!e.look.skates&&!e.look.tail){e.look.skates=true;e.sk=1}
+  const far=e.x<q.x1||e.x>q.x2,n=Math.random();
+  /* each one has a path of its own, so friends skate past each other */
+  const k={x0:e.x,y0:e.y,t:0,go:clamp(Math.abs(e.x-clamp(e.x,q.x1+60,q.x2-60))/420,.8,3),rx:400+n*80,ry:16+n*14,v:.55+Math.random()*.2,a:0,next:3+Math.random()*3,trick:null,wait:0};
+  k.a=Math.acos(clamp((e.x-1360)/k.rx,-1,1));
+  Object.assign(e,{surf:'ice',swim:false,anim:null,lying:false,bounce:false});delete e.fresh;
+  skaters.set(e,k);renderEnts();
+  if(far)slide(1360-VW/2);
+  tune([659,784,988,1319],110,'sine');fx(e.x,e.y-340,"Let's skate!",'say');save();run();
+}
+function step(t){
+  raf=0;const dt=last?Math.min(.05,(t-last)/1000):.016;last=t;
+  for(const [e,k] of [...skaters]){
+    if(e.drag||e.on||e.gone||e.scene!=='rink'||e.surf!=='ice'||ICE().swim||!S.ents.includes(e)){stop(e);continue}
+    const n=nodes.get(e.id);if(!n)continue;
+    /* stand still for a moment after a tap, so a small finger can tap the second time */
+    if(k.wait>0){k.wait-=dt;continue}
+    k.t+=dt;k.a+=k.v*dt;
+    const u=Math.min(1,k.t/k.go),s=u*u*(3-2*u),px=e.x;
+    e.x=k.x0+(1360+k.rx*Math.cos(k.a)-k.x0)*s;e.y=k.y0+(ICE().y+k.ry*Math.sin(k.a)-k.y0)*s;
+    n.style.transition='none';place(e);
+    const vx=(e.x-px)/dt;let rot=clamp(vx*.035,-11,11)+Math.sin(k.t*5)*3,lift=0,turn=1;
+    if(!calm.matches){
+      if(!k.trick&&k.t>k.next&&u===1){k.trick={spin:Math.random()<.5,t:0};if(k.trick.spin)tone(700,.5,'sine',.05,1300);else tone(420,.3,'sine',.06,840)}
+      if(k.trick){
+        const r=k.trick,p=(r.t+=dt)/(r.spin?1.5:.75);
+        if(p>=1){k.trick=null;k.next=k.t+3+Math.random()*4;for(let i=0;i<3;i++)fx(e.x-50+i*40,e.y-250,'✦','note',(i-1)*40)}
+        else if(r.spin){turn=Math.cos(p*Math.PI*6);if(Math.abs(turn)<.08)turn=turn<0?-.08:.08;rot=0}
+        else lift=-90*Math.sin(p*Math.PI)
+      }
+    }else rot=0;
+    const a=n.querySelector('.anim');a.classList.add('iceskate');a.classList.toggle('up',!!k.trick);
+    a.style.transform=`translateY(${lift.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scaleX(${turn.toFixed(2)})`;
+    /* the part that feels a tap stays wide during a twirl */
+    const h=a.querySelector('.hit');if(h)h.style.transform=`scaleX(${(1/turn).toFixed(2)})`;
+  }
+  if(skaters.size&&S.cur==='rink')raf=requestAnimationFrame(step);
+}
+/* coming back to the rink, whoever was skating goes on */
+const renderE=renderEnts;renderEnts=function(){renderE();run()};
+const tapS=tap;tap=function(e){
+  if(e.t!=='char'||e.scene!=='rink'||S.cur!=='rink'||e.on||sims.has(e)){was=null;return tapS(e)}
+  const now=performance.now(),k=skaters.get(e);
+  if(was&&was.e===e&&now-was.t<TWICE){was=null;if(k){stop(e);tone(500,.2,'sine',.08,300);fx(e.x,e.y-340,'All done!','say');save()}else start(e);return}
+  was={e,t:now};if(k)k.wait=TWICE/1000;tapS(e);
+};
+const dropS=drop;drop=function(e,py){if(skaters.has(e))stop(e);skatesOff(e);dropS(e,py)};
 }
 Object.assign(ACT,{
   'rink.cocoa':()=>{const cold=S.st.rink.season>=2;tone(500,.2,'sine',.08,700);spawn(pick(cold?['cocoa','cocoa','marshmallow','marshmallow','candycane']:['juice','juice','icecream','marshmallow','candycane']),140+Math.random()*230,OY+500)},
