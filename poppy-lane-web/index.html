@@ -143,7 +143,10 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 @keyframes spin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
 #panel{position:absolute;right:0;top:0;bottom:0;width:min(400px,94%);background:var(--paper);color:var(--ink);
   border:4px solid var(--ink);border-radius:24px;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;z-index:21}
-#panel h2{margin:0;font-size:24px;line-height:1}
+#panel h2{margin:0;font-size:24px;line-height:1;min-width:0;overflow-wrap:anywhere}
+/* the way out of dress up stays in sight however far down the list is scrolled */
+.duTop{position:sticky;top:-16px;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-16px -16px 0;padding:10px 12px 10px 16px;background:var(--paper);border-bottom:3px solid var(--ink)}
+#panel #duX{display:flex;align-items:center;gap:6px;flex:none;background:#e5484d;color:#fff}
 #panel h3{margin:10px 0 0;font-size:20px;font-weight:800;color:var(--grape);border-top:3px dashed #e3d6bd;padding-top:8px}
 #panel h4{margin:6px 0 2px;font-size:14px;font-weight:700;opacity:.7}
 .row{display:flex;flex-wrap:wrap;gap:6px}
@@ -302,7 +305,7 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
       <div class="row"><button class="pill ok" id="edOK">Save</button><button class="pill" id="edX">Cancel</button><button class="pill" id="edDel">Clear</button></div>
     </section>
     <aside id="panel" hidden aria-label="Dress up">
-      <h2 id="duH">Dress up</h2>
+      <div class="duTop"><h2 id="duH">Dress up</h2><button class="pill" id="duX" aria-label="Close dress up"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>Close</button></div>
       <button class="chip" id="prof">Name and birthday</button>
       <p id="pme" hidden></p>
       <div class="row" id="pick"></div>
@@ -5072,8 +5075,10 @@ function renderPanel(){
     :`<button class="chip" data-k="${k}" data-n="${i}" aria-pressed="${L[k]===i}">${v}</button>`).join('')}</div>`).join('');
   $('#addf').disabled=cs.length>=MAXF;$('#delf').disabled=cs.length<=1;pfNote(c);
 }
-function togglePanel(open){panel.hidden=!open;$('#dress').setAttribute('aria-pressed',open);if(open)renderPanel()}
+function togglePanel(open){panel.hidden=!open;if(open)panel.scrollTop=0;$('#dress').setAttribute('aria-pressed',open);if(open)renderPanel()}
 $('#dress').addEventListener('click',()=>togglePanel(panel.hidden));
+$('#duX').addEventListener('click',()=>togglePanel(false));
+addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!panel.hidden&&$('#ed').hidden)togglePanel(false)});
 $('#closep').addEventListener('click',()=>togglePanel(false));
 panel.addEventListener('click',ev=>{
   const s=ev.target.closest('[data-sel]'),k=ev.target.closest('[data-k]');
