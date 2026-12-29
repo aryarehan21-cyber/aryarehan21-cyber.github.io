@@ -1279,6 +1279,16 @@ Object.assign(SCENES.library,{pal:['#efe6d6','#c9a27a'],dc:'#8a5a33',doors:[{to:
     +R(1880,130,240,190,'#fff6e6',12)+T(2000,206,[48,44,46,36][p],WORDS[p],'#e5484d')+PA('M1930 250Q1965 230 2000 250Q2035 230 2070 250V296Q2035 276 2000 296Q1965 276 1930 296Z','#8fdcff')+LN('M2000 250V296','#fff6e6',5)
     +LN('M1880 584L1868 735M2120 584L2132 735','#8a5a33',14)+R(1850,560,300,24,'#a8683a',10)
     +LN('M2196 470V716M2344 470V716M2196 478H2160','#9aa7c7',10)+R(2188,540,164,14,'#25c2b0',6)+R(2188,680,164,14,'#25c2b0',6)+C(2208,726,11,INK)+C(2332,726,11,INK)}});
+/* more library books: colored spines, and storybooks that show their picture on the front */
+const SPINES=[['#ff5fa2','heart'],['#25c2b0','star'],['#ff8a3d','lines'],['#8a70f0','moon'],['#6fd0ff','flower'],['#c9a7ff','heart'],['#ffb3d5','star'],['#2b62c9','moon'],['#3fae56','flower'],['#a8465e','lines'],['#ffd23f','dots'],['#fff6e6','dots']];
+SPINES.forEach(([c,m],i)=>{const w=[34,40,30,36][i%4],h=[84,94,76,90,80][i%5],x=w/2,y=h/2,k=c==='#fff6e6'?'#ff5fa2':c==='#ffd23f'?'#6b4de6':'#fff6e6',n='stroke="none"',band=q=>`<rect x="5" y="${q}" width="${w-10}" height="6" fill="${k}" ${n}/>`;
+  ITEMS['spine'+i]={w,h,type:'toy',svg:`<rect x="3" y="3" width="${w-6}" height="${h-6}" rx="4" fill="${c}"/>`+band(12)+band(h-18)+({heart:`<path d="${heart(x,y+1,1)}" fill="${k}" ${n}/>`,star:`<polygon points="${star(x,y,11,5)}" fill="${k}" ${n}/>`,moon:`<path d="M${x+4} ${y-11}a11 11 0 1 0 5 16a10 10 0 0 1 -5 -16z" fill="${k}" ${n}/>`,
+    flower:rng(5,j=>`<circle cx="${(x+6*Math.cos(j*1.257)).toFixed(1)}" cy="${(y+6*Math.sin(j*1.257)).toFixed(1)}" r="4.5" fill="${k}" ${n}/>`)+`<circle cx="${x}" cy="${y}" r="3.5" fill="#ffd23f" ${n}/>`,lines:band(y-8)+band(y+3),dots:rng(3,j=>`<circle cx="${x}" cy="${y-12+j*12}" r="4" fill="${k}" ${n}/>`)})[m]}});
+const COVERS=[['unicorn','UNICORNS','#c9a7ff'],['cat','KITTENS','#ffd23f'],['rocket','SPACE','#5a4b9a'],['butterfly','BUGS','#9fe3a8'],['fish','OCEAN','#8fdcff'],['robot','ROBOTS','#ff8a3d'],['dragon','DRAGONS','#ffb3d5'],['crown','PRINCESS','#ff5fa2'],['cupcake','BAKING','#fff1c9'],['frog','FROGS','#6fd0ff'],['dog','PUPPIES','#25c2b0'],['shell','MERMAIDS','#7fe0d4'],['bunny','BUNNIES','#5fd068'],['planet','PLANETS','#2b62c9']];
+COVERS.forEach(([k,name,c])=>{const I=ITEMS[k],z=Math.min(44/I.w,44/I.h);
+  ITEMS['cover_'+k]={w:68,h:92,type:'toy',svg:`<rect x="4" y="4" width="60" height="84" rx="6" fill="${c}"/><path d="M12 4V88" fill="none" stroke-width="3"/><rect x="15" y="11" width="46" height="16" rx="4" fill="#fff" stroke="none"/><text x="38" y="23" font-family="Baloo 2,sans-serif" font-size="11" font-weight="800" fill="${INK}" stroke="none" text-anchor="middle" textLength="${Math.min(42,name.length*7)}" lengthAdjust="spacingAndGlyphs">${name}</text><g transform="translate(${38-I.w*z/2} ${57-I.h*z/2}) scale(${z})">${I.svg}</g>`}});
+/* the bottom of each bookcase is a shelf too */
+SCENES.library.surfaces.push({id:'l04',x1:95,x2:505,y:724},{id:'l14',x1:595,x2:1005,y:724});
 SCENES.library.surfaces.push({id:'rt',x1:1865,x2:2135,y:560},{id:'t1',x1:2200,x2:2340,y:540},{id:'t2',x1:2200,x2:2340,y:680});
 SCENES.library.hots.push({id:'poster',x:1880,y:130,w:240,h:190,label:'Poster: change the word'});
 Object.assign(SCENES.museum,{pal:['#f3ead9','#d9d2c4'],dc:'#8c7a5b',doors:[{to:'space',...FARDOOR,label:'Door to the space room'}],
@@ -2527,6 +2537,7 @@ const M={
  mermaid:(x,y,r)=>P(`M${x} ${y+r*.9}L${x-r} ${y-r*.2}Q${x-r*.8} ${y-r} ${x-r*.45} ${y-r*.55}Q${x} ${y-r*1.25} ${x+r*.45} ${y-r*.55}Q${x+r*.8} ${y-r} ${x+r} ${y-r*.2}Z`,'#7fe0d4')+P(`M${x} ${y+r*.8}L${x-r*.55} ${y-r*.35}M${x} ${y+r*.8}V${y-r*.7}M${x} ${y+r*.8}L${x+r*.55} ${y-r*.35}`,'none','stroke-width="1.6"'),
  candy:(x,y,r)=>P(`M${x-r*.6} ${y}L${x-r*1.25} ${y-r*.55}V${y+r*.55}ZM${x+r*.6} ${y}L${x+r*1.25} ${y-r*.55}V${y+r*.55}Z`,'#ffd23f')+Ci(x,y,r*.7,'#ff5fa2')+P(`M${x-r*.35} ${y}q${r*.1} ${-r*.45} ${r*.35} ${-r*.35}q${r*.35} ${r*.2} 0 ${r*.45}`,'none','stroke="#fff" stroke-width="2.5"'),
  flower:(x,y,r)=>[0,1,2,3,4].map(i=>Ci(x+Math.cos(i*1.256-1.57)*r*.6,y+Math.sin(i*1.256-1.57)*r*.6,r*.42,'#ff8ac0')).join('')+Ci(x,y,r*.38,'#ffd23f')};
+globalThis.PACKMARK=M;
 const pack=(key,title,kind,main,trim,list)=>{const ids=list.map(([n,w,h,type,art,extra])=>{const id='pk_'+key+'_'+n;ITEMS[id]=Object.assign({w,h,type:type||'toy',svg:art},extra||{});return id});PACKS.push({key:key+kind,title,kind,ids,c:main})};
 const clothes=(k,title,a,b)=>{const m=(x,y,r)=>M[k](x,y,r*(k==='kitty'||k==='uni'?.72:k==='pets'?.7:1));return pack(k,title,'clothes',a,b,[
   ['gown',80,92,'gown',P('M28 4L36 12L44 4L52 8L48 34L74 84Q40 96 6 84L32 34L28 8Z',a)+Re(28,30,24,8,b,3)+P('M14 76Q40 88 66 76','none',`stroke="${b}" stroke-width="5"`)+m(40,60,13),{color:a,trim:b}],
@@ -4867,6 +4878,89 @@ SCENES.flowergarden={name:'Flower garden',icon:'bouquet',pal:['#bfe9ff','#8ddb76
 const XJ=(k,cx,cy,s)=>{const I=ITEMS[k];if(!I)return '';const q=s/Math.max(I.w,I.h);return `<g transform="translate(${cx-I.w*q/2} ${cy-I.h*q/2}) scale(${q})">${G(I.svg)}</g>`};
 CARD.flowergarden=['#bfe9ff','bouquet'];
 return {SEEDS,BED,plots,seed}})();
+/* ---------- houses that come with the packs: one for each theme, with the pack's own things in it. A clothes pack and a furniture pack of one theme share a house. The alicorn pack has none.
+   A house is a place like any other (key ph_ and the theme), but it is on the globe only after the player got it from the Packs button: S.packHomes keeps which ones.
+   To add one: a line in HOMES. rooms: bedroom, dressing room, living room, kitchen; each lists the things that stand there from left to right, ~ after a thing puts it on the shelf or the counter. */
+globalThis.PACKHOME={};
+{const ST=`stroke="${INK}" stroke-width="4" stroke-linejoin="round"`,S3=`stroke="${INK}" stroke-width="3" stroke-linejoin="round"`,X0=230,PW=880,X1=X0+PW*2,UP=300,TOP=-62;
+/* a loaf to sleep in, for the bakery */
+ITEMS.ph_breadbed={w:210,h:110,type:'',svg:R(16,86,14,20,'#8c6a44',3)+R(180,86,14,20,'#8c6a44',3)+PA('M8 92V52Q8 14 48 18Q88 4 120 18Q176 8 200 48V92Z','#e7a566')+PA('M76 92V56Q80 44 100 46H186Q202 50 202 64V92Z','#ffd3e8')+R(24,40,54,30,'#fff',12)+LN('M100 22l14 14M132 20l14 14M164 24l12 12','#a8683a',5)+C(120,70,6,'#ff5fa2')+C(150,62,6,'#ffd23f')+C(178,74,6,'#6fd0ff')};
+const mk=(k,x,y,r)=>{const f=PACKMARK[k];return f?`<g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${f(x,y,r)}</g>`:''};
+const roofY=(d,c)=>PA(d,c,ST),DOME='M150 -62Q240 -226 1110 -228Q1980 -226 2070 -62Z',GABLE='M150 -62L300 -226H1920L2070 -62Z',
+ face=(x,y,k=1)=>C(x-70*k,y,13*k,INK)+C(x+70*k,y,13*k,INK)+C(x-66*k,y-5*k,5*k,'#fff')+C(x+74*k,y-5*k,5*k,'#fff')+LN(`M${x-22*k} ${y+12*k}q${22*k} ${18*k} ${44*k} 0`,INK,5*k)+EL(x-108*k,y+18*k,16*k,11*k,'#ff9ecb')+EL(x+108*k,y+18*k,16*k,11*k,'#ff9ecb'),
+ row=(n,f)=>rng(n,i=>f(230+i*1760/(n-1),i)),scal=(c,n=16)=>PA(`M150 -74H2070${rng(n,()=>`q${-960/n} 64 ${-1920/n} 0`)}Z`,c,ST);
+const ears=(d,c,q)=>PA(d(440,-1),c,ST)+PA(d(1780,1),c,ST)+(q||'');
+const ROOF={
+ kitty:()=>PA('M330 -150L390 -238L560 -200ZM1890 -150L1830 -238L1660 -200Z','#ffb3d5',ST)+roofY(DOME,'#ff8ac0')+scal('#ffd3e8')+face(1110,-160)+LN('M900 -150h-90M905 -128l-88 16M1320 -150h90M1315 -128l88 16',INK,5)+[480,1740].map(x=>mk('bow',x,-128,40)).join(''),
+ uni:()=>roofY(DOME,'#b98cff')+['#ff8ac0','#ffd23f','#9fe8d5','#6fd0ff'].map((c,i)=>LN(`M${230+i*60} -66Q${330+i*56} ${-196+i*26} 1110 ${-198+i*26}T${1990-i*60} -66`,c,18)).join('')+PA('M1070 -186L1110 -240L1150 -186Z','#ffd23f',ST)+R(990,-172,240,92,'#fff',46,ST)+face(1110,-136,.8)+[520,1700].map(x=>mk('uni',x,-118,34)).join(''),
+ rain:()=>['#e5484d','#ff8a3d','#ffd23f','#5fd068','#6fd0ff','#7a4fd6'].map((c,i)=>PA(`M${150+i*66} -62Q${240+i*62} ${-226+i*24} 1110 ${-228+i*24}Q${1980-i*62} ${-226+i*24} ${2070-i*66} -62Z`,c,S3)).join('')+[[250,1],[1970,1],[1110,1.2]].map(([x,q])=>C(x-50*q,-84,34*q,'#fff')+C(x+50*q,-84,34*q,'#fff')+C(x,-100,46*q,'#fff')).join('')+face(1110,-100,.5),
+ castle:()=>R(170,-150,1880,90,'#c9a7ff',0,ST)+rng(17,i=>R(176+i*113,-184,64,40,'#c9a7ff',4,ST))+[260,1110,1960].map((x,i)=>R(x-80,-170,160,110,'#a98bff',4,ST)+PA(`M${x-104} -166L${x} -238L${x+104} -166Z`,['#ff5fa2','#ffd23f','#3d8bff'][i],ST)+R(x-18,-140,36,56,'#3a3560',18,S3)).join('')+[560,810,1410,1660].map(x=>mk('castle',x,-108,30)).join(''),
+ bow:()=>roofY(GABLE,'#3d8bff')+scal('#bfe9ff')+row(7,(x,i)=>i===3?'':mk('bow',x,-140,34))+PA('M1110 -150L960 -226V-84ZM1110 -150L1260 -226V-84Z','#ff8ac0',ST)+C(1110,-152,34,'#ffd3e8',ST),
+ flower:()=>roofY(DOME,'#5cc46a')+row(11,(x,i)=>[0,1,2,3,4].map(j=>C(x+Math.cos(j*1.256-1.57)*26,-104-(i%2)*44+Math.sin(j*1.256-1.57)*26,18,['#ff8ac0','#fff','#c9a7ff','#ffd3e8'][i%4],S3)).join('')+C(x,-104-(i%2)*44,14,'#ffd23f',S3)),
+ pets:()=>roofY(DOME,'#ffb26b')+PA('M270 -176Q170 -190 180 -90Q200 -40 270 -70Q330 -110 380 -190ZM1950 -176Q2050 -190 2040 -90Q2020 -40 1950 -70Q1890 -110 1840 -190Z','#c98845',ST)+C(1110,-122,18,INK)+LN('M1110 -104q-10 24 -36 16M1110 -104q10 24 36 16',INK,5)+C(1010,-160,14,INK)+C(1210,-160,14,INK)+C(1015,-165,5,'#fff')+C(1215,-165,5,'#fff')+[520,720,1500,1700].map(x=>mk('pets',x,-124,38)).join(''),
+ mermaid:()=>PA('M150 -62Q150 -150 330 -150Q370 -216 640 -200Q760 -238 1110 -236Q1460 -238 1580 -200Q1850 -216 1890 -150Q2070 -150 2070 -62Z','#ff9ecb',ST)+[330,640,900,1320,1580,1890].map(x=>LN(`M1110 -62L${x} ${x<600||x>1700?-146:-198}`,INK,4)).join('')+C(1110,-108,40,'#fff',ST)+C(1098,-120,11,'#ffe6f5')+[250,1970].map(x=>mk('mermaid',x,-104,30)).join(''),
+ party:()=>PA('M150 -62L1110 -234L2070 -62Z','#ff8ac0',ST)+[0,1,2,3].map(i=>PA(`M${390+i*480-120} -62L1110 -234L${390+i*480+120} -62Z`,['#c9a7ff','#ffd23f','#6fd0ff','#9fe8d5'][i],S3)).join('')+scal('#fff6e6',20)+mk('uni',1110,-172,40)+[210,2010].map((x,i)=>LN(`M${x} -64Q${x-10} -110 ${x} -150`,INK,3)+EL(x,-180,30,36,['#6fd0ff','#ffd23f'][i],ST)).join(''),
+ space:()=>PA('M160 -62L90 -200L300 -110ZM2060 -62L2130 -200L1920 -110Z','#e5484d',ST)+roofY(DOME,'#f4f5fb')+PA('M760 -221Q1110 -236 1460 -221Q1400 -176 1110 -172Q820 -176 760 -221Z','#e5484d',ST)+row(7,(x,i)=>C(x,-108,i===3?46:28,'#ffd23f',ST)+C(x,-108,i===3?34:19,'#8fdcff',S3)),
+ jungle:()=>row(14,(x,i)=>EL(x,-120-(i%2)*36,120,70,['#3fae56','#5fd068','#4fb860'][i%3],ST))+row(9,(x,i)=>PA(`M${x-34} -72Q${x-20} ${-20+i%2*24} ${x} ${-10+i%2*20}Q${x+20} ${-20+i%2*24} ${x+34} -72Z`,'#5fd068',S3))+[420,980,1540,1860].map((x,i)=>C(x,-150,15,['#e5484d','#ffd23f'][i%2],S3)).join(''),
+ bakery:()=>PA('M150 -62Q130 -130 260 -138Q330 -196 520 -180Q640 -232 860 -214Q1110 -250 1360 -214Q1580 -232 1700 -180Q1890 -196 1960 -138Q2090 -130 2070 -62Z','#ffb3d5',ST)+scal('#fff6e6',14)+row(15,(x,i)=>`<g transform="rotate(${i*47%90-45} ${x} ${-130-(i%3)*22})">${R(x-14,-134-(i%3)*22,28,9,['#ffd23f','#6fd0ff','#5fd068','#fff','#e5484d'][i%5],4)}</g>`)+C(1110,-206,26,'#e5484d',ST),
+ candy:()=>roofY('M150 -74L300 -226H1920L2070 -74Z','#fff')+scal('#fff',14)+row(12,(x,i)=>C(x,-100-(i%2)*62,20,['#e5484d','#ffd23f','#5fd068','#ff5fa2','#6fd0ff','#c9a7ff'][i%6],ST))};
+/* the same set of furniture for the packs that have it all */
+const SET=k=>[[k+'_bed',k+'_lamp',k+'_chest',k+'_plush',k+'_desk'],[k+'_bath',k+'_mirror',k+'_balloons'],[k+'_sofa',k+'_rug',k+'_tv',k+'_plant',k+'_swing',k+'_tent',k+'_window~'],[k+'_fridge',k+'_cake~',k+'_tea~',k+'_table',k+'_chair',k+'_shelf']],
+ WEAR=k=>[[k+'_gown',k+'_partydress',k+'_top'],[k+'_hat',k+'_ears',k+'_purse'],[k+'_shoe',k+'_boots',k+'_pyjama']];
+/* key: name, roof, the land outside, trim, mark on the walls, four wall colours, floor, things, clothes, what it says when the roof is tapped, picture on the globe */
+const HOMES={
+ kitty:['Kitty house','kitty','meadow','#ff5fa2','kitty',['#ffe3f1','#fff0d9','#ffd9ea','#fff4d6'],'#f0b9d0',SET('kitty'),WEAR('kitty'),'Meow!'],
+ uni:['Unicorn house','uni','clouds','#7a4fd6','uni',['#efe4ff','#ffe4f1','#dff4ff','#fff4cf'],'#d9b8f5',[['@uniown_hornbed','uni_lamp','uni_chest','uni_plush','uni_desk'],['uni_bath','uni_mirror','uni_balloons'],['uni_sofa','@uniown_rainbowmat','uni_tv','@uniown_table','@uniown_chair','uni_plant','@uniown_cupstand~'],['@uniown_fridge','@uniown_kettle~','@uniown_cereal~','@uniown_stove','@uniown_sink','@uniown_cupboard']],WEAR('uni'),'Neigh! Magic!'],
+ rain:['Rainbow house','rain','meadow','#3d8bff','rain',['#dff4ff','#ffe3e8','#fff4cf','#ddf6e0'],'#e7c08a',SET('rain'),WEAR('rain'),'What a big rainbow!'],
+ castle:['Castle house','castle','meadow','#7a4fd6','castle',['#e9e0ff','#fff0c9','#e0e6ff','#ffe3f1'],'#c3b3e6',SET('castle'),[['sgown0','sgown1','hennin'],['crown','royalcrown','tiara'],['knighthelm','necklace','ring']],'Welcome to the castle!'],
+ bow:['Blue bows house','bow','meadow','#3d8bff','bow',['#dff0ff','#ffe9f3','#e6f6ff','#eef0ff'],'#b9d3ee',SET('bow'),WEAR('bow'),'So many bows!'],
+ flower:['Flower house','flower','meadow','#3fae56','flower',['#e6f8dc','#ffe6f0','#fff6d2','#e0f6ea'],'#dcb98a',SET('flower'),WEAR('flower'),'Smell the flowers!'],
+ pets:['Pets house','pets','meadow','#ff8a3d','pets',['#fff0d2','#e2f4ff','#ffe8d6','#e9f8dc'],'#e0b07c',SET('pets'),WEAR('pets'),'Woof woof!'],
+ mermaid:['Mermaid house','mermaid','sea','#25c2b0','mermaid',['#d4f6f0','#e6dcff','#cfeaff','#ffe0ea'],'#e9cf95',SET('mermaid'),WEAR('mermaid'),'Splash!'],
+ uniparty:['Unicorn party house','party','clouds','#ff5fa2','uni',['#ffe4f1','#e9e0ff','#fff4cf','#dff4ff'],'#f5bcd8',[['uniparty_cloudbed','uniparty_friend','uniparty_balloons','@babyuni','@gift_unicorn'],['@singbox','@claw','uniparty_balloons'],['uni_sofa','@carousel','uni_rug','@drum','@guitar','@gift_box','uniparty_banner~'],['@uniown_fridge','uniparty_cake~','@cupcake~','uni_table','uni_chair','@gift_wand','@popcorn']],[['uni_gown','uni_partydress','uni_top'],['uniparty_hat','uni_ears','@partyhat'],['uni_shoe','uni_boots','@wand']],'Party time!'],
+ space:['Space house','space','space','#3d8bff','*',['#3b3478','#2d4d8a','#5a3f8f','#2f6b80'],'#8f86c9',[['space_rocketbed','space_moonrug','space_planetlamp','space_alien','@rocket'],['space_astro','@robot','space_telescope'],['space_ufochair','space_moonrug','space_telescope','space_alien','space_ufochair','space_astro','@planet~'],['@soda~','@cookie~','@donut~','space_ufochair','space_planetlamp','@robot','@moonrock']],[['@spacehelmet','space_alien'],['@globe','@binoculars','@magnifier'],['@gem','@moonrock','@medkit']],'3, 2, 1, blast off!'],
+ jungle:['Jungle house','jungle','jungle','#3fae56','*',['#dff5cf','#fff0c4','#d2f0dc','#ffe9cf'],'#b98a5a',[['jungle_hammock','jungle_vinelamp','jungle_monkey','jungle_treeshelf'],['jungle_shroom','@koala','jungle_vinelamp'],['jungle_logtable','jungle_pond','jungle_monkey','@elephant','jungle_shroom','@parrot~','@toucan~'],['@banana~','@coconut~','@watermelon~','jungle_logtable','jungle_shroom','@lion','jungle_treeshelf']],[['@explorerhat','@sunhat'],['@binoculars','@compass','@camera'],['@map','@magnifier','@frog']],'Ooh ooh, ah ah!'],
+ bakery:['Bakery house','bakery','candy','#e5484d','*',['#ffe6f0','#fff3d6','#e2f4ff','#ffeedd'],'#d9a56c',[['@ph_breadbed','bakery_cookierug','bakery_donutlamp','bakery_cupchair','@ginger'],['bakery_mixer','bakery_breadshelf','@cocoa'],['bakery_counter','bakery_cookierug','bakery_cupchair','bakery_cupchair','bakery_donutlamp','@pie~','@pretzel~'],['bakery_bigoven','@cupcake~','@croissant~','@cakeslice~','bakery_mixer','bakery_breadshelf','bakery_cupchair']],[['@chefhat','bakery_mixer'],['@bread','@donut','@cookie'],['@macaron0','@macaron1','@macaron2']],'Fresh bread!'],
+ candy:['Candy house','candy','candy','#ff5fa2','candy',['#ffe0ee','#dff3ff','#fff3c9','#dcf8e6'],'#e7b27a',SET('candy'),WEAR('candy'),'Yummy!']};
+const kindOf=n=>{const k=n.replace('~','');return k[0]==='@'?(ITEMS[k.slice(1)]?k.slice(1):'pk_'+k.slice(1)):ITEMS['pk_'+k]?'pk_'+k:k};
+const room=i=>[X0+(i%2)*PW,i<2?UP:735],WX=X0+PW+570,CX=X0+PW+118;
+for(const key in HOMES){const [name,roof,out,dc,mark,walls,fl,things,wear,shout]=HOMES[key],k='ph_'+key,dark=key==='space',dot=dark?'#ffe066':'#fff',
+  sm=(x,y,r)=>mark==='*'?(key==='space'?STAR(x,y,r,'#ffe066'):key==='jungle'?PA(`M${x} ${y+r}Q${x-r*1.2} ${y} ${x} ${y-r}Q${x+r*1.2} ${y} ${x} ${y+r}Z`,'#5fd068',S3)+LN(`M${x} ${y+r}V${y-r*.4}`,INK,2):C(x,y,r,'#ff8ac0',S3)+C(x,y,r*.36,'#fff6e6',S3)):mk(mark,x,y,r),
+  win=(x,y,s)=>R(x-12,y-12,204,164,'#fff',14,S3)+R(x,y,180,140,s.night?'#2b2a6b':out==='sea'?'#4fc3e8':out==='space'?'#1b1947':'#a9e2ff',6,S3)+(s.night||out==='space'?STAR(x+44,y+42,13,'#ffe066')+STAR(x+136,y+94,10,'#fff')+C(x+126,y+40,18,'#fff3b0'):out==='sea'?C(x+50,y+100,12,'#fff','opacity=".5"')+C(x+66,y+60,8,'#fff','opacity=".5"')+C(x+130,y+80,15,'#fff','opacity=".5"'):C(x+136,y+40,20,'#ffd23f')+EL(x+56,y+56,34,13,'#fff')+PA(`M${x+2} ${y+138}V${y+112}Q${x+46} ${y+84} ${x+90} ${y+112}T${x+178} ${y+106}V${y+138}Z`,'#6fcf6a'))+LN(`M${x+90} ${y}V${y+140}M${x} ${y+70}H${x+180}`,'#fff',8)+PA(`M${x-20} ${y-16}H${x+50}Q${x+44} ${y+80} ${x-20} ${y+120}ZM${x+200} ${y-16}H${x+130}Q${x+136} ${y+80} ${x+200} ${y+120}Z`,dc,S3+' opacity=".92"')+R(x-34,y-26,248,14,'#ffd23f',7,S3),
+  pic=(x,y)=>R(x-46,y-42,92,84,'#fff',12,S3)+R(x-37,y-33,74,66,dark?'#4a3a8f':'#fff6e6',8)+sm(x,y+4,20);
+  const sc={name,packhome:key,icon:CARD.home[1],pal:[walls[0],fl],dc,out,wide:X1+230,noLoft:1,far:()=>'',doors:[],dark:s=>s.night?.22:0,
+   surfaces:[{...FLOOR},{id:'up',x1:X0-14,x2:X1+14,y:UP},{id:'shelf',x1:X0+560,x2:X0+840,y:480},{id:'bar',x1:CX,x2:CX+240,y:625},
+    {id:'w1',x1:WX+10,x2:WX+280,y:98,group:'closet'},{id:'w2',x1:WX+10,x2:WX+280,y:194,group:'closet'},{id:'w3',x1:WX+10,x2:WX+280,y:288,group:'closet'}],
+   hots:[{id:'roof',x:X0+580,y:-236,w:600,h:160,label:name+': tap the roof'},{id:'win1',x:X0+585,y:-14,w:190,h:150,label:'Window: day or night'},{id:'win2',x:X0+130,y:380,w:190,h:150,label:'Window: day or night'},{id:'closet',x:WX,y:-26,w:290,h:40,label:'Closet: open or close'},{id:'doors',x:WX,y:14,w:290,h:282,label:'Closet: open it'}],
+   taps:{roof:['brief','roof',1600,shout,X0+PW,-110,[523,659,784,1047]],win1:['flip','night'],win2:['flip','night'],closet:['flip','closet'],doors:['flip','closet']},
+   bg:s=>{const land=(FARSET[out]&&FARSET[out].bg||THEMES[out].bg)();return land
+    +`<g class="${s.roof?'phhop':''}">${ROOF[roof]()}</g>`+R(X0-22,TOP-8,PW*2+44,852,'#fffaf2',10,ST)
+    +[0,1,2,3].map(i=>{const [x,f]=room(i),y=i<2?TOP+4:342,h=i<2?336:444;return R(x+4,y,PW-8,h,walls[i])
+      +rng(2,j=>rng(10,q=>{const a=x+50+q*88+(j%2)*44,b=y+34+j*96+(i>1?20:0);return a>x+PW-30?'':(q+j)%3?C(a,b,7,dot,`opacity="${dark?.5:.85}"`):`<g opacity=".55">${sm(a,b,13)}</g>`}))
+      +R(x+4,f-42,PW-8,i<2?72:97,fl)+rng(5,q=>LN(`M${x+100+q*170} ${f-30}v${i<2?56:80}`,INK,2,'opacity=".13"'))+R(x+4,f-52,PW-8,12,'#fff',0,S3)
+      +LN(`M${x+PW/2} ${y}v${i<2?16:28}`,INK,4)+PA(`M${x+PW/2-36} ${y+(i<2?38:52)}q36 -46 72 0Z`,s.night?'#b9a98a':'#ffd23f',S3)}).join('')
+    +win(X0+590,-10,s)+win(X0+135,385,s)+pic(X0+PW+190,40)+pic(X0+PW+590,440)+pic(X0+PW+740,440)
+    /* the wall shelf, the counter and the closet */
+    +R(X0+545,480,310,16,dc,8,S3)+LN(`M${X0+580} 498v26M${X0+820} 498v26`,INK,5)
+    +R(CX-6,625,252,18,'#fff',8,S3)+R(CX+8,643,16,86,dc,4,S3)+R(CX+216,643,16,86,dc,4,S3)+R(CX+8,694,224,12,dc,5,S3)
+    +R(WX-8,-28,306,328,dc,18,ST)+R(WX+8,8,274,284,s.closet?'#5a3f6b':'#fff',6,S3)+sm(WX+145,-10,17)
+    +(s.closet?[98,194].map(y=>R(WX+8,y,274,8,'#e7a566',0,S3)).join('')+PA(`M${WX+8} 8L${WX-46} 26V300L${WX+8} 292ZM${WX+282} 8L${WX+336} 26V300L${WX+282} 292Z`,'#fff',S3)
+      :LN(`M${WX+145} 8V292`,INK,4)+C(WX+130,150,8,'#ffd23f',S3)+C(WX+160,150,8,'#ffd23f',S3)+sm(WX+72,90,30)+sm(WX+218,90,30))
+    +R(X0-16,UP+26,PW*2+32,18,'#fffaf2',4,S3)+R(X0+PW-9,TOP,18,844,'#fffaf2',4,S3)}};
+  sc.hots.forEach(h=>h.y+=OY);sc.surfaces.forEach(q=>q.y+=OY);SCENES[k]=sc;CARD[k]=[sc.pal[0],sc.icon];
+  /* where everything stands on the first visit */
+  PACKHOME[key]={scene:k,name,roof:()=>ROOF[roof](),wall:walls[0],dc,sm,items(){const l=[];
+    things.forEach((r,i)=>{const [x,f]=room(i),on=r.filter(n=>/~$/.test(n)).map(kindOf),all=r.filter(n=>!/~$/.test(n)).map(kindOf),flat=q=>/rug$|mat$/.test(q),up=all.filter(q=>!flat(q)),
+       a=i===3?up.slice(0,1):up,b=i===3?up.slice(1):[],line=(z,x1,x2)=>{const t=z.reduce((n,q)=>n+ITEMS[q].w,0),g=(x2-x1-t)/(z.length+1);let c=x1+g;z.forEach(q=>{l.push([q,c+ITEMS[q].w/2,i<2?'up':'floor',f]);c+=ITEMS[q].w+g})};
+      if(i===3){if(on.length&&up[0]&&ITEMS[up[0]].w<135){line(a,x+2,CX-4)}else b.unshift(...a);line(b,CX+246,x+PW-8)}else line(a,x+10,i===1?WX-20:x+PW-10);
+      all.filter(flat).forEach(q=>l.push([q,x+(i?330:420),i<2?'up':'floor',f-1]));
+      on.forEach((q,j)=>{const s=i===3?[CX,CX+240,'bar',625]:[X0+560,X0+840,'shelf',480];l.push([q,s[0]+(s[1]-s[0])*(j+.5)/on.length,s[2],s[3]])})});
+    wear.forEach((r,j)=>r.forEach((n,i)=>{const q=kindOf(n);if(ITEMS[q])l.push([q,WX+10+270*(i+.5)/r.length,'w'+(j+1),[98,194,288][j]])}));return l}};
+}
+/* which house a pack comes with */
+const OWN={uniownfurniture:'uni',unipartyparty:'uniparty',alicornfurniture:null};
+PACKHOME.of=q=>{const h=q.key in OWN?OWN[q.key]:q.key.replace(/(clothes|furniture|party)$/,'');return PACKHOME[h]&&h?h:null};
+}
 const seasonNow=()=>[3,3,0,0,0,1,1,1,2,2,2,3][new Date().getMonth()];
 const DEF19={rink:{season:seasonNow(),lights:true,snow:0,sent:false,wishes:[]},parlour:{scoops:[],sprinkles:true},petshop:{small:0},hotel:{lamp:true,key:0},hotelroom:{night:false,tv:0}};
 /* pack 19: the ice rink, the ice cream parlour, the pet shop and the hotel */
@@ -5073,6 +5167,13 @@ if(!S.mansionsIn){S.mansionsIn=1;const {put,who}=newcomers(),T1={size:1,grown:tr
   for(const k in SCENES){const sc=SCENES[k];if(!/^mn/.test(sc.in||''))continue;(sc.folk||[]).forEach(([x,sf,i,w,hat])=>who(k,x,sf,i,{K,T:T1}[w],...(ITEMS[hat]?[hat]:[])));
     (sc.things||[]).forEach(([kind,x,sf])=>{if(!ITEMS[kind])return;const e=put({t:'item',kind},k,x,sf);if(ITEMS[kind].type==='food')e.home={scene:k,x,y:e.y,surf:sf}})}
   S.ents.slice(n0).forEach(e=>{const q=e.surf&&surf(e.scene,e.surf);if(!q||e.on)return;if(q.swim)e.swim=true;if(q.anim)e.anim=q.anim;if(q.bounce&&e.t==='char')e.bounce=true})}
+/* lots more books in the library, put in one time only, in the free spots around whatever already stands on the shelves */
+if(!S.booksIn){S.booksIn=1;const {put}=newcomers();let a=0,b=0;
+  [...[0,1].flatMap(j=>[0,1,2,3,4].map(i=>'l'+j+i)),'t1','t2'].forEach((id,r)=>{const q=surf('library',id),busy=S.ents.filter(e=>e.scene==='library'&&e.surf===id&&!e.on&&!e.inPack).map(e=>{const w=e.t==='item'&&ITEMS[e.kind]?ITEMS[e.kind].w/2:70;return [e.x-w,e.x+w]});
+    for(let x=q.x1,n=r%4;;n++){const front=n%5===3,kind=front?'cover_'+COVERS[b%COVERS.length][0]:'spine'+a*5%12,w=ITEMS[kind].w,hit=busy.find(z=>x<z[1]&&x+w>z[0]);
+      if(hit){x=hit[1]+1;n--;continue}
+      if(x+w>q.x2+4)break;
+      put({t:'item',kind},'library',x+w/2,id);front?b++:a++;x+=w+1}})}
 /* home-made lands and friends' names ride along in the saved game; a land that is not in it is not a place */
 S.lands=(Array.isArray(S.lands)?S.lands:[]).filter(L=>L&&SCENES[L.id]&&SCENES[L.id].land).slice(0,6);
 for(const k in SCENES)if(SCENES[k].land&&!S.lands.some(L=>L.id===k)){delete SCENES[k];delete CARD[k];delete S.st[k]}
@@ -5764,7 +5865,7 @@ Object.assign(ACT,{
 
 /* ---------- places, toolbar ---------- */
 /* the map shows places; the rooms inside a place are reached through its doors */
-const PLACES=Object.keys(SCENES).filter(k=>!SCENES[k].in&&k!=='castle');PLACES.splice(1,0,'castle');
+const PLACES=Object.keys(SCENES).filter(k=>!SCENES[k].in&&k!=='castle'&&(!SCENES[k].packhome||(S.packHomes||{})[SCENES[k].packhome]));PLACES.splice(1,0,'castle');
 function go(k,at){
   if(k!==S.cur){for(const d of drags.values())if(d.moved){d.e.drag=false;d.e.scene='tray';d.e.x=clamp(d.e.x-cam,60,Math.max(60,VW-60));d.e.y=H-14}bagSpread();drags.clear();S.cur=k;fxL.textContent='';farReset();slide(at==null||VW>=W?camHome():at-VW/2,true)}
   tone(392,.1,'triangle',.1,588);showMap(false);refresh();
@@ -5800,8 +5901,8 @@ function randomLook(){
   if(Math.random()<.4)L.extra=0;if(L.hair>=10&&Math.random()<.8)L.hair=Math.floor(Math.random()*9);if(Math.random()<.85)L.skin=SKINS[Math.floor(Math.random()*10)];
   return L;
 }
-/* how many friends there can be; more than 75 already live here in a new game */
-const MAXF=150;
+/* how many friends the game can hold. The places already come with about 300, so keep this well above that or "Add a friend" stops working */
+const MAXF=500;
 function renderPanel(){
   const far=e=>e.scene===S.cur||e.scene==='tray'?0:1,cs=S.ents.filter(e=>e.t==='char').sort((a,b)=>far(a)-far(b)),c=cs.find(e=>e.id===sel)||cs[0];sel=c.id;const L=look(c);
   $('#pick').innerHTML=cs.map((e,i)=>`<button class="face" data-sel="${e.id}" aria-pressed="${e.id===sel}" aria-label="Friend ${i+1}">${charSVG(e,'head')}</button>`).join('');
@@ -5903,6 +6004,7 @@ try{(()=>{
 #calfull[hidden]{display:none!important}
 #packsbox .gcard{max-width:940px;width:96%;max-height:96%;padding:10px 14px;gap:6px}
 #packsbox h2{margin:0;font-size:24px}#packsbox p{margin:0}
+#packsbox .phome{display:flex;align-items:center;gap:8px;background:#ffd23f;font-size:18px}#packsbox .phome svg{width:58px;height:52px}@keyframes phhop{30%{transform:translateY(-14px)}60%{transform:none}80%{transform:translateY(-6px)}}.phhop{animation:phhop .7s 2}
 #packsbox .grow{gap:6px}#packsbox .pill{font-size:14px;padding:3px 10px}
 #packsbox .xrow{gap:6px}#packsbox .xit{width:clamp(40px,7.6vh,70px);height:clamp(40px,7.6vh,70px);padding:3px}
 #housebox .gcard,#bpbox .gcard,#cubbox .gcard{max-width:960px;width:96%;padding:10px 14px;gap:5px}
@@ -7186,6 +7288,8 @@ const CPAL=more=>`<span class="cpal">${charSVG({id:'cool',t:'char',look:Object.a
 const CPIP=(i,peek)=>`<svg width="130" height="120" viewBox="-60 -64 120 110">${PIPA(i,0,14,38,peek,false)}</svg>`;
 const COOL={
   fresh:[
+    {on:'2026-12-29',name:'Pack houses',text:'Packs come with a house now! Open Packs and get one.',pic:()=>SHOT('ph_mermaid',0,-240,[{},{closet:1}],2220),show:()=>openPacks(PACKS.findIndex(p=>p.title==='Mermaid Cove furniture'))},
+    {on:'2026-12-29',name:'Lots more library books',text:'The shelves are full! Give a book to a friend.',pic:()=>CROW(CTHING('cover_unicorn',110),CTHING('cover_dragon',110),CTHING('cover_cat',110)),show:()=>spot('library',300,400,'Pick a book!')},
     {on:'2026-12-29',name:'Photo album',text:'Tap the camera to take a photo of your game!',pic:()=>CROW(...[...document.querySelectorAll('#phbar svg')].map(q=>`<svg width="110" height="110" ${q.outerHTML.slice(4)}`)),show:()=>$('#photob').animate([{transform:'scale(1)'},{transform:'scale(1.35) rotate(-8deg)'},{transform:'scale(1)'}],{duration:700,iterations:5})},
     {on:'2026-12-29',name:'Friends can talk',text:'Put two friends close together. Tap one and they talk!',pic:()=>CROW(CPAL({}),'<span class="cbig">💬</span>',CPAL({hair:3,hairC:HAIRC[5],top:CLOTH[3]})),show:showChat},
     {on:'2026-12-29',name:'Tap twice to skate',text:'In the ice rink, tap a friend 2 times. They skate all by themselves!',pic:()=>`<span class="cwalk">${CPAL({skates:true})}</span>`+FINGER('tap',50,55),show:()=>{const l=S.ents.filter(e=>e.t==='char'&&e.scene==='rink'&&!e.on&&!e.lying),e=l.find(q=>q.surf==='ice')||l[0];e?spot('rink',e.x,e.y-OY-150,'Tap me 2 times!'):spot('rink',1360,600,'Bring a friend here!')}},
@@ -7330,6 +7434,15 @@ function openTricks(tab){
 }
 setTimeout(()=>{coolBadge();topWait()},60);
 setTimeout(()=>{let after=$('#packsb');for(const [id,label,f] of [['calb','Calendar',openCalendar],['tricksb','Cool tricks',()=>openTricks('fresh')]]){const b=document.createElement('button');b.className='pill';b.id=id;b.textContent=label;if(id==='tricksb'){b.innerHTML='<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1Q23 16 39 20Q23 24 20 39Q17 24 1 20Q17 16 20 1Z" fill="#fff" stroke="#2b2350" stroke-width="2.5" stroke-linejoin="round"/></svg>';b.setAttribute('aria-label',label);b.title=label;b.style.cssText='background:#3d8bff;padding:2px 12px;line-height:0'}if(id==='calb'){b.innerHTML='<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true" stroke="#2b2350" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="7" width="32" height="29" rx="5" fill="#fff"/><path d="M4 16V12Q4 7 9 7H31Q36 7 36 12V16Z" fill="#e5484d"/><path d="M12 3v8M28 3v8" fill="none"/><path d="M11 23h4M18 23h4M25 23h4M11 30h4M18 30h4" fill="none" stroke="#3d8bff" stroke-width="4"/></svg>';b.setAttribute('aria-label',label);b.title=label;b.style.cssText='padding:2px 12px;line-height:0'}b.addEventListener('click',f);after?after.after(b):$('header').append(b);after=b}},0);
+/* a pack's house goes on the globe, with its things in it, the first time the player gets it */
+function givePackHome(h){
+  const H=PACKHOME[h];if(!H)return false;S.packHomes=S.packHomes||{};if(S.packHomes[h])return false;
+  S.packHomes[h]=1;S.st[H.scene]=S.st[H.scene]||{};
+  H.items().forEach(([kind,x,sf,y])=>{const e={id:'e'+S.nid++,t:'item',kind,scene:H.scene,x:Math.round(x),y:OY+y,surf:sf};if(ITEMS[kind].type==='food')e.home={scene:H.scene,x:e.x,y:e.y,surf:sf};S.ents.push(e)});
+  if(!PLACES.includes(H.scene))PLACES.push(H.scene);save();return true;
+}
+const homeArt=h=>{const H=PACKHOME[h];return `<rect x="6" y="88" width="88" height="8" rx="2" fill="#8ddb76"/><rect x="14" y="46" width="72" height="44" rx="3" fill="${H.wall}"/><g transform="translate(-3.3 58) scale(.048 .19)">${H.roof()}</g><rect x="42" y="64" width="16" height="26" rx="6" fill="${H.dc}"/><rect x="21" y="56" width="14" height="14" rx="3" fill="#bfe9ff"/><rect x="65" y="56" width="14" height="14" rx="3" fill="#bfe9ff"/>`};
+Object.keys(PACKHOME).filter(h=>h!=='of').forEach((h,i)=>{const k=PACKHOME[h].scene;BLD[k]=()=>homeArt(h);SPOT[k]=[-168+i*27,[-12,34,-48][i%3]]});
 /* new things go side by side along the floor, starting where the player looks, and only in the free spaces between what stands there already. In the
    house a floor with no room left is passed over for the other one. A place too small for one row gets two: the tall things
    at the back and the low ones in front. Furniture goes in the order of a room, with its rug under the table. */
@@ -7337,8 +7450,8 @@ const SETORDER=['bed','lamp','plush','chest','mirror','plant','sofa','tv','rug',
 function neat(made){
   const last=e=>e.kind.split('_').pop(),rank=e=>{const i=SETORDER.indexOf(last(e));return i<0?-1:i},w=e=>ITEMS[e.kind].w,house=S.cur==='myhouse',base=SF(S.cur)[0];
   const list=made.slice().sort((a,b)=>rank(a)-rank(b)),flat=e=>ITEMS[e.kind].h<60&&/rug$|mat$/.test(e.kind),rugs=list.length>1?list.filter(flat):[],up=list.filter(e=>!rugs.includes(e));
-  let GAP=14,near=26,plan=null;const L=house?252:50,land=(x,f)=>{const q=landing(clamp(x,LX+24,WR-24),f.y);return q.slide||q.group?f:q};
-  const floors=[{q:base,R:(house?230+880*HOUSE.colsOf(HOUSE.houseOf(S.st.myhouse).rooms.length):W)-50}];if(house){const u=surf('myhouse','up');floors.push({q:u,R:u.x2-40})}
+  let GAP=14,near=26,plan=null;const two=SCENES[S.cur].packhome,L=house||two?252:50,land=(x,f)=>{const q=landing(clamp(x,LX+24,WR-24),f.y);return q.slide||q.group?f:q};
+  const floors=[{q:base,R:(house?230+880*HOUSE.colsOf(HOUSE.houseOf(S.st.myhouse).rooms.length):two?W-200:W)-50}];if(two)floors.push({q:surf(S.cur,'up'),R:W-250});if(house){const u=surf('myhouse','up');floors.push({q:u,R:u.x2-40})}
   const put=(e,x,f,dy)=>{const q=land(x,f);e.x=x;e.y=q.y-(q.lift||0)+dy;e.surf=q.id;e.swim=!!q.swim;e.anim=q.anim||null};
   /* the free stretches of a floor, from left to right: dry, with nothing on them, and not across a wall of the house. dy is a line a little in front of
      the middle of the floor, or behind it */
@@ -7369,16 +7482,18 @@ function neat(made){
 /* the Packs button: pick a pack, then take one thing or the whole pack */
 function openPacks(sel){
   const K=sel==null?null:PACKS[sel];
-  const pic=k=>isvg(k);
-  const m=modal('packsbox',K?`<h2>${K.title}</h2><p>Tap a thing to get it, or take the whole pack.</p><div class="xrow">${K.ids.map(k=>`<button class="xit" data-k="${k}" aria-label="Get ${k}">${pic(k)}</button>`).join('')}</div><div class="grow"><button class="pill" data-all="1">Get the whole pack</button><button class="pill" data-back="1">All packs</button><button class="pill" data-x="1">Close</button></div>`
+  const pic=k=>isvg(k),hm=K&&PACKHOME.of(K),got=hm&&(S.packHomes||{})[hm];
+  const m=modal('packsbox',K?`<h2>${K.title}</h2><p>Tap a thing to get it, or take the whole pack.</p>${hm?`<button class="pill phome" data-home="1"><svg viewBox="-3 -3 110 100" aria-hidden="true">${G(homeArt(hm))}</svg><span>${got?'Go to the':'Get the'} ${PACKHOME[hm].name}</span></button>`:''}<div class="xrow">${K.ids.map(k=>`<button class="xit" data-k="${k}" aria-label="Get ${k}">${pic(k)}</button>`).join('')}</div><div class="grow"><button class="pill" data-all="1">Get the whole pack</button><button class="pill" data-back="1">All packs</button><button class="pill" data-x="1">Close</button></div>`
     :`<h2>Packs</h2><p>Choose a pack.</p><div class="grow">${PACKS.map((q,i)=>q.from&&(!launched()||q.from>new Date())?'':`<button class="pill" data-p="${i}">${q.title}</button>`).join('')}</div><div class="grow"><button class="pill" data-x="1">Close</button></div>`);
   m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
     if(t.dataset.p){tone(700,.08,'triangle',.1);openPacks(+t.dataset.p);return}
     if(t.dataset.back){openPacks(null);return}
+    if(t.dataset.home){m.hidden=true;const fresh=givePackHome(hm);go(PACKHOME[hm].scene);if(fresh){tune([523,659,784,1047],120,'triangle');fx(cam+VW/2,OY+180,'Your '+PACKHOME[hm].name+'!','say')}return}
     m.hidden=true;if(!t.dataset.k&&!t.dataset.all){tone(400,.1,'sine',.1,300);return}
     const list=t.dataset.all?K.ids:[t.dataset.k];
     const made=list.map(kind=>{const e={id:'e'+S.nid++,t:'item',kind,scene:S.cur,x:cam+VW/2,y:OY+735};S.ents.push(e);return e});
-    neat(made);renderEnts();made.forEach(e=>animate(e,'pop'));tune([659,784,988],100,'sine');save()};
+    neat(made);renderEnts();made.forEach(e=>animate(e,'pop'));tune([659,784,988],100,'sine');save();
+    if(t.dataset.all&&hm&&givePackHome(hm))setTimeout(()=>fx(cam+VW/2,OY+200,'You got the '+PACKHOME[hm].name+' too! Find it on the globe.','say'),500)};
 }
 {const b=document.createElement('button');b.className='pill';b.id='packsb';b.textContent='Packs';b.addEventListener('click',()=>openPacks(null));setTimeout(()=>{const p=$('#pipb');p?p.after(b):$('header').append(b)},0)}
 /* the multifunction pencil case, open: a big picture of it with six buttons. p.pop holds what is popped out, so it stays that way */
