@@ -2821,6 +2821,14 @@ const caseArt=(cn,dn)=>{const C=CASEC[cn],[c,dk,lt,ac]=C,rb=cn==='rainbow',[back
   const stripes=rb?['#ff9f45','#ffd95a','#5fd07c','#4f9bff'].map((q,i)=>`<rect x="${32+i*26}" y="30" width="27" height="82" fill="${q}" stroke="none"/>`).join('')+'<path d="M136 30A28 28 0 0 1 164 58V84A28 28 0 0 1 136 112Z" fill="#b083f5" stroke="none"/><rect x="4" y="30" width="160" height="82" rx="28" fill="none"/>':'';
   return `<g transform="scale(.6) translate(4 8)">${back}<rect x="4" y="30" width="160" height="82" rx="28" fill="${c}"/>${stripes}<path d="M12 88Q14 105 32 107H136Q154 105 156 88" fill="none" stroke="${dk}" stroke-width="5" opacity=".35"/><path d="M22 38Q30 34 44 34" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/><path d="M6 50H162" fill="none" stroke="${dk}" stroke-width="9" stroke-linecap="butt"/><path d="M12 50H156" fill="none" stroke="#fff6e6" stroke-width="4" stroke-dasharray="4 6" stroke-linecap="butt"/>${front}<path d="M150 50v11" fill="none" stroke-width="3"/><path d="${heart(150,67,.8)}" fill="${ac}" stroke-width="2.5"/>${dn==='bunny'?CASEBOW(84,46):''}</g>`};
 for(const c in CASEC)for(const d in CASES)ITEMS['bigcase_'+c+'_'+d]={w:106,h:74,type:'toy',pack:1,svg:caseArt(c,d)};
+/* the multifunction pencil case: a hard box with buttons, and each button makes something pop out (see openMulti).
+   Its kinds are bigcase_<colour>_<design>_multi, so all that a pencil case can do works for it too */
+const CASEFILL=(cn,x,y,w,h,q)=>{const rb=['#f4646c','#ff9f45','#ffd95a','#5fd07c','#4f9bff','#b083f5'],k=w/6;
+  return cn!=='rainbow'?`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${CASEC[cn][0]}"/>`:`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${rb[0]}"/>`+[1,2,3,4].map(i=>`<rect x="${x+i*k}" y="${y}" width="${k+1}" height="${h}" fill="${rb[i]}" stroke="none"/>`).join('')+`<path d="M${x+5*k} ${y}H${x+w-q}Q${x+w} ${y} ${x+w} ${y+q}V${y+h-q}Q${x+w} ${y+h} ${x+w-q} ${y+h}H${x+5*k}Z" fill="${rb[5]}" stroke="none"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="none"/>`};
+const MBTN=['#ff5fa2','#ffd23f','#5fd07c','#4f9bff','#b083f5','#ff9f45'];
+const multiArt=(cn,dn)=>{const C=CASEC[cn],[c,dk,lt,ac]=C,[back,front]=CASEART[dn](C);
+  return `<g transform="scale(.6) translate(4 8)">${back}<rect x="154" y="66" width="22" height="26" rx="6" fill="#ffd23f"/><circle cx="168" cy="79" r="4" fill="${INK}" stroke="none"/>${CASEFILL(cn,4,30,160,104,16)}<path d="M20 38H60" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/><path d="M6 50H162" fill="none" stroke="${dk}" stroke-width="5" stroke-linecap="butt"/>${front}<path d="M6 110H162V118Q162 132 148 132H20Q6 132 6 118Z" fill="${lt}" stroke="none"/><path d="M6 110H162" fill="none" stroke-width="3"/>${MBTN.map((q,i)=>`<circle cx="${24+i*24}" cy="121" r="7" fill="${q}" stroke-width="2.5"/>`).join('')}<rect x="4" y="30" width="160" height="104" rx="16" fill="none"/>${dn==='bunny'?CASEBOW(84,44):''}</g>`};
+for(const c in CASEC)for(const d in CASES)ITEMS['bigcase_'+c+'_'+d+'_multi']={w:110,h:88,type:'toy',pack:1,svg:multiArt(c,d)};
 /* the pet that lives in My own house: any animal in any colour. Each pair is its own kind, mypet_<animal>_<colour>, so a saved pet always knows how it looks.
    Only add animals and colours, never rename them. The colours are main, dark, light. */
 const PETC={caramel:['#e3a965','#b9793a','#fff1dc'],cocoa:['#a8764f','#7a4f30','#f6dfc8'],snow:['#ffffff','#d9cfe6','#fff3f8'],grey:['#b9bdd0','#8a8fa8','#f3f4fa'],pink:['#ffb3d5','#ee7fb0','#fff0f7'],purple:['#cbb0fa','#9d7be0','#f6efff']};
@@ -3330,7 +3338,8 @@ const houseOf=st=>{const s=st||{},r=Array.isArray(s.rooms)?s.rooms:[],w=Array.is
   const t=Array.isArray(s.tones)?s.tones:[],tones=rooms.map((k,i)=>TONES[t[i]]?t[i]:t[i]==='own'?null:OWNTONE[k]||null);
   /* walls the player picked by hand win over the room's colour; -1 is the room colour's own wall */
   const walls=rooms.map((k,i)=>WALLS[w[i]]?w[i]:tones[i]?-1:WALLS[s.wall]?s.wall:OWNWALL[k]);
-  return {fl:FLOORS[s.fl]?s.fl:0,roof:ROOFS[s.roof]?s.roof:0,on:s,rooms,tones,walls,paint:walls.map((v,i)=>v<0?TONES[tones[i]].wall:WALLS[v])}};
+  const own=rooms.map((k,i)=>{const o=(s.own||{})[i];return o&&o[k]?tidyPieces(o[k].q):null});
+  return {own,fl:FLOORS[s.fl]?s.fl:0,roof:ROOFS[s.roof]?s.roof:0,on:s,rooms,tones,walls,paint:walls.map((v,i)=>v<0?TONES[tones[i]].wall:WALLS[v])}};
 const colOf=i=>i<8?i%4:4+((i-8)>>1),isUp=i=>i<8?i>3:i%2===1,roomAt=i=>[X0+colOf(i)*PW,isUp(i)?UP:DOWN];
 /* how many rooms wide the house is, downstairs and upstairs */
 const colsOf=n=>4+Math.ceil((n-8)/2),upsOf=n=>4+Math.floor((n-8)/2);
@@ -3360,29 +3369,63 @@ const bulbs=(x,y,w,cols)=>keep(LN(`M${x} ${y}q${w/8} 34 ${w/4} 0t${w/4} 0t${w/4}
 const poster=(x,y,w,h,f,kind,t)=>{const I=ITEMS[kind],k=Math.min((w-14)/I.w,(h-(t?34:14))/I.h);return keep(R(x+3,y+4,w,h,SH,3,'opacity=".16"')+R(x,y,w,h,'#fffaf2',3)+R(x+5,y+5,w-10,h-10,f,2)+`<g transform="translate(${x+w/2-I.w*k/2} ${y+(h-(t?20:0))/2-I.h*k/2}) scale(${k})">${I.svg}</g>`+(t?T(x+w/2,y+h-13,15,t,INK):'')+[x-6,x+w-14].map((a,i)=>`<rect x="${a}" y="${y-5}" width="20" height="9" fill="#ffe08a" opacity=".85" transform="rotate(${i?35:-35} ${a+10} ${y})"/>`).join(''))};
 /* a trunk with a lid, for treasures and toys */
 const trunk=(x,y,w,h,f,g)=>GR(x+w/2,y+2,w*.56)+B(x,y-h+22,w,h-26,U(f),7)+R(x+10,y-h+38,w-20,h-52,'#fff',6,'opacity=".25"')+B(x-6,y-h,w+12,30,U(g),12)+R(x+w/2-10,y-h+20,20,24,'#c79a4b',5)+C(x+w/2,y-h+34,4,'#7a4c2c');
-const ART={
-  office:(x,y,on)=>win(x+300,y-345,190,130)+curtains(x+300,y-374,190,190,'mint',on('curtain'))+poster(x+584,y-368,118,92,'#dff1ff','map')+B(x+738,y-366,84,84,'#fffaf2',42)+C(x+780,y-324,36,'#fff','stroke="#ad7643" stroke-width="6"')+LN(`M${x+780} ${y-324}v-22M${x+780} ${y-324}l16 8`,INK,4)+rug(x+450,y+8,270,'#9fd0c2','#dff3ec')
-    +GR(x+144,y+2,110)+B(x+56,y-336,176,332,U('wood'),8)+rng(4,j=>R(x+68,y-324+j*78,152,68,'#7a4c2c',4,'opacity=".55"')+(j===1?C(x+104,y-214,20,U('blue'))+R(x+100,y-196,8,14,'#c79a4b')+R(x+88,y-184,32,6,'#c79a4b',2)+R(x+146,y-232,60,52,'#fffaf2',4)+PA(`M${x+176} ${y-190}c-22-14-18-32-6-32q6 0 6 7q0-7 6-7c12 0 16 18-6 32Z`,'#ff8fb4'):j===3?R(x+72,y-86,68,64,U('mint'),5)+R(x+148,y-86,68,64,U('sun'),5)+R(x+92,y-62,28,8,'#fff',4)+R(x+168,y-62,28,8,'#fff',4):rng(9,i=>R(x+72+i*16,y-318+j*78+(i*5%4)*5,13,62-(i*5%4)*5,['#5f8fc4','#7cc0b4','#e9b44c','#d9736b','#a487cf'][(i+j)%5],2))))
-    +GR(x+462,y+2,210)+wood(x+284,y-148,356,20,7)+B(x+300,y-128,112,122,U('wood'),6)+[0,1].map(i=>R(x+310,y-118+i*54,92,46,'#fff',5,'opacity=".2"')+knob(x+356,y-95+i*54)).join('')+R(x+610,y-128,18,126,U('dark'),4)
-    +R(x+462,y-166,16,18,'#8a919c')+B(x+438,y-154,64,8,'#a4aab4',4)+B(x+392,y-252,156,92,'#3a3a48',9)+(on('screen')?R(x+400,y-244,140,76,'#20202c',4):R(x+400,y-244,140,76,U('sky'),4)+PA(`M${x+400} ${y-168}v-22l36-24 32 22 30-16 42 24v16Z`,'#7cb968'))+tableLamp(x+332,y-150,'#e5484d',on('lamp'))+B(x+574,y-182,26,34,'#fffaf2',5)+LN(`M${x+600} ${y-174}q14 0 14 10t-14 10`,'#fffaf2',5)
-    +GR(x+516,y+2,64)+V(`M${x+468} ${y-150}q0-22 22-22h52q22 0 22 22l-6 72h-84Z`,'#4f7fa8')+B(x+456,y-82,120,26,'#5f93bf',13)+R(x+511,y-58,10,34,'#80868f')+LN(`M${x+476} ${y-10}L${x+516} ${y-26}L${x+556} ${y-10}`,'#80868f',9)+C(x+476,y-7,8,INK)+C(x+516,y-7,8,INK)+C(x+556,y-7,8,INK)+drawers(x+692,y,140,172,3,'blue')+plant(x+800,y-180,.42),
-  empty:(x,y,on)=>win(x+330,y-330,210,190)+curtains(x+330,y-362,210,320,'cur',on('curtain')),
-  living:(x,y,on)=>win(x+190,y-335,220,180)+curtains(x+190,y-366,220,300,'cur',on('curtain'))+pic(x+722,y-350,110,130,'#cfe6ea','#eab04f')+rug(x+300,y+8,260,'#f1c9c6','#fbe6e0')+GR(x+300,y+2,250)
+/* the kitchen's cupboard doors, used in three of its pieces */
+const kdoor=(a,b,w,h)=>R(a+4,b+4,w-8,h-8,'#6da694',5)+R(a+6,b+6,w-12,h-12,U('tq'),4)+R(a+20,b+20,w-40,h-40,'#fff',4,'opacity=".22"')+bar(a+w-18,b+h/2-18,36),kup=(a,y)=>B(a,y-385,130,150,U('tq'),6)+kdoor(a,y-385,130,150)+glow(a+50,y-392,80);
+const KITCHEN={wall:(x,y)=>R(x+70,y-215,500,46,'#fffaf2')+rng(2,j=>rng(11,i=>{const X=x+70,a=Math.max(X,X+i*48-(j%2)*24),b=Math.min(X+500,X+i*48-(j%2)*24+45);return b>a?R(a,y-213+j*23,b-a,20,(i+j)%3?'#f1e9df':'#e6ddd1',2):''})),
+    cupl:(x,y)=>kup(x+70,y),cupr:(x,y)=>kup(x+440,y),window:(x,y)=>win(x+248,y-370,144,110),
+    counter:(x,y)=>{const X=x+70;return GR(x+320,y+2,290)+R(X+8,y-14,484,14,'#3b2f2c')+R(X,y-160,500,148,'#79b4a4',5)+kdoor(X,y-160,125,148)+R(X+128,y-160,150,148,U('metal'),8)+R(X+144,y-112,118,82,'#2a2630',8)+PA(`M${X+162} ${y-112}h34l-32 82h-20v-34z`,'#fff','opacity=".14"')+R(X+144,y-128,118,7,'#80868f',3)+rng(4,i=>knob(X+158+i*30,y-143))+kdoor(X+280,y-160,110,148)+kdoor(X+390,y-160,110,148)+B(X-12,y-182,524,24,U('white'))
+      +LN(`M${X+322} ${y-182}v-44q0-24 24-24t22 24v6`,'#c79a4b',9)},
+    pot:(x,y)=>B(x+228,y-222,82,40,U('red'),9)+EL(x+269,y-222,41,8,'#ee8579')+EL(x+269,y-231,8,6,'#7a4c2c'),
+    fruit:(x,y)=>C(x+510,y-208,14,'#d9473f')+C(x+534,y-210,14,'#eba83c')+C(x+522,y-221,14,'#86b04a')+PA(`M${x+480} ${y-208}h84q-6 26 -32 26h-20q-26 0 -32 -26Z`,U('pot')),
+    fridge:(x,y)=>GR(x+705,y+2,100)+B(x+620,y-350,165,346,U('fridge'),18)+R(x+620,y-222,165,5,'#b9b5b1')+bar(x+636,y-280,46)+bar(x+636,y-196,74),
+    bread:(x,y)=>B(x+82,y-230,118,46,U('sun'),14)+R(x+92,y-222,98,28,'#fff',8,'opacity=".3"')+knob(x+141,y-207),
+    yum:(x,y)=>poster(x+791,y-366,66,86,'#ffd3e2','cupcake','YUM'),berry:(x,y)=>poster(x+791,y-262,66,86,'#dff7f0','strawberry')};
+const PARTS={
+  office:{window:(x,y,on)=>win(x+300,y-345,190,130)+curtains(x+300,y-374,190,190,'mint',on('curtain')),
+    map:(x,y,on)=>poster(x+584,y-368,118,92,'#dff1ff','map'),
+    clock:(x,y,on)=>B(x+738,y-366,84,84,'#fffaf2',42)+C(x+780,y-324,36,'#fff','stroke="#ad7643" stroke-width="6"')+LN(`M${x+780} ${y-324}v-22M${x+780} ${y-324}l16 8`,INK,4),
+    rug:(x,y,on)=>rug(x+450,y+8,270,'#9fd0c2','#dff3ec'),
+    shelf:(x,y,on)=>GR(x+144,y+2,110)+B(x+56,y-336,176,332,U('wood'),8)+rng(4,j=>R(x+68,y-324+j*78,152,68,'#7a4c2c',4,'opacity=".55"')+(j===1?C(x+104,y-214,20,U('blue'))+R(x+100,y-196,8,14,'#c79a4b')+R(x+88,y-184,32,6,'#c79a4b',2)+R(x+146,y-232,60,52,'#fffaf2',4)+PA(`M${x+176} ${y-190}c-22-14-18-32-6-32q6 0 6 7q0-7 6-7c12 0 16 18-6 32Z`,'#ff8fb4'):j===3?R(x+72,y-86,68,64,U('mint'),5)+R(x+148,y-86,68,64,U('sun'),5)+R(x+92,y-62,28,8,'#fff',4)+R(x+168,y-62,28,8,'#fff',4):rng(9,i=>R(x+72+i*16,y-318+j*78+(i*5%4)*5,13,62-(i*5%4)*5,['#5f8fc4','#7cc0b4','#e9b44c','#d9736b','#a487cf'][(i+j)%5],2)))),
+    desk:(x,y,on)=>GR(x+462,y+2,210)+wood(x+284,y-148,356,20,7)+B(x+300,y-128,112,122,U('wood'),6)+[0,1].map(i=>R(x+310,y-118+i*54,92,46,'#fff',5,'opacity=".2"')+knob(x+356,y-95+i*54)).join('')+R(x+610,y-128,18,126,U('dark'),4),
+    screen:(x,y,on)=>R(x+462,y-166,16,18,'#8a919c')+B(x+438,y-154,64,8,'#a4aab4',4)+B(x+392,y-252,156,92,'#3a3a48',9)+(on('screen')?R(x+400,y-244,140,76,'#20202c',4):R(x+400,y-244,140,76,U('sky'),4)+PA(`M${x+400} ${y-168}v-22l36-24 32 22 30-16 42 24v16Z`,'#7cb968')),
+    lamp:(x,y,on)=>tableLamp(x+332,y-150,'#e5484d',on('lamp')),
+    mug:(x,y,on)=>B(x+574,y-182,26,34,'#fffaf2',5)+LN(`M${x+600} ${y-174}q14 0 14 10t-14 10`,'#fffaf2',5),
+    chair:(x,y,on)=>GR(x+516,y+2,64)+V(`M${x+468} ${y-150}q0-22 22-22h52q22 0 22 22l-6 72h-84Z`,'#4f7fa8')+B(x+456,y-82,120,26,'#5f93bf',13)+R(x+511,y-58,10,34,'#80868f')+LN(`M${x+476} ${y-10}L${x+516} ${y-26}L${x+556} ${y-10}`,'#80868f',9)+C(x+476,y-7,8,INK)+C(x+516,y-7,8,INK)+C(x+556,y-7,8,INK),
+    files:(x,y,on)=>drawers(x+692,y,140,172,3,'blue'),
+    plant:(x,y,on)=>plant(x+800,y-180,.42)},
+  empty:{window:(x,y,on)=>win(x+330,y-330,210,190)+curtains(x+330,y-362,210,320,'cur',on('curtain'))},
+  living:{window:(x,y,on)=>win(x+190,y-335,220,180)+curtains(x+190,y-366,220,300,'cur',on('curtain')),
+    pic:(x,y,on)=>pic(x+722,y-350,110,130,'#cfe6ea','#eab04f'),
+    rug:(x,y,on)=>rug(x+300,y+8,260,'#f1c9c6','#fbe6e0'),
+    sofa:(x,y,on)=>GR(x+300,y+2,250)
     +B(x+95,y-195,410,150,U('so1'),34)+R(x+112,y-184,184,110,U('so2'),26)+R(x+304,y-184,184,110,U('so2'),26)+R(x+95,y-82,410,58,U('so1'),16)+R(x+108,y-98,190,42,U('so2'),18)+R(x+302,y-98,190,42,U('so2'),18)+B(x+62,y-138,62,114,U('so2'),28)+B(x+476,y-138,62,114,U('so2'),28)+R(x+84,y-26,20,26,U('dark'),5)+R(x+498,y-26,20,26,U('dark'),5)
-    +`<g transform="rotate(-9 ${x+165} ${y-120})">${B(x+130,y-156,74,70,U('pink'),20)}</g><g transform="rotate(8 ${x+440} ${y-120})">${B(x+398,y-156,74,70,U('mint'),20)}</g>`+lamp(x+640,y,290,on('lamp'))+GR(x+780,y+2,100)+B(x+694,y-88,172,82,U('wood'),7)+[702,783].map(a=>R(x+a,y-80,75,64,'#fff',5,'opacity=".2"')).join('')+knob(x+768,y-48)+knob(x+792,y-48)+B(x+688,y-98,184,14,U('dark'),5)+R(x+760,y-110,40,12,'#4a4a58',3)+B(x+700,y-208,160,100,'#3a3a48',9)+(on('tv')?R(x+708,y-200,144,84,U('sky'),4)+PA(`M${x+708} ${y-116}v-22q36-26 72 0t72 0v22Z`,'#7cb968')+PA(`M${x+744} ${y-126}a36 36 0 0 1 72 0`,'none','stroke="#ff8fb4" stroke-width="7"')+PA(`M${x+752} ${y-126}a28 28 0 0 1 56 0`,'none','stroke="#ffd76a" stroke-width="7"')+C(x+832,y-182,9,'#ffd23f'):R(x+708,y-200,144,84,'#20202c',4)+PA(`M${x+730} ${y-200}h26l-40 84h-8v-38z`,'#fff','opacity=".1"')),
-  kitchen:(x,y,on)=>{const X=x+70,door=(a,b,w,h)=>R(a+4,b+4,w-8,h-8,'#6da694',5)+R(a+6,b+6,w-12,h-12,U('tq'),4)+R(a+20,b+20,w-40,h-40,'#fff',4,'opacity=".22"')+bar(a+w-18,b+h/2-18,36),up=(a,w)=>B(a,y-385,w,150,U('tq'),6)+door(a,y-385,w,150);
-    return R(X,y-215,500,46,'#fffaf2')+rng(2,j=>rng(11,i=>{const a=Math.max(X,X+i*48-(j%2)*24),b=Math.min(X+500,X+i*48-(j%2)*24+45);return b>a?R(a,y-213+j*23,b-a,20,(i+j)%3?'#f1e9df':'#e6ddd1',2):''}))+up(X,130)+up(X+370,130)+win(X+178,y-370,144,110)
-      +GR(x+320,y+2,290)+R(X+8,y-14,484,14,'#3b2f2c')+R(X,y-160,500,148,'#79b4a4',5)+door(X,y-160,125,148)+R(X+128,y-160,150,148,U('metal'),8)+R(X+144,y-112,118,82,'#2a2630',8)+PA(`M${X+162} ${y-112}h34l-32 82h-20v-34z`,'#fff','opacity=".14"')+R(X+144,y-128,118,7,'#80868f',3)+rng(4,i=>knob(X+158+i*30,y-143))+door(X+280,y-160,110,148)+door(X+390,y-160,110,148)+B(X-12,y-182,524,24,U('white'))
-      +B(X+158,y-222,82,40,U('red'),9)+EL(X+199,y-222,41,8,'#ee8579')+EL(X+199,y-231,8,6,'#7a4c2c')+LN(`M${X+322} ${y-182}v-44q0-24 24-24t22 24v6`,'#c79a4b',9)+C(X+440,y-208,14,'#d9473f')+C(X+464,y-210,14,'#eba83c')+C(X+452,y-221,14,'#86b04a')+PA(`M${X+410} ${y-208}h84q-6 26 -32 26h-20q-26 0 -32 -26Z`,U('pot'))
-      +GR(x+705,y+2,100)+B(x+620,y-350,165,346,U('fridge'),18)+R(x+620,y-222,165,5,'#b9b5b1')+bar(x+636,y-280,46)+bar(x+636,y-196,74)+B(X+12,y-230,118,46,U('sun'),14)+R(X+22,y-222,98,28,'#fff',8,'opacity=".3"')+knob(X+71,y-207)+poster(x+791,y-366,66,86,'#ffd3e2','cupcake','YUM')+poster(x+791,y-262,66,86,'#dff7f0','strawberry')+[X+120,X+400].map(a=>glow(a,y-392,80)).join('')},
-  bathroom:(x,y,on)=>rng(12,i=>LN(`M${x+14+i*78} ${y-180}V${y-44}`,'#fff',3,'opacity=".8"'))+rng(3,i=>LN(`M${x+14} ${y-180+i*46}H${x+866}`,'#fff',3,'opacity=".8"'))+R(x+14,y-190,852,12,U('mint'))+win(x+250,y-355,130,110)+rug(x+280,y+8,220,'#ffd3e2','#fff0f5')
-    +LN(`M${x+78} ${y-120}V${y-330}q0-26 28-26h34`,'#c79a4b',9)+V(`M${x+118} ${y-334}q24-34 48 0Z`,'#c79a4b')+GR(x+290,y+2,230)+[[150,1],[430,-1]].map(([a])=>EL(x+a,y-8,18,12,'#c79a4b')).join('')+V(`M${x+84} ${y-132}H${x+500}q-6 122 -92 122H${x+176}q-86 0 -92 -122Z`,U('white'))+rng(15,i=>C(x+116+i*25,y-146-(i%3)*9,20+(i%2)*6,i%4?'#ffffff':'#e6f6fd'))+B(x+68,y-144,448,22,U('white'),11)
-    +B(x+412,y-356,146,130,U('white'),8)+[418,487].map(a=>R(x+a,y-348,65,114,U('mint'),6)+R(x+a+9,y-339,47,96,'#fff',5,'opacity=".3"')).join('')+knob(x+477,y-290)+knob(x+493,y-290)+LN(`M${x+772} ${y-322}h94`,'#c79a4b',7)+[[780,'pink'],[824,'blue']].map(([a,f])=>R(x+a+3,y-320,36,112,SH,3,'opacity=".12"')+R(x+a,y-324,36,112,U(f),4)+R(x+a,y-232,36,7,'#fff',0,'opacity=".6"')).join('')+EL(x+676,y-270,70,88,'#c79a4b')+EL(x+676,y-270,59,77,U('sky'))+PA(`M${x+650} ${y-336}h24l-34 118q-14-14 -20-34Z`,'#fff','opacity=".4"')+drawers(x+580,y,195,142,1,'wood')+PA(`M${x+626} ${y-178}h104q-6 30 -34 30h-36q-28 0 -34 -30Z`,U('white'))+LN(`M${x+678} ${y-178}v-14q0-12 12-12h10v8`,'#c79a4b',7)+plant(x+826,y,.52),
-  play:(x,y,on)=>poster(x+596,y-374,74,92,'#dff1ff','robot')+poster(x+684,y-374,74,92,'#fff3c4','toycastle')+poster(x+772,y-374,74,92,'#ffd3e2','dragon')+bulbs(x+80,y-376,440,['#ff8fb4','#ffd76a','#8fd6bd','#8fc3ef'])+rug(x+420,y+8,240,'#fbe3a6','#fff4d3')+GR(x+190,y+2,170)+B(x+55,y-300,280,296,U('white'),10)
-    +rng(9,i=>{const a=x+68+(i%3)*88,b=y-288+(i>>1>3?2:Math.floor(i/3))*95,k=(i*2+(i/3|0))%5,f=['pink','sun','mint','blue','lilac'][k];return R(a,b,78,84,'#e9ddd0',5)+(i%3===0?R(a+8,b+36,62,46,U(f),9)+R(a+26,b+48,26,8,'#fff',4,'opacity=".8"'):i%3===1?C(a+26,b+60,23,U(f))+R(a+46,b+52,30,30,U(['mint','blue','pink'][(i/3)|0]),5):rng(5,j=>R(a+6+j*14,b+30-(j*7%4)*5,11,54+(j*7%4)*5,['#e58fa6','#7cc0b4','#e9b44c','#a487cf','#8fb3d9'][(j+i)%5],2)))})
-    +GR(x+650,y+2,190)+LN(`M${x+508} ${y}V${y-262}M${x+586} ${y}V${y-262}`,'#6fbfae',13)+rng(5,i=>LN(`M${x+508} ${y-34-i*34}h78`,'#8fd6c5',8))+LN(`M${x+508} ${y-236}h78`,'#8fd6c5',8)+C(x+508,y-266,11,'#f2b84a')+C(x+586,y-266,11,'#f2b84a')+B(x+498,y-196,100,16,U('sun'))+LN(`M${x+596} ${y-184}q60 0 120 86t112 82`,'#c9557c',38)+LN(`M${x+596} ${y-190}q60 0 120 86t112 82`,'#ff9dbd',28)+trunk(x+348,y,138,92,'lilac','pink')
-    +B(x+660,y-44,42,42,U('blue'))+B(x+706,y-44,42,42,U('sun'))+B(x+683,y-86,42,42,U('red')),
-  girl:(x,y,on)=>bulbs(x+258,y-374,160,['#ff8fb4','#ffe08a','#d3c0f2'])+rug(x+430,y+8,250,'#ffc9dc','#fff0f6')+GR(x+232,y+2,215)
+    +`<g transform="rotate(-9 ${x+165} ${y-120})">${B(x+130,y-156,74,70,U('pink'),20)}</g><g transform="rotate(8 ${x+440} ${y-120})">${B(x+398,y-156,74,70,U('mint'),20)}</g>`,
+    lamp:(x,y,on)=>lamp(x+640,y,290,on('lamp')),
+    cab:(x,y,on)=>GR(x+780,y+2,100)+B(x+694,y-88,172,82,U('wood'),7)+[702,783].map(a=>R(x+a,y-80,75,64,'#fff',5,'opacity=".2"')).join('')+knob(x+768,y-48)+knob(x+792,y-48)+B(x+688,y-98,184,14,U('dark'),5),
+    tv:(x,y,on)=>R(x+760,y-110,40,12,'#4a4a58',3)+B(x+700,y-208,160,100,'#3a3a48',9)+(on('tv')?R(x+708,y-200,144,84,U('sky'),4)+PA(`M${x+708} ${y-116}v-22q36-26 72 0t72 0v22Z`,'#7cb968')+PA(`M${x+744} ${y-126}a36 36 0 0 1 72 0`,'none','stroke="#ff8fb4" stroke-width="7"')+PA(`M${x+752} ${y-126}a28 28 0 0 1 56 0`,'none','stroke="#ffd76a" stroke-width="7"')+C(x+832,y-182,9,'#ffd23f'):R(x+708,y-200,144,84,'#20202c',4)+PA(`M${x+730} ${y-200}h26l-40 84h-8v-38z`,'#fff','opacity=".1"'))},
+  kitchen:KITCHEN,
+  bathroom:{tiles:(x,y,on)=>rng(12,i=>LN(`M${x+14+i*78} ${y-180}V${y-44}`,'#fff',3,'opacity=".8"'))+rng(3,i=>LN(`M${x+14} ${y-180+i*46}H${x+866}`,'#fff',3,'opacity=".8"'))+R(x+14,y-190,852,12,U('mint')),
+    window:(x,y,on)=>win(x+250,y-355,130,110),
+    rug:(x,y,on)=>rug(x+280,y+8,220,'#ffd3e2','#fff0f5'),
+    bath:(x,y,on)=>LN(`M${x+78} ${y-120}V${y-330}q0-26 28-26h34`,'#c79a4b',9)+V(`M${x+118} ${y-334}q24-34 48 0Z`,'#c79a4b')+GR(x+290,y+2,230)+[[150,1],[430,-1]].map(([a])=>EL(x+a,y-8,18,12,'#c79a4b')).join('')+V(`M${x+84} ${y-132}H${x+500}q-6 122 -92 122H${x+176}q-86 0 -92 -122Z`,U('white'))+rng(15,i=>C(x+116+i*25,y-146-(i%3)*9,20+(i%2)*6,i%4?'#ffffff':'#e6f6fd'))+B(x+68,y-144,448,22,U('white'),11),
+    cab:(x,y,on)=>B(x+412,y-356,146,130,U('white'),8)+[418,487].map(a=>R(x+a,y-348,65,114,U('mint'),6)+R(x+a+9,y-339,47,96,'#fff',5,'opacity=".3"')).join('')+knob(x+477,y-290)+knob(x+493,y-290),
+    towels:(x,y,on)=>LN(`M${x+772} ${y-322}h94`,'#c79a4b',7)+[[780,'pink'],[824,'blue']].map(([a,f])=>R(x+a+3,y-320,36,112,SH,3,'opacity=".12"')+R(x+a,y-324,36,112,U(f),4)+R(x+a,y-232,36,7,'#fff',0,'opacity=".6"')).join(''),
+    mirror:(x,y,on)=>EL(x+676,y-270,70,88,'#c79a4b')+EL(x+676,y-270,59,77,U('sky'))+PA(`M${x+650} ${y-336}h24l-34 118q-14-14 -20-34Z`,'#fff','opacity=".4"'),
+    sink:(x,y,on)=>drawers(x+580,y,195,142,1,'wood')+PA(`M${x+626} ${y-178}h104q-6 30 -34 30h-36q-28 0 -34 -30Z`,U('white'))+LN(`M${x+678} ${y-178}v-14q0-12 12-12h10v8`,'#c79a4b',7),
+    plant:(x,y,on)=>plant(x+826,y,.52)},
+  play:{robot:(x,y,on)=>poster(x+596,y-374,74,92,'#dff1ff','robot'),
+    castle:(x,y,on)=>poster(x+684,y-374,74,92,'#fff3c4','toycastle'),
+    dragon:(x,y,on)=>poster(x+772,y-374,74,92,'#ffd3e2','dragon'),
+    lights:(x,y,on)=>bulbs(x+80,y-376,440,['#ff8fb4','#ffd76a','#8fd6bd','#8fc3ef']),
+    rug:(x,y,on)=>rug(x+420,y+8,240,'#fbe3a6','#fff4d3'),
+    shelf:(x,y,on)=>GR(x+190,y+2,170)+B(x+55,y-300,280,296,U('white'),10)
+    +rng(9,i=>{const a=x+68+(i%3)*88,b=y-288+(i>>1>3?2:Math.floor(i/3))*95,k=(i*2+(i/3|0))%5,f=['pink','sun','mint','blue','lilac'][k];return R(a,b,78,84,'#e9ddd0',5)+(i%3===0?R(a+8,b+36,62,46,U(f),9)+R(a+26,b+48,26,8,'#fff',4,'opacity=".8"'):i%3===1?C(a+26,b+60,23,U(f))+R(a+46,b+52,30,30,U(['mint','blue','pink'][(i/3)|0]),5):rng(5,j=>R(a+6+j*14,b+30-(j*7%4)*5,11,54+(j*7%4)*5,['#e58fa6','#7cc0b4','#e9b44c','#a487cf','#8fb3d9'][(j+i)%5],2)))}),
+    slide:(x,y,on)=>GR(x+650,y+2,190)+LN(`M${x+508} ${y}V${y-262}M${x+586} ${y}V${y-262}`,'#6fbfae',13)+rng(5,i=>LN(`M${x+508} ${y-34-i*34}h78`,'#8fd6c5',8))+LN(`M${x+508} ${y-236}h78`,'#8fd6c5',8)+C(x+508,y-266,11,'#f2b84a')+C(x+586,y-266,11,'#f2b84a')+B(x+498,y-196,100,16,U('sun'))+LN(`M${x+596} ${y-184}q60 0 120 86t112 82`,'#c9557c',38)+LN(`M${x+596} ${y-190}q60 0 120 86t112 82`,'#ff9dbd',28),
+    trunk:(x,y,on)=>trunk(x+348,y,138,92,'lilac','pink'),
+    blocks:(x,y,on)=>B(x+660,y-44,42,42,U('blue'))+B(x+706,y-44,42,42,U('sun'))+B(x+683,y-86,42,42,U('red'))},
+  girl:{lights:(x,y,on)=>bulbs(x+258,y-374,160,['#ff8fb4','#ffe08a','#d3c0f2']),
+    rug:(x,y,on)=>rug(x+430,y+8,250,'#ffc9dc','#fff0f6'),
+    bed:(x,y,on)=>GR(x+232,y+2,215)
     /* a high bed with a ladder, and under it open shelves, a bench with a drawer and a string of lights */
     +R(x+66,y-190,346,184,'#c9557c',0,'opacity=".12"')+R(x+66,y-190,346,26,U('fshade'))
     +B(x+74,y-172,112,168,U('white'),8)+[0,1].map(i=>R(x+83,y-163+i*81,94,71,'#e9ddd0',5)+R(x+83,y-163+i*81,94,9,'#000',4,'opacity=".08"')).join('')
@@ -3404,25 +3447,109 @@ const ART={
     +B(x+356,y-206,13,206,U('white'),6)+rng(5,i=>B(x+364,y-42-i*36,50,12,U('pink'),6)+PA(`M${x+389} ${y-32-i*36}c-6-4-5-8-1.500-8q1.500 0 1.500 2q0-2 1.500-2c3.500 0 4.500 4-1.500 8Z`,'#fff','opacity=".9"'))
     /* the curtains, tied back on both sides, and the gold crown */
     +V(`M${x+138} ${y-374}Q${x+84} ${y-354} ${x+58} ${y-318}Q${x+48} ${y-290} ${x+62} ${y-276}Q${x+50} ${y-240} ${x+44} ${y-214}H${x+88}Q${x+84} ${y-246} ${x+74} ${y-276}Q${x+104} ${y-346} ${x+150} ${y-368}Z`,U('pink'))+[[-8,-300],[6,-306]].map(([a])=>LN(`M${x+140} ${y-370}Q${x+94+a} ${y-340} ${x+68+a*.6} ${y-286}`,'#fff',2.5,'opacity=".4"')).join('')+B(x+55,y-284,26,11,U('sun'),5)
-    +V(`M${x+116} ${y-362}L${x+110} ${y-392}L${x+130} ${y-378}L${x+150} ${y-400}L${x+170} ${y-378}L${x+190} ${y-392}L${x+184} ${y-362}Q${x+150} ${y-352} ${x+116} ${y-362}Z`,U('sun'))+C(x+150,y-371,5,'#ff7fae')+C(x+130,y-369,3.5,'#fff')+C(x+170,y-369,3.5,'#fff')
-    +GR(x+559,y+2,125)+R(x+462,y-62,13,62,U('white'),5)+R(x+643,y-62,13,62,U('white'),5)+B(x+450,y-142,218,92,U('white'),10)+[458,565].map(a=>R(x+a,y-134,95,76,U('pink'),8)+R(x+a+8,y-126,79,60,'#fff',6,'opacity=".28"')+PA(`M${x+a+47} ${y-84}c-15-11-12-23-4-23q4 0 4 5q0-5 4-5c8 0 11 12-4 23Z`,'#c79a4b')).join('')+B(x+440,y-156,238,17,'#fffaf2',8)
-    /* the mirror with lights around it */
-    +glow(x+559,y-262,130)+V(`M${x+495} ${y-160}V${y-290}q0-66 64-66t64 66V${y-160}Z`,U('pink'))+PA(`M${x+507} ${y-166}V${y-288}q0-56 52-56t52 56V${y-166}Z`,U('sky'))+PA(`M${x+528} ${y-318}h22l-22 140h-16z`,'#fff','opacity=".4"')+[[501,-180],[501,-218],[501,-256],[505,-296],[526,-334],[559,-350],[592,-334],[613,-296],[617,-256],[617,-218],[617,-180]].map(([a,b])=>C(x+a,y+b,10,'#ffe9b0','opacity=".6"')+C(x+a,y+b,5.5,'#fff')).join('')
-    +PA(`M${x+559} ${y-352}c-24-16-18-36-6-36q6 0 6 8q0-8 6-8c12 0 18 20-6 36Z`,'#ff7fae')
-    /* makeup on the left, jewelry on the right */
-    +R(x+452,y-186,26,30,U('lilac'),5)+LN(`M${x+458} ${y-186}l-5-22M${x+465} ${y-186}v-26M${x+472} ${y-186}l5-20`,'#c79a4b',3)+EL(x+453,y-211,5,8,'#ff9dbd')+EL(x+465,y-216,5,9,'#e58fa6')+EL(x+477,y-209,5,8,'#ff9dbd')+R(x+484,y-176,11,20,'#c79a4b',2)+R(x+486,y-187,7,12,'#e5484d',3)
-    +LN(`M${x+650} ${y-156}v-62M${x+626} ${y-212}h48`,'#c79a4b',5)+EL(x+650,y-157,20,5,'#c79a4b')+PA(`M${x+629} ${y-211}q9 46 18 0`,'none','stroke="#8fd6f7" stroke-width="4" stroke-dasharray="1 6" stroke-linecap="round"')+PA(`M${x+653} ${y-211}q9 56 18 0`,'none','stroke="#ff8ac0" stroke-width="4" stroke-dasharray="1 6" stroke-linecap="round"')+C(x+638,y-186,5,'#a487cf')+C(x+662,y-180,5,'#ffd23f')
-    +B(x+516,y-62,86,28,U('lilac'),14)+LN(`M${x+530} ${y-34}L${x+524} ${y-3}M${x+588} ${y-34}L${x+594} ${y-3}`,'#e9d8cd',9)
-    +poster(x+434,y-372,54,76,'#ffd3e2','butterfly')+poster(x+630,y-372,54,76,'#e6dcf5','unicorn')+poster(x+252,y-176,66,84,'#fff3c4','tiara','WOW')
-    /* the closet for dresses */
-    +GR(x+778,y+2,110)+B(x+692,y-316,172,310,U('white'),10)+V(`M${x+684} ${y-312}q94 -44 188 0v14H${x+684}Z`,U('pink'))+STAR(x+778,y-322,10,'#ffe08a')+[699,781].map(a=>R(x+a,y-292,76,276,U('pink'),7)+R(x+a+9,y-282,58,130,'#fff',8,'opacity=".32"')+R(x+a+9,y-142,58,116,'#fff',8,'opacity=".32"')+PA(`M${x+a+38} ${y-200}c-20-14-15-30-5-30q5 0 5 7q0-7 5-7c10 0 15 16-5 30Z`,'#fff')).join('')+bar(x+766,y-176,40)+bar(x+784,y-176,40),
-  baby:(x,y,on)=>win(x+440,y-335,150,140)+curtains(x+440,y-364,150,250,'blue',on('curtain'))+''
-    +rug(x+430,y+8,250,'#bfe0fa','#eef8ff')+LN(`M${x+220} ${y-408}v44M${x+140} ${y-352}q80 -26 160 0`,'#b08a5c',5)+[[140,'#ffe08a'],[193,'#bfeadb'],[247,'#ffc0d6'],[300,'#a9d3f5']].map(([a,c],i)=>LN(`M${x+a} ${y-(i%3?362:352)}v34`,'#b08a5c',2.5)+(i%2?EL(x+a,y-318,17,11,c)+C(x+a-8,y-325,9,c)+C(x+a+7,y-326,10,c):STAR(x+a,y-314,16,c))).join('')
-    +GR(x+220,y+2,190)+R(x+76,y-212,290,196,'#fffaf2',8,'opacity=".55"')+rng(10,i=>R(x+94+i*28,y-206,9,132,'#efe4d6',4))+B(x+84,y-104,274,48,'#fff',16)+B(x+170,y-116,186,60,U('blue'),18)+B(x+92,y-128,70,38,'#eef8ff',18)+rng(10,i=>R(x+88+i*29,y-190,9,150,'#fff',4))+B(x+64,y-216,18,212,U('wood'),8)+B(x+362,y-216,18,212,U('wood'),8)+wood(x+70,y-206,302,17,8)+wood(x+70,y-52,302,26,8)
-    +drawers(x+560,y,230,150,3,'mint')+B(x+580,y-178,150,22,'#dff1ff',11)+tableLamp(x+756,y-156,'#8fc3ef',on('lamp'))+trunk(x+398,y,142,92,'sun','blue')+poster(x+640,y-376,62,80,'#bfe0fa','rocket')+poster(x+714,y-376,62,80,'#fff3c4','elephant')+poster(x+788,y-376,62,80,'#bfeadb','toycar')+B(x+822,y-40,36,36,U('sun'))+B(x+822,y-76,36,36,U('blue')),
-  bedroom:(x,y,on)=>pic(x+150,y-372,96,112,'#e6dcf5','#a487cf')+pic(x+282,y-372,96,112,'#fbe0e6','#e58fa6')+win(x+530,y-335,110,140)+curtains(x+530,y-364,110,250,'cur',on('curtain'))+rug(x+350,y+8,300,'#d3c0f2','#f3ecff')+GR(x+268,y+2,250)
+    +V(`M${x+116} ${y-362}L${x+110} ${y-392}L${x+130} ${y-378}L${x+150} ${y-400}L${x+170} ${y-378}L${x+190} ${y-392}L${x+184} ${y-362}Q${x+150} ${y-352} ${x+116} ${y-362}Z`,U('sun'))+C(x+150,y-371,5,'#ff7fae')+C(x+130,y-369,3.5,'#fff')+C(x+170,y-369,3.5,'#fff'),
+    vanity:(x,y,on)=>GR(x+559,y+2,125)+R(x+462,y-62,13,62,U('white'),5)+R(x+643,y-62,13,62,U('white'),5)+B(x+450,y-142,218,92,U('white'),10)+[458,565].map(a=>R(x+a,y-134,95,76,U('pink'),8)+R(x+a+8,y-126,79,60,'#fff',6,'opacity=".28"')+PA(`M${x+a+47} ${y-84}c-15-11-12-23-4-23q4 0 4 5q0-5 4-5c8 0 11 12-4 23Z`,'#c79a4b')).join('')+B(x+440,y-156,238,17,'#fffaf2',8),
+    mirror:(x,y,on)=>glow(x+559,y-262,130)+V(`M${x+495} ${y-160}V${y-290}q0-66 64-66t64 66V${y-160}Z`,U('pink'))+PA(`M${x+507} ${y-166}V${y-288}q0-56 52-56t52 56V${y-166}Z`,U('sky'))+PA(`M${x+528} ${y-318}h22l-22 140h-16z`,'#fff','opacity=".4"')+[[501,-180],[501,-218],[501,-256],[505,-296],[526,-334],[559,-350],[592,-334],[613,-296],[617,-256],[617,-218],[617,-180]].map(([a,b])=>C(x+a,y+b,10,'#ffe9b0','opacity=".6"')+C(x+a,y+b,5.5,'#fff')).join('')
+    +PA(`M${x+559} ${y-352}c-24-16-18-36-6-36q6 0 6 8q0-8 6-8c12 0 18 20-6 36Z`,'#ff7fae'),
+    makeup:(x,y,on)=>R(x+452,y-186,26,30,U('lilac'),5)+LN(`M${x+458} ${y-186}l-5-22M${x+465} ${y-186}v-26M${x+472} ${y-186}l5-20`,'#c79a4b',3)+EL(x+453,y-211,5,8,'#ff9dbd')+EL(x+465,y-216,5,9,'#e58fa6')+EL(x+477,y-209,5,8,'#ff9dbd')+R(x+484,y-176,11,20,'#c79a4b',2)+R(x+486,y-187,7,12,'#e5484d',3),
+    jewels:(x,y,on)=>LN(`M${x+650} ${y-156}v-62M${x+626} ${y-212}h48`,'#c79a4b',5)+EL(x+650,y-157,20,5,'#c79a4b')+PA(`M${x+629} ${y-211}q9 46 18 0`,'none','stroke="#8fd6f7" stroke-width="4" stroke-dasharray="1 6" stroke-linecap="round"')+PA(`M${x+653} ${y-211}q9 56 18 0`,'none','stroke="#ff8ac0" stroke-width="4" stroke-dasharray="1 6" stroke-linecap="round"')+C(x+638,y-186,5,'#a487cf')+C(x+662,y-180,5,'#ffd23f'),
+    stool:(x,y,on)=>B(x+516,y-62,86,28,U('lilac'),14)+LN(`M${x+530} ${y-34}L${x+524} ${y-3}M${x+588} ${y-34}L${x+594} ${y-3}`,'#e9d8cd',9),
+    butterfly:(x,y,on)=>poster(x+434,y-372,54,76,'#ffd3e2','butterfly'),
+    unicorn:(x,y,on)=>poster(x+630,y-372,54,76,'#e6dcf5','unicorn'),
+    tiara:(x,y,on)=>poster(x+252,y-176,66,84,'#fff3c4','tiara','WOW'),
+    closet:(x,y,on)=>GR(x+778,y+2,110)+B(x+692,y-316,172,310,U('white'),10)+V(`M${x+684} ${y-312}q94 -44 188 0v14H${x+684}Z`,U('pink'))+STAR(x+778,y-322,10,'#ffe08a')+[699,781].map(a=>R(x+a,y-292,76,276,U('pink'),7)+R(x+a+9,y-282,58,130,'#fff',8,'opacity=".32"')+R(x+a+9,y-142,58,116,'#fff',8,'opacity=".32"')+PA(`M${x+a+38} ${y-200}c-20-14-15-30-5-30q5 0 5 7q0-7 5-7c10 0 15 16-5 30Z`,'#fff')).join('')+bar(x+766,y-176,40)+bar(x+784,y-176,40)},
+  baby:{window:(x,y,on)=>win(x+440,y-335,150,140)+curtains(x+440,y-364,150,250,'blue',on('curtain'))+'',
+    rug:(x,y,on)=>rug(x+430,y+8,250,'#bfe0fa','#eef8ff'),
+    mobile:(x,y,on)=>LN(`M${x+220} ${y-408}v44M${x+140} ${y-352}q80 -26 160 0`,'#b08a5c',5)+[[140,'#ffe08a'],[193,'#bfeadb'],[247,'#ffc0d6'],[300,'#a9d3f5']].map(([a,c],i)=>LN(`M${x+a} ${y-(i%3?362:352)}v34`,'#b08a5c',2.5)+(i%2?EL(x+a,y-318,17,11,c)+C(x+a-8,y-325,9,c)+C(x+a+7,y-326,10,c):STAR(x+a,y-314,16,c))).join(''),
+    cot:(x,y,on)=>GR(x+220,y+2,190)+R(x+76,y-212,290,196,'#fffaf2',8,'opacity=".55"')+rng(10,i=>R(x+94+i*28,y-206,9,132,'#efe4d6',4))+B(x+84,y-104,274,48,'#fff',16)+B(x+170,y-116,186,60,U('blue'),18)+B(x+92,y-128,70,38,'#eef8ff',18)+rng(10,i=>R(x+88+i*29,y-190,9,150,'#fff',4))+B(x+64,y-216,18,212,U('wood'),8)+B(x+362,y-216,18,212,U('wood'),8)+wood(x+70,y-206,302,17,8)+wood(x+70,y-52,302,26,8),
+    chest:(x,y,on)=>drawers(x+560,y,230,150,3,'mint')+B(x+580,y-178,150,22,'#dff1ff',11),
+    lamp:(x,y,on)=>tableLamp(x+756,y-156,'#8fc3ef',on('lamp')),
+    trunk:(x,y,on)=>trunk(x+398,y,142,92,'sun','blue'),
+    rocket:(x,y,on)=>poster(x+640,y-376,62,80,'#bfe0fa','rocket'),
+    elephant:(x,y,on)=>poster(x+714,y-376,62,80,'#fff3c4','elephant'),
+    car:(x,y,on)=>poster(x+788,y-376,62,80,'#bfeadb','toycar'),
+    blocks:(x,y,on)=>B(x+822,y-40,36,36,U('sun'))+B(x+822,y-76,36,36,U('blue'))},
+  bedroom:{pic:(x,y,on)=>pic(x+150,y-372,96,112,'#e6dcf5','#a487cf'),
+    pic2:(x,y,on)=>pic(x+282,y-372,96,112,'#fbe0e6','#e58fa6'),
+    window:(x,y,on)=>win(x+530,y-335,110,140)+curtains(x+530,y-364,110,250,'cur',on('curtain')),
+    rug:(x,y,on)=>rug(x+350,y+8,300,'#d3c0f2','#f3ecff'),
+    bed:(x,y,on)=>GR(x+268,y+2,250)
     +V(`M${x+44} ${y}V${y-186}q0-36 36-36h20q22 0 22 36V${y}Z`,U('dark'))+wood(x+80,y-62,412,40,8)+B(x+96,y-110,388,58,'#fffaf2',22)+B(x+206,y-124,284,88,U('lilac'),26)+R(x+206,y-122,52,84,'#efe6fb',22)+B(x+112,y-146,96,48,'#fff',22)+B(x+126,y-168,92,46,'#f6eefc',22)+R(x+96,y-26,20,26,U('dark'),4)+R(x+462,y-26,20,26,U('dark'),4)+wood(x+476,y-128,20,128,8)
-    +PA(`M${x+264} ${y-206}c-34-22-26-50-8-50q8 0 8 10q0-10 8-10c18 0 26 28-8 50Z`,'#ffb3cf')+[120,290].map(a=>B(x+a,y-60,162,52,U('wood'),6)+R(x+a+9,y-52,144,34,'#fff',5,'opacity=".2"')+knob(x+a+81,y-35)).join('')+drawers(x+516,y,100,104,2,'wood')+tableLamp(x+566,y-112,'#e58fa6',on('lamp'))+GR(x+752,y+2,120)+wood(x+650,y-330,204,322,10)+B(x+640,y-342,224,18,U('dark'))+[660,755].map(a=>R(x+a,y-312,89,284,'#fff',6,'opacity=".17"')+R(x+a+14,y-294,61,248,'#7a4c2c',5,'opacity=".18"')).join('')+bar(x+738,y-184,44)+bar(x+760,y-184,44)};
+    +PA(`M${x+264} ${y-206}c-34-22-26-50-8-50q8 0 8 10q0-10 8-10c18 0 26 28-8 50Z`,'#ffb3cf')+[120,290].map(a=>B(x+a,y-60,162,52,U('wood'),6)+R(x+a+9,y-52,144,34,'#fff',5,'opacity=".2"')+knob(x+a+81,y-35)).join(''),
+    side:(x,y,on)=>drawers(x+516,y,100,104,2,'wood'),
+    lamp:(x,y,on)=>tableLamp(x+566,y-112,'#e58fa6',on('lamp')),
+    ward:(x,y,on)=>GR(x+752,y+2,120)+wood(x+650,y-330,204,322,10)+B(x+640,y-342,224,18,U('dark'))+[660,755].map(a=>R(x+a,y-312,89,284,'#fff',6,'opacity=".17"')+R(x+a+14,y-294,61,248,'#7a4c2c',5,'opacity=".18"')).join('')+bar(x+738,y-184,44)+bar(x+760,y-184,44)}};
+/* girly things: bows, hearts, frills and gold, all of them to be picked in the room maker */
+const hrt=(x,y,k,f,o='')=>PA(`M${x} ${y+9*k}C${x-15*k} ${y-2*k} ${x-11*k} ${y-13*k} ${x-4.5*k} ${y-11*k}Q${x} ${y-10*k} ${x} ${y-5*k}Q${x} ${y-10*k} ${x+4.5*k} ${y-11*k}C${x+11*k} ${y-13*k} ${x+15*k} ${y-2*k} ${x} ${y+9*k}Z`,f,o);
+const ribbon=(x,y,k,f='pink',tails=1)=>`<g transform="translate(${x} ${y}) scale(${k})">`+(tails?V('M-4 6Q-14 34 -30 52L-16 52L-10 62Q2 36 4 8Z',U(f))+V('M4 6Q14 34 30 52L16 52L10 62Q-2 36 -4 8Z',U(f)):'')+V('M0 0C-16 -30 -46 -34 -52 -18C-56 -4 -54 10 -48 20C-38 30 -14 16 0 4C14 16 38 30 48 20C54 10 56 -4 52 -18C46 -34 16 -30 0 0Z',U(f))+PA('M-6 0Q-28 -14 -44 -8M-6 5Q-26 8 -42 12M6 0Q28 -14 44 -8M6 5Q26 8 42 12','none','stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"')+R(-10,-10,20,24,U(f),8)+R(-6,-7,6,16,'#fff',3,'opacity=".45"')+'</g>';
+const frill=(x,y,w,n,f,h=14)=>PA(`M${x} ${y}H${x+w}v${h*.5}`+rng(n,()=>`q${-w/n/2} ${h} ${-w/n} 0`)+'Z',f);
+const bloom=(x,y,k,f)=>rng(5,i=>C(x+Math.cos(i*1.257-1.57)*8*k,y+Math.sin(i*1.257-1.57)*8*k,6.5*k,f))+C(x,y,5*k,'#ffe08a');
+const drape=(x,y,w,h,d)=>V(`M${x} ${y}H${x+d*w}Q${x+d*w*.95} ${y+h*.34} ${x+d*w*.26} ${y+h*.56}Q${x+d*w*.62} ${y+h*.78} ${x+d*w*.6} ${y+h}H${x-d*4}Z`,U('pink'))+rng(3,i=>LN(`M${x+d*w*(.24+i*.24)} ${y+6}Q${x+d*w*(.2+i*.2)} ${y+h*.34} ${x+d*w*(.1+i*.05)} ${y+h*.54}M${x+d*w*(.12+i*.05)} ${y+h*.6}Q${x+d*w*(.14+i*.12)} ${y+h*.8} ${x+d*w*(.1+i*.15)} ${y+h-6}`,'#fff',2.5,'opacity=".45"'));
+PARTS.girly={
+  canopy:(x,y)=>GR(x+215,y+2,226)+R(x+30,y-352,370,300,'#ffe3ef',8,'opacity=".55"')+rng(9,i=>LN(`M${x+52+i*41} ${y-340}V${y-130}`,'#fff',3,'opacity=".6"'))
+    +[14,400].map(a=>B(x+a,y-366,16,366,U('white'),8)+C(x+a+8,y-374,12,U('sun'))+C(x+a+4,y-378,3.5,'#fff','opacity=".7"')).join('')
+    +V(`M${x+70} ${y-120}V${y-206}Q${x+72} ${y-246} ${x+118} ${y-240}Q${x+150} ${y-296} ${x+215} ${y-262}Q${x+280} ${y-296} ${x+312} ${y-240}Q${x+358} ${y-246} ${x+360} ${y-206}V${y-120}Z`,U('pink'))+[[118,-206],[166,-222],[264,-222],[312,-206],[142,-176],[288,-176]].map(([a,b])=>C(x+a,y+b,4.5,'#fff','opacity=".8"')).join('')+hrt(x+215,y-212,3.2,'#fff','opacity=".75"')
+    +B(x+26,y-126,378,74,'#fffaf2',18)+B(x+44,y-172,98,56,U('white'),24)+B(x+288,y-172,98,56,U('white'),24)+B(x+96,y-160,86,46,U('lilac'),20)+B(x+248,y-160,86,46,U('lilac'),20)+hrt(x+215,y-138,2.9,U('pink'))+hrt(x+209,y-144,.8,'#fff','opacity=".7"')
+    +V(`M${x+24} ${y-44}V${y-96}Q${x+24} ${y-118} ${x+50} ${y-117}Q${x+215} ${y-128} ${x+380} ${y-117}Q${x+406} ${y-118} ${x+406} ${y-96}V${y-44}Z`,U('pink'))+R(x+24,y-116,382,24,'#fff',12,'opacity=".7"')+frill(x+26,y-94,378,18,'#fff',12)+rng(8,i=>hrt(x+52+i*47,y-66,.95,'#fff','opacity=".85"'))+frill(x+20,y-48,390,15,U('white'),40)+frill(x+20,y-48,390,15,U('pink'),20)
+    +drape(x+26,y-352,104,308,1)+drape(x+404,y-352,104,308,-1)+ribbon(x+50,y-180,.62,'lilac')+ribbon(x+380,y-180,.62,'lilac')
+    +B(x+4,y-368,422,30,U('white'),12)+frill(x+8,y-344,414,9,U('pink'),44)+frill(x+8,y-344,414,9,'#fff',10)+rng(8,i=>C(x+54+i*46,y-332,4.5,'#ffe08a'))+ribbon(x+215,y-344,.95,'pink',0)
+    +V(`M${x+180} ${y-364}L${x+172} ${y-398}L${x+194} ${y-382}L${x+215} ${y-406}L${x+236} ${y-382}L${x+258} ${y-398}L${x+250} ${y-364}Z`,U('sun'))+hrt(x+215,y-374,.8,'#ff7fae'),
+  bigvanity:(x,y,on)=>GR(x+165,y+2,170)+glow(x+165,y-262,190)+[[30,-1],[300,1]].map(([a,d])=>V(`M${x+a} ${y-146}V${y-262}Q${x+a+d*2} ${y-300} ${x+a-d*32} ${y-306}L${x+a-d*62} ${y-296}V${y-146}Z`,U('white'))+PA(`M${x+a-d*8} ${y-152}V${y-258}Q${x+a-d*8} ${y-288} ${x+a-d*34} ${y-292}L${x+a-d*54} ${y-286}V${y-152}Z`,U('sky'))).join('')
+    +V(`M${x+165} ${y-142}C${x+60} ${y-196} ${x+62} ${y-350} ${x+128} ${y-342}Q${x+165} ${y-338} ${x+165} ${y-306}Q${x+165} ${y-338} ${x+202} ${y-342}C${x+268} ${y-350} ${x+270} ${y-196} ${x+165} ${y-142}Z`,U('pink'))+PA(`M${x+165} ${y-160}C${x+80} ${y-208} ${x+82} ${y-330} ${x+128} ${y-326}Q${x+158} ${y-322} ${x+165} ${y-284}Q${x+172} ${y-322} ${x+202} ${y-326}C${x+248} ${y-330} ${x+250} ${y-208} ${x+165} ${y-160}Z`,U('sky'))+PA(`M${x+118} ${y-300}h24l-14 96q-22 -26 -24 -56z`,'#fff','opacity=".45"')
+    +[[82,-296],[80,-256],[94,-216],[122,-182],[110,-334],[142,-334],[248,-296],[250,-256],[236,-216],[208,-182],[220,-334],[188,-334]].map(([a,b])=>C(x+a,y+b,11,'#ffe9b0','opacity=".7"')+C(x+a,y+b,6,'#fff')).join('')+ribbon(x+165,y-340,.7,'lilac',0)
+    +R(x+18,y-60,16,60,U('white'),6)+R(x+296,y-60,16,60,U('white'),6)+B(x+10,y-130,310,82,U('white'),12)+[24,186].map(a=>R(x+a,y-120,120,58,U('pink'),10)+R(x+a+9,y-112,102,42,'#fff',7,'opacity=".28"')+hrt(x+a+60,y-90,1.1,'#c79a4b')).join('')+hrt(x+165,y-88,1.1,U('lilac'))+frill(x+12,y-52,306,15,U('pink'),24)+B(x,y-146,330,20,'#fffaf2',10)
+    +[[34,'#ffb3cf',30],[56,'#d3c0f2',38],[280,'#ffd76a',34],[302,'#ffb3cf',26]].map(([a,c,h])=>R(x+a-9,y-146-h*.66,18,h*.66,c,5)+R(x+a-4,y-146-h*.9,8,h*.26,'#c79a4b',2)+C(x+a,y-148-h*.9,5,'#fff6e6')).join('')
+    +B(x+124,y-62,82,24,U('pink'),12)+frill(x+126,y-42,78,6,U('white'),22)+R(x+136,y-30,9,30,'#c79a4b',4)+R(x+186,y-30,9,30,'#c79a4b',4),
+  starlights:(x,y,on)=>keep(rng(9,i=>{const h=[150,206,172,226,190,226,172,206,150][i],a=x+22+i*34;return LN(`M${a} ${y-376}v${h}`,'#d9b8cc',2.5)+rng(Math.floor(h/30),j=>{const b=y-352+j*30,c=['#ffb3cf','#ffe08a','#d3c0f2','#fff'][(i+j)%4];return (on('stars')?'':C(a,b,13,'#ffe9b0','opacity=".5"'))+C(a,b,5.5,on('stars')?'#e3d6cc':c)})+(i%2?STAR(a,y-376+h+8,13,on('stars')?'#e3d6cc':'#ffe08a'):hrt(a,y-376+h+8,1.1,on('stars')?'#e3d6cc':'#ff9dbd'))}))+rng(3,i=>V(`M${x+4+i*98} ${y-384}H${x+102+i*98}Q${x+53+i*98} ${y-312} ${x+4+i*98} ${y-384}Z`,U('pink'))+LN(`M${x+18+i*98} ${y-376}Q${x+53+i*98} ${y-336} ${x+88+i*98} ${y-376}`,'#fff',2.5,'opacity=".5"'))+[4,102,200,298].map(a=>ribbon(x+a,y-380,.4,'lilac')).join(''),
+  bow:(x,y)=>ribbon(x+90,y-300,1.6),
+  chandelier:(x,y,on)=>(on('chand')?'':glow(x+110,y-310,170))+R(x+107,y-404,6,50,'#c79a4b',3)+keep(LN(`M${x+110} ${y-350}Q${x+110} ${y-282} ${x+34} ${y-306}M${x+110} ${y-350}Q${x+110} ${y-282} ${x+186} ${y-306}M${x+110} ${y-350}Q${x+104} ${y-268} ${x+74} ${y-296}M${x+110} ${y-350}Q${x+116} ${y-268} ${x+146} ${y-296}`,'#dcb35c',7)+rng(11,i=>C(x+36+i*14.8,y-292+Math.sin(i/10*3.14)*26,5.5,['#fff','#ffd3e2','#e4d6fa'][i%3]))+rng(5,i=>PA(`M${x+50+i*30} ${y-284+(i===2?16:i%2?12:2)}l7 14l-7 14l-7 -14z`,['#bfe0fa','#ffc0d6','#d3c0f2'][i%3])))+[34,74,146,186].map((a,i)=>B(x+a-7,y-(i%3?322:332),14,22,'#fffaf2',4)+(on('chand')?'':EL(x+a,y-(i%3?332:342),5.5,9,'#ffd76a'))+V(`M${x+a-22} ${y-(i%3?318:328)}L${x+a-12} ${y-(i%3?346:356)}H${x+a+12}L${x+a+22} ${y-(i%3?318:328)}Z`,U('pink'))).join('')+ribbon(x+110,y-362,.62,'pink',0),
+  rack:(x,y)=>GR(x+130,y+2,130)+keep(LN(`M${x+20} ${y-4}V${y-250}Q${x+20} ${y-268} ${x+38} ${y-268}H${x+222}Q${x+240} ${y-268} ${x+240} ${y-250}V${y-4}M${x+4} ${y-4}H${x+40}M${x+220} ${y-4}H${x+256}M${x+20} ${y-34}H${x+240}`,'#dcb35c',9))+[[62,'pink','#fff'],[130,'lilac','#ffe08a'],[198,'pink','#ffd3e2']].map(([a,f,c])=>LN(`M${x+a} ${y-268}v14M${x+a-20} ${y-240}L${x+a} ${y-254}L${x+a+20} ${y-240}`,'#c79a4b',3.5)+V(`M${x+a-17} ${y-242}Q${x+a} ${y-222} ${x+a+17} ${y-242}L${x+a+15} ${y-184}Q${x+a+44} ${y-120} ${x+a+40} ${y-60}Q${x+a} ${y-44} ${x+a-40} ${y-60}Q${x+a-44} ${y-120} ${x+a-15} ${y-184}Z`,U(f))+rng(3,i=>LN(`M${x+a-34-i*2} ${y-128+i*26}q34 18 ${68+i*4} 0`,c,4,'opacity=".8"'))+R(x+a-16,y-192,32,9,c,4)+hrt(x+a,y-206,.7,c)).join('')
+    +[[56,'#ff8fb4'],[104,'#d3c0f2'],[152,'#ffe08a'],[200,'#ff8fb4']].map(([a,c])=>EL(x+a,y-41,13,6,c)+EL(x+a+16,y-41,13,6,c)).join(''),
+  heartsofa:(x,y)=>GR(x+160,y+2,164)+V(`M${x+160} ${y-60}C${x-10} ${y-96} ${x+14} ${y-238} ${x+92} ${y-226}Q${x+154} ${y-220} ${x+160} ${y-186}Q${x+166} ${y-220} ${x+228} ${y-226}C${x+306} ${y-238} ${x+330} ${y-96} ${x+160} ${y-60}Z`,U('pink'))+[[92,-186],[132,-168],[188,-168],[228,-186],[76,-150],[112,-136],[160,-132],[208,-136],[244,-150]].map(([a,b])=>C(x+a,y+b,4.5,'#fff','opacity=".75"')).join('')
+    +B(x+24,y-86,272,52,U('pink'),24)+R(x+34,y-80,252,20,'#fff',10,'opacity=".28"')+B(x+6,y-116,52,92,U('pink'),26)+B(x+262,y-116,52,92,U('pink'),26)+C(x+32,y-92,13,'#fff','opacity=".45"')+C(x+288,y-92,13,'#fff','opacity=".45"')+frill(x+20,y-34,280,12,U('white'),26)+[44,262].map(a=>R(x+a,y-16,14,16,'#c79a4b',5)).join('')+hrt(x+98,y-108,2.4,U('lilac'))+B(x+190,y-138,56,54,'#fffaf2',18)+ribbon(x+218,y-112,.4,'pink',0),
+  dollhouse:(x,y)=>GR(x+110,y+2,112)+B(x+16,y-190,188,186,U('white'),8)+V(`M${x} ${y-184}L${x+110} ${y-276}L${x+220} ${y-184}Z`,U('pink'))+rng(3,i=>LN(`M${x+34+i*24} ${y-200-i*20}H${x+186-i*24}`,'#fff',4,'opacity=".5"'))+C(x+110,y-222,17,'#fffaf2')+hrt(x+110,y-221,.9,'#ff7fae')+[[26,-178,'#ffe3ef'],[114,-178,'#ece0ff'],[26,-92,'#dff1ff'],[114,-92,'#fff3c4']].map(([a,b,c])=>R(x+a,y+b,80,78,c,4)+R(x+a,y+b+66,80,12,'#e2b98c',2)).join('')
+    +R(x+34,y-134,44,14,U('pink'),5)+R(x+34,y-146,18,14,'#fff',5)+R(x+88,y-152,10,34,'#c79a4b',3)+EL(x+154,y-146,17,22,'#fff')+EL(x+154,y-146,12,17,U('sky'))+B(x+134,y-122,40,10,U('lilac'),3)+R(x+36,y-52,52,20,U('lilac'),8)+R(x+44,y-34,36,8,'#a386d0',3)+R(x+132,y-54,44,28,U('mint'),4)+C(x+154,y-60,9,'#ff9dbd')+rng(5,i=>bloom(x+30+i*40,y-10,.8,i%2?'#ffd3e2':'#d3c0f2')),
+  bowrug:(x,y)=>EL(x+230,y+22,230,22,'#fff')+EL(x+230,y+22,216,19,U('pink'))+EL(x+230,y+21,176,14,'#fff0f6')+rng(12,i=>hrt(x+230+Math.cos(i*.5236)*196,y+22+Math.sin(i*.5236)*16,.55,'#fff'))+`<g transform="translate(${x+230} ${y+20}) scale(1.05 .36)">${ribbon(0,0,1,'pink',0)}</g>`,
+  butterflies:(x,y)=>[[30,-250,.9,'pink',-14],[96,-298,1.25,'lilac',10],[166,-256,.8,'pink',22],[214,-316,1,'pink',-8],[250,-262,.65,'lilac',14]].map(([a,b,k,f,t])=>`<g transform="translate(${x+a} ${y+b}) rotate(${t}) scale(${k})">`+V('M0 0C-10 -34 -40 -34 -36 -12C-34 0 -18 4 0 2C-18 6 -28 20 -16 26C-6 30 0 14 0 4C0 14 6 30 16 26C28 20 18 6 0 2C18 4 34 0 36 -12C40 -34 10 -34 0 0Z',U(f))+C(-22,-14,5,'#fff','opacity=".7"')+C(22,-14,5,'#fff','opacity=".7"')+EL(0,3,3,13,'#8a5a86')+'</g>').join(''),
+  garland:(x,y)=>keep(LN(`M${x} ${y-360}q52 46 105 0t105 0t105 0t105 0`,'#d9b8cc',3)).replace('t105 0t105 0t105 0','q52 46 105 0q52 46 105 0q52 46 105 0')+rng(4,j=>rng(5,i=>{const t=(i+.5)/5,a=x+j*105+t*105,b=y-360+92*t*(1-t);return i%2?hrt(a,b+9,1.05,U('pink')):bloom(a,b+7,1,(i+j)%3?'#ffd3e2':'#d3c0f2')}))+rng(5,i=>ribbon(x+i*105,y-362,.36,'pink')),
+  heartmirror:(x,y)=>hrt(x+82,y-250,6.4,SH,'opacity=".14" transform="translate(5 8)"')+hrt(x+82,y-250,6.4,'#dcb35c')+hrt(x+82,y-251,5.5,U('sky'))+PA(`M${x+46} ${y-296}h22l-20 58q-14 -18 -14 -40z`,'#fff','opacity=".5"')+ribbon(x+82,y-292,.52,'pink'),
+  prettywindow:(x,y,on)=>win(x+88,y-330,174,170)+LN(`M${x+14} ${y-362}H${x+336}`,'#dcb35c',9)+C(x+12,y-362,10,'#dcb35c')+C(x+338,y-362,10,'#dcb35c')+(on('drapes')?rng(11,i=>PA(`M${x+22+i*28} ${y-360}h29q6 130 0 262h-29q6 -130 0 -262Z`,U('pink'))+R(x+48+i*28,y-356,2.5,256,'#c9557c',0,'opacity=".2"')):drape(x+24,y-360,104,262,1)+drape(x+326,y-360,104,262,-1)+ribbon(x+46,y-212,.5,'lilac')+ribbon(x+304,y-212,.5,'lilac'))+frill(x+18,y-364,314,8,U('pink'),44)+frill(x+18,y-364,314,8,'#fff',10),
+  bunny:(x,y)=>GR(x+56,y+2,58)+EL(x+38,y-150,12,38,'#ffe3ef')+EL(x+38,y-148,6,27,'#ff9dbd')+EL(x+76,y-150,12,38,'#ffe3ef')+EL(x+76,y-148,6,27,'#ff9dbd')+EL(x+56,y-42,42,42,'#ffe3ef')+EL(x+56,y-36,25,28,'#fff6fa')+C(x+56,y-98,36,'#ffe3ef')+C(x+42,y-102,4.5,INK)+C(x+70,y-102,4.5,INK)+hrt(x+56,y-91,.45,'#ff7fae')+EL(x+34,y-90,7,4.500,'#ffb3cf','opacity=".8"')+EL(x+78,y-90,7,4.500,'#ffb3cf','opacity=".8"')+EL(x+26,y-10,20,13,'#ffd3e2')+EL(x+86,y-10,20,13,'#ffd3e2')+ribbon(x+56,y-62,.42,'pink')+ribbon(x+84,y-134,.3,'lilac',0),
+  pouf:(x,y)=>GR(x+70,y+2,74)+B(x+8,y-72,124,58,U('pink'),26)+rng(4,i=>LN(`M${x+32+i*25} ${y-68}q${(i-1.5)*8} 26 0 48`,'#fff',2.5,'opacity=".45"'))+EL(x+70,y-70,60,13,'#fff','opacity=".4"')+C(x+70,y-72,6,'#dcb35c')+frill(x+10,y-24,120,8,U('white'),30),
+  frilllamp:(x,y,on)=>(on('glow')?'':glow(x+66,y-300,190))+GR(x+66,y+2,50)+R(x+62,y-268,8,264,'#dcb35c',4)+EL(x+66,y-4,42,9,'#c79a4b')+V(`M${x+2} ${y-250}Q${x+20} ${y-330} ${x+38} ${y-352}H${x+94}Q${x+112} ${y-330} ${x+130} ${y-250}Z`,on('glow')?'#d9c3cc':U('pink'))+[24,48,84,108].map(a=>LN(`M${x+66+(a-66)*.45} ${y-348}Q${x+66+(a-66)*.8} ${y-300} ${x+a} ${y-256}`,'#fff',2.5,'opacity=".5"')).join('')+frill(x+2,y-252,128,8,'#fff',20)+ribbon(x+66,y-290,.5,'lilac')+rng(6,i=>C(x+14+i*21,y-232,4,'#ffe08a')),
+  heartshelf:(x,y)=>B(x,y-250,240,18,'#fffaf2',9)+frill(x+4,y-234,232,12,U('pink'),24)+hrt(x+34,y-218,1.300,U('pink'))+hrt(x+206,y-218,1.300,U('pink'))};
+PARTS.more={
+  cozy:(x,y)=>GR(x+190,y+2,200)+V(`M${x+20} ${y-90}V${y-170}Q${x+20} ${y-210} ${x+62} ${y-212}Q${x+64} ${y-262} ${x+104} ${y-232}Q${x+144} ${y-262} ${x+146} ${y-212}Q${x+188} ${y-210} ${x+188} ${y-170}V${y-90}Z`,U('pink'))+PA(`M${x+104} ${y-150}c-34-24-28-54-8-54q8 0 8 11q0-11 8-11c20 0 26 30-8 54Z`,'#fff','opacity=".5"')
+    +B(x+20,y-104,350,56,'#fffaf2',20)+B(x+36,y-138,92,48,U('white'),22)+B(x+92,y-128,74,42,'#ffd3e2',20)+V(`M${x+150} ${y-40}V${y-96}Q${x+150} ${y-120} ${x+178} ${y-119}H${x+346}Q${x+376} ${y-118} ${x+376} ${y-92}V${y-40}Z`,U('pink'))+R(x+150,y-116,44,76,U('lilac'),18)+[220,264,308,350].map((a,i)=>PA(`M${x+a} ${y-68-(i%2)*14}c-9-6-7-14-2.500-14q2.500 0 2.500 3q0-3 2.500-3c4.500 0 6.500 8-2.500 14Z`,'#fff','opacity=".85"')).join('')
+    +B(x+14,y-52,364,26,U('white'),10)+[26,346].map(a=>R(x+a,y-28,20,28,U('white'),6)).join(''),
+  table:(x,y)=>GR(x+130,y+2,130)+R(x+34,y-96,18,96,U('white'),6)+R(x+208,y-96,18,96,U('white'),6)+V(`M${x+6} ${y-104}H${x+254}V${y-66}`+rng(8,()=>'q-15.500 20 -31 0')+'Z',U('pink'))+B(x,y-116,260,20,'#fffaf2',9),
+  chair:(x,y)=>GR(x+56,y+2,56)+R(x+14,y-60,13,60,U('white'),5)+R(x+85,y-60,13,60,U('white'),5)+V(`M${x+10} ${y-66}V${y-150}Q${x+10} ${y-184} ${x+36} ${y-176}Q${x+56} ${y-200} ${x+76} ${y-176}Q${x+102} ${y-184} ${x+102} ${y-150}V${y-66}Z`,U('pink'))+PA(`M${x+56} ${y-116}c-17-12-14-27-4-27q4 0 4 6q0-6 4-6c10 0 13 15-4 27Z`,'#fff','opacity=".8"')+B(x+2,y-76,108,24,U('lilac'),12),
+  bean:(x,y)=>GR(x+80,y+2,86)+V(`M${x+6} ${y-34}Q${x+4} ${y-84} ${x+44} ${y-118}Q${x+78} ${y-146} ${x+108} ${y-112}Q${x+156} ${y-78} ${x+154} ${y-32}Q${x+150} ${y} ${x+80} ${y}Q${x+8} ${y} ${x+6} ${y-34}Z`,U('pink'))+EL(x+80,y-62,48,20,'#fff','opacity=".28"')+LN(`M${x+76} ${y-128}Q${x+52} ${y-92} ${x+30} ${y-56}M${x+84} ${y-128}Q${x+112} ${y-96} ${x+132} ${y-58}`,'#fff',3,'opacity=".5"'),
+  heart:(x,y)=>PA(`M${x+150} ${y+46}C${x+20} ${y+30} ${x-6} ${y+2} ${x+62} ${y+1}Q${x+120} ${y} ${x+150} ${y+13}Q${x+180} ${y} ${x+238} ${y+1}C${x+306} ${y+2} ${x+280} ${y+30} ${x+150} ${y+46}Z`,U('pink'))+PA(`M${x+150} ${y+38}C${x+48} ${y+25} ${x+30} ${y+7} ${x+74} ${y+7}Q${x+124} ${y+7} ${x+150} ${y+20}Q${x+176} ${y+7} ${x+226} ${y+7}C${x+270} ${y+7} ${x+252} ${y+25} ${x+150} ${y+38}Z`,'#fff0f6'),
+  teddy:(x,y)=>teddy(x+45,y),palm:(x,y)=>plant(x+104,y,1.1),
+  cloud:(x,y)=>keep(LN(`M${x+60} ${y-300}v34M${x+110} ${y-300}v52M${x+160} ${y-300}v34`,'#b98fa4',2.5)+STAR(x+60,y-256,13,'#ffe08a')+STAR(x+110,y-238,13,'#ffc0d6')+STAR(x+160,y-256,13,'#bfe0fa'))+V(`M${x+34} ${y-296}q-34 0 -34 -28t36 -28q6 -36 48 -36q34 0 46 24q46 -10 54 24q34 0 32 24t-34 20Z`,U('white'))};
+const ART=Object.fromEntries(Object.entries(PARTS).map(([k,P])=>[k,(x,y,on)=>Object.values(P).map(f=>f(x,y,on)).join('')]));
+/* every piece on its own, so that a player can move it. name, shelf in the maker, how it moves (b: on the wall behind the furniture, r: a rug, f: stands on the floor,
+   w: hangs anywhere, s: small, stands on whatever is under it), and its box as drawn: from the left, top above the floor, width, height.
+   on: which of the room's places to put things (TOPS) are on it, or its own; tap: which of the things that open (OPENS) it is. */
+const PINFO={
+  living:{window:['Window','wall','b',128,372,344,306,,['curtain']],pic:['Picture','wall','w',722,350,110,130],rug:['Rug','rug','r',40,0,520,44],sofa:['Sofa','sit','f',62,195,476,195,['sofa']],lamp:['Tall lamp','small','f',588,345,104,345,,['lamp']],cab:['TV cupboard','keep','f',688,98,184,98,[['on',696,866,98]],['cab']],tv:['Television','small','s',700,208,160,110,,['tv']]},
+  kitchen:{wall:['Tiles','wall','b',70,215,500,46],cupl:['Cupboard','cook','w',70,385,130,150,,['cupl']],cupr:['Cupboard','cook','w',440,385,130,150,,['cupr']],window:['Window','wall','b',224,384,192,174,,['pane']],counter:['Kitchen','cook','f',58,254,524,254,['counter','counter2'],['low','low2','oven','tap']],pot:['Pot','cook','s',228,238,82,56],fruit:['Fruit','cook','s',480,234,84,52],fridge:['Fridge','cook','f',620,350,165,350,,['freezer','fridge']],bread:['Bread box','cook','s',82,230,118,46,,['bread']],yum:['Poster','wall','w',785,371,78,94],berry:['Poster','wall','w',785,267,78,94]},
+  bathroom:{tiles:['Tiles','wall','b',14,190,852,146],window:['Window','wall','b',226,369,178,137,,['pane']],rug:['Rug','rug','r',60,0,440,44],bath:['Bath','cook','f',68,350,448,350,,['shower']],cab:['Cupboard','cook','w',412,356,146,130,,['cab']],towels:['Towels','wall','w',772,326,94,118],mirror:['Mirror','wall','w',606,358,140,176],sink:['Sink','cook','f',574,215,207,215,['sink'],['drawer','tap']],plant:['Plant','small','s',774,94,104,94]},
+  play:{robot:['Poster','wall','w',590,380,86,100],castle:['Poster','wall','w',678,380,86,100],dragon:['Poster','wall','w',766,380,86,100],lights:['Lights','wall','w',72,388,456,46],rug:['Rug','rug','r',180,0,480,44],shelf:['Toy shelf','keep','f',55,300,280,300,['shelf'],['bin1','bin2','bin3']],slide:['Slide','sit','f',490,277,350,277,['slide'],['slide']],trunk:['Trunk','keep','f',342,92,150,92,['trunk'],['dress']],blocks:['Blocks','small','s',660,86,88,86]},
+  girl:{lights:['Lights','wall','w',250,388,176,46],rug:['Rug','rug','r',180,0,500,44],bed:['Princess bed','sit','f',44,400,390,400,['bed','cub1','bench'],['under','hair','fairy']],vanity:['Makeup table','keep','f',440,156,238,156,['vanity'],['makeup','jewels']],mirror:['Light mirror','small','s',495,390,128,234],makeup:['Makeup','small','s',446,222,52,66],jewels:['Jewelry','small','s',624,218,54,66],stool:['Stool','sit','f',516,62,86,62,[['on',520,598,62]]],butterfly:['Poster','wall','w',428,378,68,84],unicorn:['Poster','wall','w',624,378,68,84],tiara:['Poster','wall','w',246,182,78,92],closet:['Closet','keep','f',684,340,188,340,,['closet']]},
+  baby:{window:['Window','wall','b',378,370,274,256,,['curtain']],rug:['Rug','rug','r',180,0,500,44],mobile:['Baby music','wall','w',138,408,180,112,,['mobile']],cot:['Baby bed','sit','f',64,216,316,216,['cot']],chest:['Drawers','keep','f',554,178,242,178,['chest'],['chest']],lamp:['Lamp','small','s',722,246,68,90,,['lamp']],trunk:['Toy trunk','keep','f',392,92,154,92,['trunk'],['toys']],rocket:['Poster','wall','w',634,380,74,88],elephant:['Poster','wall','w',708,380,74,88],car:['Poster','wall','w',782,380,74,88],blocks:['Blocks','small','s',822,76,36,76]},
+  bedroom:{pic:['Picture','wall','w',150,372,96,112],pic2:['Picture','wall','w',282,372,96,112],window:['Window','wall','b',468,370,234,256,,['curtain']],rug:['Rug','rug','r',50,0,600,44],bed:['Big bed','sit','f',44,222,452,222,['bed'],['mom','dad']],side:['Little drawers','keep','f',510,112,112,112,[['on',516,616,112]],['drawer']],lamp:['Lamp','small','s',532,200,68,88,,['lamp']],ward:['Wardrobe','keep','f',640,342,224,342,,['ward']]},
+  office:{window:['Window','wall','b',238,379,314,200,,['curtain']],map:['Map','wall','w',578,376,130,104],clock:['Clock','wall','w',738,366,84,84],rug:['Rug','rug','r',180,0,540,44],shelf:['Bookshelf','keep','f',56,336,176,336,['shelf'],['boxes']],desk:['Desk','keep','f',284,148,356,148,['desk'],['drawer']],screen:['Computer','small','s',392,252,156,104,,['screen']],lamp:['Lamp','small','s',298,238,68,88,,['lamp']],mug:['Mug','small','s',574,182,42,34],chair:['Desk chair','sit','f',456,172,120,172],files:['Drawers','keep','f',686,180,152,180,['files'],['files']],plant:['Little plant','small','s',758,256,84,76]},
+  empty:{window:['Big window','wall','b',268,368,334,326,,['curtain']]},
+  girly:{canopy:['Canopy bed','girly','f',4,408,424,408,[['bed',34,396,118,1]]],bigvanity:['Big vanity','girly','f',0,374,330,374,[['on',8,322,146]],['vdraw','vdraw2']],starlights:['Fairy lights','girly','w',0,394,304,254,,['stars']],chandelier:['Chandelier','girly','w',6,404,208,160,,['chand']],prettywindow:['Pretty window','girly','b',2,376,346,284,,['drapes']],rack:['Dress rack','girly','f',4,274,252,274],heartsofa:['Heart sofa','girly','f',6,232,308,232,[['sofa',44,276,84]]],dollhouse:['Dollhouse','girly','f',0,278,220,278],heartmirror:['Heart mirror','girly','w',8,332,148,144],garland:['Heart string','girly','w',-14,376,448,58],bow:['Big bow','girly','w',4,356,172,158],butterflies:['Butterflies','girly','w',0,352,282,126],heartshelf:['Heart shelf','girly','w',0,250,240,46,[['on',8,232,250]]],frilllamp:['Frilly lamp','girly','f',0,354,132,354,,['glow']],pouf:['Pouf','girly','f',6,84,128,84,[['on',18,122,72]]],bunny:['Bunny','girly','s',4,190,104,190],bowrug:['Bow rug','girly','r',0,0,460,44]},
+  more:{cozy:['Cozy bed','sit','f',14,240,368,240,[['bed',30,366,112,1]]],table:['Table','keep','f',0,116,260,116,[['on',8,252,116]]],chair:['Chair','sit','f',2,184,108,184],bean:['Beanbag','sit','f',4,136,152,136],heart:['Heart rug','rug','r',12,0,276,46],teddy:['Teddy','small','s',0,136,90,136],palm:['Big plant','small','s',0,200,208,200],cloud:['Cloud','wall','w',0,392,218,166]}};
+const partOf=q=>{const [k,n]=String(q&&q.k).split('/');return PINFO[k]&&PINFO[k][n]};
+/* where a point of a piece, measured from the edge and the floor of the room it was drawn for, is in the player's room */
+const spotOf=q=>{const I=partOf(q),cx=I[3]+I[5]/2,b=I[4]-I[6],f=q.f?-1:1;return {cx,b,X:v=>q.x+q.s*f*(v-cx),Y:v=>q.y+q.s*(v-b),span:(a,c)=>f<0?[q.x-q.s*(c-cx),q.x-q.s*(a-cx)]:[q.x+q.s*(a-cx),q.x+q.s*(c-cx)]}};
+/* the pieces of a ready-made room, at their usual places */
+const piecesOf=k=>Object.entries(PINFO[k]).map(([n,I],j)=>({i:'q'+j,k:k+'/'+n,x:I[3]+I[5]/2,y:I[4]-I[6],s:1}));
+const tidyPieces=L=>(Array.isArray(L)?L:[]).filter(q=>partOf(q)&&isFinite(q.x)&&isFinite(q.y)&&typeof q.i==='string').slice(0,60).map(q=>({...q,s:Math.min(1.5,Math.max(.5,+q.s||1))}));
 /* where things can be put in each kind of room: x from the room's left edge, height above its floor */
 const TOPS={living:[['sofa',120,480,82]],kitchen:[['counter',62,200,182],['counter2',330,572,182]],bathroom:[['sink',584,770,150]],play:[['shelf',60,330,300],['slide',505,590,196],['trunk',354,480,92]],girl:[['bed',84,408,238,1],['cub1',80,180,94],['bench',200,352,78],['vanity',442,676,156]],baby:[['cot',80,364,110,1],['chest',566,730,158],['trunk',404,534,92]],bedroom:[['bed',100,480,110,1]],office:[['desk',296,626,148],['shelf',62,226,336],['files',692,776,180]],empty:[]};
 /* what opens or switches on when tapped, in each kind of room. x is from the room's left edge and y is up from its floor to the top of the thing.
@@ -3441,10 +3568,19 @@ const OPENS={
   baby:[{id:'curtain',x:380,y:364,w:270,h:200,say:'Curtains'},{id:'lamp',x:718,y:246,w:76,h:88,say:'Lamp'},{id:'chest',t:'pull',f:'mint',x:560,y:150,w:230,h:142,in:['rattle','bottle','dummy'],say:'Drawers'},{id:'mobile',t:'tune',x:120,y:408,w:200,h:120,say:'Music'},{id:'toys',t:'trunk',f:'sun',g:'blue',x:398,y:92,w:142,h:88,ledge:[46],in:['duck','toycar'],say:'Toy trunk'}],
   bedroom:[{id:'curtain',x:470,y:364,w:176,h:160,say:'Curtains'},{id:'lamp',x:528,y:204,w:76,h:90,say:'Lamp'},{id:'drawer',t:'pull',f:'wood',x:516,y:104,w:100,h:96,in:['glasses'],say:'Drawer'},{id:'ward',t:'box',f:'wood',x:650,y:324,w:204,h:316,ledge:[168,12],in:['shirt1','tophat','gown1','shoe0'],say:'Wardrobe'},{id:'mom',t:'pull',f:'wood',x:120,y:60,w:162,h:52,in:['pearls','purse'],say:"Mom's drawer"},{id:'dad',t:'pull',f:'wood',x:290,y:60,w:162,h:52,in:['cap','sunglasses'],say:"Dad's drawer"}],
   office:[{id:'curtain',x:240,y:374,w:310,h:120,say:'Curtains'},{id:'lamp',x:294,y:240,w:76,h:90,say:'Lamp'},{id:'screen',x:392,y:252,w:156,h:92,say:'Computer'},{id:'drawer',t:'pull',f:'wood',x:300,y:128,w:112,h:122,in:['pencil','coin'],say:'Drawer'},{id:'boxes',t:'box',f:'mint',x:68,y:90,w:152,h:82,ledge:[20],in:['magnifier','camera'],say:'Box'},{id:'files',t:'pull',f:'blue',x:692,y:172,w:140,h:164,in:['map','compass'],say:'Drawers'}],
-  empty:[{id:'curtain',x:270,y:362,w:330,h:320,say:'Curtains'}]};
+  empty:[{id:'curtain',x:270,y:362,w:330,h:320,say:'Curtains'}],
+  girly:[{id:'vdraw',t:'pull',f:'pink',x:24,y:120,w:120,h:58,in:['lipstick','perfume'],say:'Makeup'},{id:'vdraw2',t:'pull',f:'pink',x:186,y:120,w:120,h:58,in:['necklace','tiara'],say:'Jewelry'},{id:'stars',x:4,y:384,w:296,h:200,say:'Fairy lights'},{id:'chand',x:20,y:360,w:180,h:110,say:'Chandelier'},{id:'drapes',x:20,y:360,w:310,h:240,say:'Curtains'},{id:'glow',x:4,y:350,w:124,h:120,say:'Lamp'}]};
 /* the saved switch for one thing in one room */
 const slot=(i,k,id)=>'o'+i+k+id;
-const ledges=o=>o.t==='pull'?[o.h>70?34:26]:o.ledge||[];
+const ledges=o=>o.ledge||(o.t==='pull'?[o.h>70?34:26]:[]);
+/* the places to put things and the things that open in one room: the usual ones of its kind, or those of the pieces the player put there */
+const keyOf=(i,h)=>h.own[i]?'own':h.rooms[i];
+const topsIn=(i,h)=>h.own[i]?[].concat(...h.own[i].map(q=>{const k=q.k.split('/')[0],p=spotOf(q);return (partOf(q)[7]||[]).map(t=>typeof t==='string'?TOPS[k].find(o=>o[0]===t):t).map(([id,a,b,ht,bed])=>[q.i+id,...p.span(a,b),p.Y(ht),bed])})):TOPS[h.rooms[i]];
+const opensOf=q=>{const k=q.k.split('/')[0];return (partOf(q)[8]||[]).map(id=>OPENS[k].find(o=>o.id===id))};
+const opensIn=(i,h)=>h.own[i]?[].concat(...h.own[i].map(q=>{const p=spotOf(q);return opensOf(q).map(o=>({...o,id:q.i+o.id,x:p.span(o.x,o.x+o.w)[0],y:p.Y(o.y),w:o.w*q.s,h:o.h*q.s,ledge:ledges(o).map(l=>l*q.s),at:(a,b)=>[p.X(a),p.Y(b)]}))})):OPENS[h.rooms[i]];
+/* one piece where the player put it, in its own colour or the room's, with its doors open if they are */
+const drawPiece=(q,i,h)=>{const [k,n]=q.k.split('/'),[x,y]=roomAt(i),p=spotOf(q),on=id=>h.on[slot(i,'own',q.i+id)],t=q.c==='own'?null:TONES[q.c]?q.c:h.tones[i];
+  return `<g transform="translate(${x+q.x} ${y-q.y}) scale(${q.f?-q.s:q.s} ${q.s}) translate(${-x-p.cx} ${-y+p.b})">`+dyed(PARTS[k][n](x,y,on)+opensOf(q).map(o=>on(o.id)&&OPENART[o.t]?OPENART[o.t](o,x+o.x,y-o.y,x,y):'').join(''),k,t)+'</g>'};
 const hollow=(x,y,w,h,cold,tint)=>R(x,y,w,h,cold?'#dfeaf0':tint||'#5a3b26',5)+R(x,y,w,12,'#000',5,`opacity="${cold?.07:.22}"`)+R(x,y,8,h,'#000',4,`opacity="${cold?.05:.16}"`);
 const OPENART={
   box:(o,x,y)=>B(x,y,o.w,o.h,U(o.f),6)+hollow(x+7,y+7,o.w-14,o.h-14,o.cold,o.tint)+ledges(o).map(l=>R(x+7,y+o.h-l,o.w-14,l>14?8:l-5,o.cold?'#fff':'#c08a58',2)).join('')+(o.cold?glow(x+o.w/2,y+30,o.w*.45):'')
@@ -3459,21 +3595,40 @@ const OPENART={
   shower:(o,x,y,X,Y)=>rng(6,i=>LN(`M${X+122+i*8} ${Y-328}L${X+110+i*13} ${Y-150}`,'#8fd6f7',4,`stroke-dasharray="${14+i%3*4} 9" opacity=".85"`))+rng(4,i=>C(X+104+i*26,Y-160-(i%2)*8,7,'#fff','opacity=".8"')),
   tune:(o,x,y)=>[[22,40],[104,14],[176,46]].map(([a,b],i)=>LN(`M${x+a} ${y+b+24}v-26l16 -5v26`,['#e58fa6','#a487cf','#5f8fc4'][i],4)+C(x+a-5,y+b+25,6,['#e58fa6','#a487cf','#5f8fc4'][i])+C(x+a+11,y+b+20,6,['#e58fa6','#a487cf','#5f8fc4'][i])).join('')};
 const openArt=(i,h)=>{const [x,y]=roomAt(i),k=h.rooms[i];return OPENS[k].map(o=>h.on[slot(i,k,o.id)]&&OPENART[o.t]?OPENART[o.t](o,x+o.x,y-o.y,x,y):'').join('')};
-const inOpen=(i,k)=>{const [x,y]=roomAt(i);return [].concat(...OPENS[k].map(o=>ledges(o).map((l,n)=>({id:'r'+i+k+o.id+n,x1:x+o.x+8,x2:x+o.x+o.w-8,y:y-o.y+o.h-l,group:slot(i,k,o.id)}))))};
+const inOpen=(i,h)=>{const [x,y]=roomAt(i),k=keyOf(i,h);return [].concat(...opensIn(i,h).map(o=>ledges(o).map((l,n)=>({id:'r'+i+k+o.id+n,x1:x+o.x+8,x2:x+o.x+o.w-8,y:y-o.y+o.h-l,group:slot(i,k,o.id)}))))};
 /* an open door sticks out at the side, and can be tapped there to shut it again */
-const houseSpots=st=>[].concat(...houseOf(st).rooms.map((k,i)=>{const [x,y]=roomAt(i);return OPENS[k].map(o=>{const g=slot(i,k,o.id),d=st[g]&&o.t==='box'?30:0;return {id:g,x:x+o.x-(o.one?0:d),y:y-o.y+OY,w:o.w+(o.one?d:d*2),h:o.h,label:o.say,act:()=>houseTap(i,k,o)}})}),houseOf(st).rooms.length<MAXROOMS?(([x,y])=>[{id:'add',x,y:y+OY,w:240,h:250,label:'Add a room',act:houseAdd}])(addAt(houseOf(st).rooms.length)):[]);
+const houseSpots=st=>[].concat(...houseOf(st).rooms.map((_,i,R)=>{const h=houseOf(st),k=keyOf(i,h),[x,y]=roomAt(i);return opensIn(i,h).map(o=>{const g=slot(i,k,o.id),d=st[g]&&o.t==='box'?30:0;return {id:g,x:x+o.x-(o.one?0:d),y:y-o.y+OY,w:o.w+(o.one?d:d*2),h:o.h,label:o.say,act:()=>houseTap(i,k,o)}})}),(({x,w})=>[{id:'ballights',x:x+262,y:-30+OY,w:w-262,h:90,label:'Balcony lights',act:()=>{const q=S.st.myhouse;q.ballights=!q.ballights;tone(q.ballights?420:820,.12,'triangle',.1);refresh()}}])(balAt(houseOf(st).rooms.length)),houseOf(st).rooms.length<MAXROOMS?(([x,y])=>[{id:'add',x,y:y+OY,w:240,h:250,label:'Add a room',act:houseAdd}])(addAt(houseOf(st).rooms.length)):[]);
 /* the things waiting inside come out once for each cupboard, so opening it again and again does not fill the house */
-const houseTap=(i,k,o)=>{const st=S.st.myhouse,g=slot(i,k,o.id),up=surf('myhouse','r'+i+k+'slide');
-  if(o.t==='slide'){const [x,y]=roomAt(i),fl=isUp(i)?'up':'floor',down=S.ents.filter(e=>e.scene==='myhouse'&&e.surf===up.id&&!e.on&&!e.drag);
-    if(!down.length){tone(420,.15,'sine',.08,620);fx(x+548,y-230+OY,'Put a friend up here!','say');return}
-    down.forEach((e,n)=>{const a=[e.x,e.y];Object.assign(e,{x:x+800-n*30,y:y+OY,surf:fl,lying:false,bounce:false,anim:null});place(e);const q=nodes.get(e.id);
-      if(q&&q.animate)q.animate([[a[0],a[1]],[x+650,y+OY-165],[x+720,y+OY-80],[e.x,e.y]].map(([u,v])=>({transform:`translate(${u}px,${v}px)`})),{duration:900,delay:n*120,fill:'backwards',easing:'ease-in'})});
-    tone(900,.7,'sine',.1,300);fx(x+660,y-250+OY,'Wheee!','say');save();return}
-  if(o.in&&!st['s'+g]){st['s'+g]=1;const T=inOpen(i,k).filter(q=>q.group===g),per=Math.ceil(o.in.length/T.length);
+const houseTap=(i,k,o)=>{const st=S.st.myhouse,g=slot(i,k,o.id),up=surf('myhouse','r'+i+k+o.id),[rx,ry]=roomAt(i),P=o.at&&o.t==='slide'?(a,b)=>{const q=o.at(a,b);return [rx+q[0],ry-q[1]+OY]}:(a,b)=>[rx+a,ry-b+OY];
+  if(o.t==='slide'){const fl=isUp(i)?'up':'floor',down=S.ents.filter(e=>e.scene==='myhouse'&&e.surf===up.id&&!e.on&&!e.drag);
+    if(!down.length){tone(420,.15,'sine',.08,620);fx(...P(548,230),'Put a friend up here!','say');return}
+    down.forEach((e,n)=>{const a=[e.x,e.y];Object.assign(e,{x:clamp(P(800-n*30,0)[0],rx+60,rx+PW-60),y:ry+OY,surf:fl,lying:false,bounce:false,anim:null});place(e);const q=nodes.get(e.id);
+      if(q&&q.animate)q.animate([[a[0],a[1]],P(650,165),P(720,80),[e.x,e.y]].map(([u,v])=>({transform:`translate(${u}px,${v}px)`})),{duration:900,delay:n*120,fill:'backwards',easing:'ease-in'})});
+    tone(900,.7,'sine',.1,300);fx(...P(660,250),'Wheee!','say');save();return}
+  if(o.in&&!st['s'+g]){st['s'+g]=1;const T=inOpen(i,houseOf(st)).filter(q=>q.group===g),per=Math.ceil(o.in.length/T.length);
     o.in.forEach((kind,n)=>{const q=T[Math.floor(n/per)],m=Math.min(per,o.in.length-Math.floor(n/per)*per);S.ents.push({id:'e'+S.nid++,t:'item',kind,scene:'myhouse',x:q.x1+(q.x2-q.x1)*(n%per+.5)/m,y:q.y+OY,surf:q.id})})}
   if(o.t==='tune'&&!st[g])[523,659,784,659,587,523].forEach((f,n)=>setTimeout(()=>tone(f,.3,'sine',.08),n*230));
   flip('myhouse',g,o.t==='tap'||o.t==='shower'?900:o.t?300:600)};
-const houseTops=st=>[{id:'up',x1:X0,x2:X0+PW*colsOf(houseOf(st).rooms.length),y:UP}].concat(...houseOf(st).rooms.map((k,i)=>{const [x,y]=roomAt(i);return TOPS[k].map(([id,a,b,h,bed])=>({id:'r'+i+k+id,x1:x+a,x2:x+b,y:y-h,...(bed?{bed:true}:{})})).concat(inOpen(i,k))}));
+/* the balcony at the right end of upstairs, always there: on top of the newest downstairs room while nothing is above it, or else held up beside the
+   last room. Its bench, table and lights keep the same distance from the wall either way. */
+const BALW=480,balAt=n=>{const D=colsOf(n),N=upsOf(n);return {x:X0+PW*N,w:D>N?PW:BALW,open:D>N}};
+const balcony=(n,s)=>{const {x,w,open}=balAt(n),y=UP,E=x+w,on=!s.ballights,FL=['#ff8fb4','#ffe08a','#d3c0f2','#ff9f8a'];
+  return (open?'':LN(`M${x+16} 452L${x+190} 322M${x+16} 392L${x+110} 322`,'#e4dcd1',16)+LN(`M${x+14} 450L${x+188} 320M${x+14} 390L${x+108} 320`,'#fffaf2',12))
+    +R(x,218,w+14,84,U('wood'))+rng(Math.round(w/98),i=>LN(`M${x+50+i*100} 218l${i*3-12} 84`,'#7a4c2c',2,'opacity=".4"'))
+    /* the railing, with boxes of flowers */
+    +rng(Math.floor((w-30)/40),i=>R(x+34+i*40,120,9,100,U('white'),4))+B(x+8,104,w+4,17,'#fffaf2',8)+B(x+8,206,w+4,13,'#fffaf2',5)
+    +(open?[70,w-300,w-130]:[60,w-160]).map(a=>rng(9,i=>C(x+a+8+i*13,111-(i%3)*7,9,U(i%2?'lf1':'lf2')))+rng(7,i=>C(x+a+13+i*16,102-(i%2)*10,8,FL[i%4])+C(x+a+13+i*16,102-(i%2)*10,3,'#fffaf2'))+B(x+a,112,124,30,U('wood'),6)).join('')
+    /* a glass door standing open, and a striped shade over it */
+    +PA(`M${x+14} 64L${x+58} 84V274L${x+14} 262Z`,U('white'))+PA(`M${x+21} 78L${x+51} 92V170L${x+21} 164ZM${x+21} 174L${x+51} 180V262L${x+21} 254Z`,U('sky'))+knob(x+50,176)
+    +V(`M${x+12} -112H${x+212}L${x+258} -36H${x+12}Z`,'#fffaf2')+rng(3,i=>PA(`M${x+45+i*66} -112h33l${8+i*8} 76h-36Z`,U('pink')))+rng(6,i=>PA(`M${x+12+i*41} -37h41v8a20.5 15 0 0 1 -41 0Z`,i%2?U('pink'):'#fffaf2'))
+    /* lights from the wall to the tall post at the end; tap to switch */
+    +R(E-8,-6,12,222,U('white'),5)+C(E-2,-10,11,U('sun'))+LN(`M${x+262} -20Q${(x+262+E)/2} 70 ${E-2} 2`,'#b98fa4',3)+rng(8,i=>{const t=(i+.6)/8.2,a=(1-t)*(1-t)*(x+262)+2*t*(1-t)*((x+262+E)/2)+t*t*(E-2),b=(1-t)*(1-t)*-20+2*t*(1-t)*70+t*t*2;return (on?C(a,b+8,17,'#ffe08a','opacity=".5"'):'')+C(a,b+7,7.5,on?FL[i%4]:'#d9cfc4')})
+    /* the bench with cushions, and a little round table */
+    +GR(x+160,y+2,105)+[[78],[232]].map(([a])=>R(x+a,y-52,12,52,U('white'),4)).join('')+B(x+66,y-128,190,18,U('white'),8)+rng(6,i=>R(x+80+i*31,y-112,10,50,U('white'),3))+B(x+62,y-62,198,18,U('white'),7)+B(x+72,y-78,180,20,U('pink'),9)+B(x+78,y-120,50,46,U('lilac'),14)+B(x+194,y-120,50,46,U('sun'),14)
+    +GR(x+300,y+2,40)+R(x+295,y-70,11,68,U('white'),4)+EL(x+300,y-3,28,6,'#e4dcd1')+B(x+262,y-82,78,14,'#fffaf2',7)
+    +plant(E-56,y,.75)+B(E-10,84,22,196,U('white'),6)+C(E+1,78,14,U('sun'))+(open?'':beam(x,300,w+14,24))};
+const balTops=n=>{const {x}=balAt(n);return [{id:'balbench',x1:x+72,x2:x+250,y:UP-76},{id:'baltable',x1:x+264,x2:x+338,y:UP-82}]};
+const houseTops=st=>[{id:'up',x1:X0,x2:(b=>b.x+b.w)(balAt(houseOf(st).rooms.length)),y:UP}].concat(balTops(houseOf(st).rooms.length),...houseOf(st).rooms.map((_,i)=>{const h=houseOf(st),k=keyOf(i,h),[x,y]=roomAt(i);return topsIn(i,h).map(([id,a,b,h,bed])=>({id:'r'+i+k+id,x1:x+a,x2:x+b,y:y-h,...(bed?{bed:true}:{})})).concat(inOpen(i,h))}));
 const shell=(i,k,wall,fl)=>{const [x,y]=roomAt(i),top=isUp(i)?-151:322,back=y-44,front=isUp(i)?300:790,dark=wall===WALLS[6];
   return R(x,top,PW,back-top,wall)+rng(15,j=>R(x+j*60,top,30,back-top,'#fff',0,`opacity="${dark?.04:.2}"`))+R(x,top,PW,54,U('top'))+R(x,back-26,PW,28,'#fffaf2')
     +R(x,back,PW,front-back,fl)+(k==='bathroom'?R(x,back,PW,front-back,'#fff',0,'opacity=".45"')+rng(12,j=>PA(`M${x+j*74} ${back}h37l-6 ${(front-back)/2}h-37Z`,'#fff','opacity=".34"')+PA(`M${x+j*74+31} ${back+(front-back)/2}h37l-6 ${(front-back)/2}h-37Z`,'#fff','opacity=".34"'))
@@ -3483,28 +3638,27 @@ const shell=(i,k,wall,fl)=>{const [x,y]=roomAt(i),top=isUp(i)?-151:322,back=y-44
 /* which of its drawn colours a room gives up for the player's room colour: gradients by name (m main, n lighter, o the other hue, w white, c curtain),
    and flat colours by hue, from and to. Wood, gold, plants, food, posters and string lights stay as they are. */
 const DYE={girl:[{pink:'m',lilac:'o'},[315,361]],living:[{so1:'m',so2:'n',pink:'o'},[0,14]],kitchen:[{tq:'m'},[145,185]],bathroom:[{mint:'m',pink:'o'},[145,185]],play:[{pink:'m',lilac:'n',blue:'n',mint:'m'},[325,361]],
-  baby:[{blue:'m',mint:'o'},[195,216]],bedroom:[{lilac:'m'},[250,290]],office:[{mint:'m'},[145,185]],empty:[{},[0,0]]};
+  baby:[{blue:'m',mint:'o'},[195,216]],bedroom:[{lilac:'m'},[250,290]],office:[{mint:'m'},[145,185]],empty:[{},[0,0]],more:[{pink:'m',lilac:'o'},[315,361]],girly:[{pink:'m',lilac:'o'},[315,361]]};
 const hueOf=c=>{const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,l=(M+m)/2;return [d?((M===r?(g-b)/d:M===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360:0,d?d/(1-Math.abs(2*l-1))*100:0,l*100]};
 const dyed=(art,k,tone)=>{if(!tone)return art;const [ids,[a,b]]=DYE[k],T=TONES[tone];
   return art.split(/(<!--keep-->.*?<!--kept-->)/s).map(q=>q.startsWith('<!--keep')?q:q.replace(/url\(#mh(\w+)\)/g,(m,id)=>{const v=ids[id]||{white:'w',cur:'c'}[id];return v?U(tone+v):m})
     .replace(/"(#[0-9a-f]{6})"/gi,(m,c)=>{const [h,s,l]=hueOf(c);return s>18&&l>55&&h>=a&&h<b?`"${hsl(T.h,Math.min(100,s*.8*(T.s||1)),l)}"`:m})).join('')};
-const inside=(i,h)=>shell(i,h.rooms[i],h.paint[i],FLOORS[h.fl])+dyed(ART[h.rooms[i]](...roomAt(i),id=>h.on[slot(i,h.rooms[i],id)])+openArt(i,h),h.rooms[i],h.tones[i]),view=i=>`viewBox="${roomAt(i)[0]} ${isUp(i)?-151:322} ${PW} ${isUp(i)?451:468}"`;
+const inside=(i,h)=>shell(i,h.rooms[i],h.paint[i],FLOORS[h.fl])+(h.own[i]?h.own[i].map(q=>drawPiece(q,i,h)).join(''):dyed(ART[h.rooms[i]](...roomAt(i),id=>h.on[slot(i,h.rooms[i],id)])+openArt(i,h),h.rooms[i],h.tones[i])),view=i=>`viewBox="${roomAt(i)[0]} ${isUp(i)?-151:322} ${PW} ${isUp(i)?451:468}"`;
 /* where the next room will go, with a sign to tap: on the terrace, or on the grass beside the house */
-const addAt=n=>{const [x,y]=roomAt(n);return isUp(n)?[x+PW/2-120,y-240]:[x+80,y-300]};
+const addAt=n=>{const [x,y]=roomAt(n);return isUp(n)?[x+PW/2-90,y-240]:[x+130,y-300]};
 const addSign=n=>{const [x,y]=addAt(n);return R(x+30,y+190,12,isUp(n)?50:110,'#ad7643',4)+R(x+198,y+190,12,isUp(n)?50:110,'#ad7643',4)+B(x,y,240,200,'#fffaf2',26)+R(x+10,y+10,220,180,'#ff8ac0',20)+C(x+120,y+80,46,'#fffaf2')+R(x+111,y+50,18,60,'#ff5fa2',7)+R(x+90,y+71,60,18,'#ff5fa2',7)+T(x+120,y+168,28,'Add a room','#fff')};
 const beam=(x,y,w,h)=>R(x,y,w,h,'#fffaf2')+R(x+(h>w?w-6:0),y+(h>w?0:h-6),h>w?6:w,h>w?h:6,'#000',0,'opacity=".08"');
-W.myhouse={name:'My own house',icon:'dollhouse',pal:['#ffe0ee','#d9a066'],dc:'#e5484d',get wide(){const n=houseOf(S&&S.st&&S.st.myhouse).rooms.length;return X0+PW*colsOf(n)+(n<MAXROOMS&&!isUp(n)?440:230)},far:()=>'',
+W.myhouse={name:'My own house',icon:'dollhouse',pal:['#ffe0ee','#d9a066'],dc:'#e5484d',get wide(){const n=houseOf(S&&S.st&&S.st.myhouse).rooms.length;return X0+PW*colsOf(n)+(n<MAXROOMS&&isUp(n)?230:BALW+110)},far:()=>'',
   surfaces:[{...FLOOR}],hots:[{id:'make',x:40,y:300,w:160,h:200,label:'Decorate my house'}],doors:[],tops:houseTops,spots:houseSpots,
-  bg:s=>{const h=houseOf(s),roof=ROOFS[h.roof],n=h.rooms.length,D=colsOf(n),N=upsOf(n),wide=X0+PW*D+440,top=X0+PW*N,end=X0+PW*D,edge=W.myhouse.wide;return SKY('myhouse','#aee3ff','#eefbff',wide)+DEFS+PUFFS('#fff')
+  bg:s=>{const h=houseOf(s),roof=ROOFS[h.roof],n=h.rooms.length,D=colsOf(n),N=upsOf(n),wide=X0+PW*D+BALW+200,top=X0+PW*N,end=X0+PW*D,edge=W.myhouse.wide;return SKY('myhouse','#aee3ff','#eefbff',wide)+DEFS+PUFFS('#fff')
     +rng(Math.floor((edge-560)/1100),i=>EL(500+i*1100,i%2?650:640,i%2?560:640,i%2?120:145,i%2?'#8fdc7c':'#a5e58f'))+EL(edge-640,645,600,105,'#8fdc7c')+EL(edge+500,640,620,150,'#a5e58f')+R(0,610,wide,180,'#6fcf6a')+R(0,750,wide,40,'#5bbd58')+rng(Math.floor(wide/117),i=>C(50+i*117,768-(i%3)*8,7,['#fff','#ffd23f','#ff8ac0'][i%3]))
     +h.rooms.map((k,i)=>`<svg x="${roomAt(i)[0]}" y="${isUp(i)?-151:322}" width="${PW}" height="${isUp(i)?451:468}" ${view(i)}>${inside(i,h)}</svg>`).join('')
-    /* the terrace on top of a new room that has nothing above it yet */
-    +(D>N?R(top,218,PW+14,84,U('wood'))+rng(9,i=>LN(`M${top+50+i*100} 218l${i*3-12} 84`,'#7a4c2c',2,'opacity=".4"'))+rng(15,i=>R(top+36+i*60,118,12,102,'#fffaf2',4))+R(top+8,104,PW+6,18,'#fffaf2',8)+R(top+8,206,PW+6,14,'#fffaf2',5)+R(end-10,84,24,138,'#fffaf2',6)+C(end+2,78,16,'#ffd76a')+plant(top+110,262,.8)+plant(end-90,262,.8):'')
+    +balcony(n,s)
     +beam(X0-14,300,PW*D+28,24)+rng(N+1,i=>beam(X0-14+i*PW,-151,28,941))+(D>N?beam(end-14,300,28,490):'')
     +`<clipPath id="mhroof"><path d="M${X0-84} -151L${X0+20} -240H${top-20}L${top+84} -151Z"/></clipPath><g clip-path="url(#mhroof)">`+R(X0-90,-240,PW*N+180,90,roof)+rng(3,j=>rng(Math.ceil((PW*N+220)/52),i=>{const a=X0-90+i*52-(j%2)*26,b=-240+j*30,o=[.16,.02,.1,.05][(i*5+j*3)%4];return PA(`M${a} ${b}h50v23q0 7 -7 7h-36q-7 0 -7 -7Z`,(i+j)%3?'#fff':'#000',`opacity="${o}"`)+LN(`M${a+51} ${b}v26`,'#000',2,'opacity=".12"')})+R(X0-90,-212+j*30,PW*N+180,3,'#000',0,'opacity=".14"'))+'</g>'
     +R(X0-96,-157,PW*N+192,20,'#fffaf2',6)+R(X0-90,-137,PW*N+180,6,SH,3,'opacity=".18"')+(n<MAXROOMS?addSign(n):'')
     +R(40,300,160,200,'#ffd23f',24,ST)+PA('M70 400L120 355L170 400V460H70Z','#ff5fa2',S3)+R(108,420,24,40,'#fff6e6',4,S3)+T(120,338,24,'MAKE',INK)+T(120,490,20,'tap me',INK)}};
-globalThis.HOUSE={WALLS,FLOORS,ROOFS,KINDS,TONES,MAXROOMS,FIRST:DEFH.rooms.length,colOf,isUp,colsOf,houseOf,thumb:(i,h)=>`<svg ${view(i)} aria-hidden="true">${inside(i,h)}</svg>`};
+globalThis.HOUSE={WALLS,FLOORS,ROOFS,KINDS,TONES,MAXROOMS,FIRST:DEFH.rooms.length,colOf,isUp,colsOf,balAt,houseOf,PW,roomAt,PINFO,partOf,spotOf,piecesOf,topsIn,keyOf,inside,view,pieceThumb:(k,tone)=>{const I=partOf({k}),q={i:'z',k,x:I[3]+I[5]/2,y:I[4]-I[6],s:1},e=14,[x,y]=roomAt(0);return `<svg viewBox="${x+I[3]-e} ${y-I[4]-e} ${I[5]+2*e} ${I[6]+2*e}" aria-hidden="true">${drawPiece(q,0,{on:{},tones:[tone]})}</svg>`},thumb:(i,h)=>`<svg ${view(i)} aria-hidden="true">${inside(i,h)}</svg>`};
 }
 /* the theme park, and the secret treehouse hiding in its old tree */
 {const PW=13600,LOG="M8460 690C8700 690 8860 130 9120 130S9420 560 9560 640S9800 690 9900 690L8460 690",
@@ -5692,6 +5846,11 @@ try{(()=>{
 #packsbox .xrow{gap:6px}#packsbox .xit{width:clamp(40px,7.6vh,70px);height:clamp(40px,7.6vh,70px);padding:3px}
 #housebox .gcard,#bpbox .gcard,#cubbox .gcard{max-width:960px;width:96%;padding:10px 14px;gap:5px}
 .xit.xcase{width:92px;height:72px;padding:3px}.xcase[aria-pressed=true]{outline:5px solid #ff5fa2;outline-offset:2px}
+.xit.xkind{width:132px;height:104px;padding:4px;display:flex;flex-direction:column;align-items:center;font:inherit;font-size:14px;color:#2b2350}.xkind svg{flex:1;min-height:0}.xkind[aria-pressed=true]{outline:5px solid #ff5fa2;outline-offset:2px}
+#packbox .gcard.multi{max-width:940px}.mfrow{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;width:100%}.mfrow>*{flex:1 1 330px;min-width:0;max-width:440px}
+.mfcase>svg{width:100%;height:auto;display:block}.mfcase g.mp{transition:transform .45s cubic-bezier(.3,1.5,.5,1)}.mfcase g.mg{transition:opacity .3s;opacity:0}.mfcase g.mg.out{opacity:1}.mfcase g.mp.out{transform:none!important}
+.mfbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.mfbtns button{border:4px solid #2b2350;border-radius:18px;min-height:52px;padding:4px;font:inherit;font-weight:800;font-size:15px;color:#2b2350;cursor:pointer;box-shadow:0 4px 0 #2b2350}.mfbtns button[aria-pressed=true]{transform:translateY(4px);box-shadow:none}
+.multi>.grow{position:sticky;bottom:-20px;background:#fff6e6;width:100%;padding:8px 0 12px}@media (prefers-reduced-motion:reduce){.mfcase g{transition:none!important}}
 .pcopen{border:4px solid #2b2350;border-radius:34px;padding:12px;width:min(100%,620px);box-sizing:border-box}.pcopen .xrow{background:#fffaf2;border:4px dashed #fff;outline:3px solid #2b2350;border-radius:24px;padding:12px;gap:6px}.pcopen .xit{border:0;background:none;width:72px;height:80px}
 #bpbox h2,#cubbox h2{margin:0;font-size:22px}#bpbox p,#cubbox p{margin:0;font-size:14px}#bpbox .pill,#cubbox .pill{font-size:14px;padding:3px 10px}
 #bpbox .xsw,#cubbox .xsw{width:36px!important;height:36px!important}
@@ -6428,6 +6587,15 @@ BLD.diner=()=>`<rect x="8" y="88" width="84" height="8" rx="2" fill="#dccfb8"/><
 const sayx=(x,y,t)=>fx(x,OY+y,t,'say');
 document.head.insertAdjacentHTML('beforeend',`<style>.xbox{position:absolute;inset:0;z-index:40;background:rgba(43,35,80,.72);display:flex;align-items:center;justify-content:center;padding:16px}
 .xbox .gcard{max-height:min(94%,82vh);overflow:auto;touch-action:pan-y;overscroll-behavior:contain;justify-content:flex-start}.xbox .gcard>*{flex:0 0 auto}.xrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#roombox .gcard{width:97%;max-width:1040px;height:94%;max-height:94%;padding:10px 12px;gap:7px;overflow:hidden;box-sizing:border-box;touch-action:none;align-items:stretch;user-select:none;-webkit-user-select:none}#roombox .gcard>*{width:100%;min-width:0;box-sizing:border-box}#roombox .rmtabs,#roombox .rmtray{max-width:100%;box-sizing:border-box}
+#roombox .rmtop{display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap}#roombox .rmtop h2{margin:0;font-size:clamp(17px,2.4vw,24px);flex:1 1 auto;text-align:center}#roombox .pill{font-size:15px;padding:4px 12px;white-space:nowrap}#roombox .pill:disabled{opacity:.4}
+#roombox .rmstage{flex:1 1 0;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center}#roombox .rmstage>svg{max-width:100%;max-height:100%;width:100%;height:100%;touch-action:none;cursor:grab}
+#roombox .rmside{display:flex;flex-direction:column;gap:7px;min-width:0;min-height:0}#roombox .rmsel{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:46px}#roombox .rmsel .xsw{width:40px;height:40px}
+#roombox .rmtabs,#roombox .rmtray{display:flex;gap:6px;overflow-x:auto;overscroll-behavior:contain;touch-action:pan-x;padding:5px 5px 7px;flex:0 0 auto}#roombox .rmtabs .pill[aria-pressed=true]{background:#ffd23f}
+#roombox .rmtray .xit{flex:0 0 auto;width:92px;height:84px;padding:3px;touch-action:pan-x}#roombox .rmtray .xit.wide{width:168px}#roombox .rmtray .pill{flex:0 0 auto}#roombox .rmtray svg{pointer-events:none}#roombox .rmtray .xrow{flex-wrap:nowrap;align-items:center}
+@media (max-width:480px){#roombox .rmtop{gap:4px;flex-wrap:nowrap}#roombox .rmtop .pill{padding:3px 8px;font-size:14px}#roombox .rmtop h2{font-size:15px}#roombox .rmsel .xsw{width:34px;height:34px}#roombox .rmsel .pill{font-size:14px;padding:3px 8px}}
+@media (orientation:portrait){#roombox .rmstage{flex:0 1 auto;aspect-ratio:880/468}#roombox .rmside{flex:1 1 0}#roombox .rmtray{flex:1 1 0;min-height:0;flex-wrap:wrap;overflow:hidden auto;touch-action:pan-y;align-content:flex-start;justify-content:center}#roombox .rmtray .xit{touch-action:pan-y}#roombox .rmtray .xrow{flex-wrap:wrap}}
+@media (orientation:landscape) and (max-height:560px){#roombox .gcard{padding:5px 8px;gap:4px}#roombox .rmmain{flex-direction:row!important}#roombox .rmstage{flex:1 1 56%}#roombox .rmside{flex:1 1 44%}#roombox .rmtray{flex:1 1 0;min-height:0;flex-wrap:wrap;overflow:hidden auto;touch-action:pan-y;align-content:flex-start}#roombox .rmtray .xit{width:74px;height:66px;touch-action:pan-y}#roombox .rmtray .xit.wide{width:128px}#roombox .rmsel{min-height:0;gap:4px}#roombox .rmsel .xsw{width:32px;height:32px}#roombox .pill{font-size:13px;padding:2px 9px;min-height:34px}}
 .hgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:min(100%,520px);margin:0 auto}.hgrid button{padding:0;border:4px solid #2b2350;border-radius:10px;overflow:hidden;line-height:0;background:#fff}.hgrid button[aria-pressed=true]{outline:5px solid #ff5fa2;z-index:1}.hgrid .hadd{font-size:34px;line-height:1;font-weight:700;color:#ff5fa2;border-style:dashed;min-height:36px}.hgrid svg{width:100%;height:auto;pointer-events:none}
 .xsw{width:52px;height:52px;border-radius:50%;border:4px solid #2b2350;cursor:pointer;padding:0;background:#fff;display:flex;align-items:center;justify-content:center}
 .xsw[aria-pressed=true]{outline:5px solid #ff5fa2;outline-offset:2px}.xit{width:84px;height:84px;border-radius:18px;border:4px solid #2b2350;background:#fff;cursor:pointer;padding:4px}
@@ -6441,13 +6609,13 @@ const isvg=(k,e)=>k==='bpx'&&e?`<svg viewBox="-4 -12 88 104">${G(bpxArt(e.d))}</
 const mk2={c:0,pc:0,b:0,pt:0,ch:0,top:0,st:0};
 globalThis.PCFILL=['rainbowpencil','berryeraser','cloudsharpener','ruler','markers','crayons','highlighter','pen','pencil','notebook','popit','glitterglue','stapler','stickers','sharpener','eraser','gluestick','stickynotes','tape','calculator','scissors'];
 /* make a pencil case: pick a colour, pick a design, and it comes out full of school supplies */
-const mkc={c:'pink',s:'bunny'};
-const caseMaker=()=>`<p>Pencil case colour</p><div class="xrow">${Object.keys(CASEC).map(c=>`<button class="xsw" data-cc="${c}" aria-pressed="${mkc.c===c}" aria-label="${c} pencil case" style="width:44px;height:44px;background:${c==='rainbow'?'linear-gradient(90deg,#f4646c,#ff9f45,#ffd95a,#5fd07c,#4f9bff,#b083f5)':CASEC[c][0]}"></button>`).join('')}</div>
-  <p>Pencil case design</p><div class="xrow">${Object.entries(CASES).map(([d,n])=>`<button class="xit xcase" data-cs="${d}" aria-pressed="${mkc.s===d}" aria-label="${n}">${isvg('bigcase_'+mkc.c+'_'+d)}</button>`).join('')}</div>
+const mkc={c:'pink',s:'bunny',m:0},caseKind=(c,d,m)=>'bigcase_'+c+'_'+d+(m?'_multi':'');
+const caseMaker=()=>`<p>What kind of pencil case?</p><div class="xrow">${['Regular','Multifunction'].map((n,i)=>`<button class="xit xkind" data-cm="${i}" aria-pressed="${mkc.m===i}">${isvg(caseKind(mkc.c,mkc.s,i))}<b>${n}</b></button>`).join('')}</div><p>Pencil case colour</p><div class="xrow">${Object.keys(CASEC).map(c=>`<button class="xsw" data-cc="${c}" aria-pressed="${mkc.c===c}" aria-label="${c} pencil case" style="width:44px;height:44px;background:${c==='rainbow'?'linear-gradient(90deg,#f4646c,#ff9f45,#ffd95a,#5fd07c,#4f9bff,#b083f5)':CASEC[c][0]}"></button>`).join('')}</div>
+  <p>Pencil case design</p><div class="xrow">${Object.entries(CASES).map(([d,n])=>`<button class="xit xcase" data-cs="${d}" aria-pressed="${mkc.s===d}" aria-label="${n}">${isvg(caseKind(mkc.c,d,mkc.m))}</button>`).join('')}</div>
   <div class="grow"><button class="pill" data-pcase="1">Make this pencil case</button></div>`;
-function pickCase(t,m,again){const d=t.dataset;if(!d.cc&&!d.cs)return false;if(d.cc)mkc.c=d.cc;else mkc.s=d.cs;tone(d.cc?760:880,.08,'triangle',.1);const y=m.firstChild.scrollTop;again();m.firstChild.scrollTop=y;return true}
+function pickCase(t,m,again){const d=t.dataset;if(!d.cc&&!d.cs&&!d.cm)return false;if(d.cm)mkc.m=+d.cm;else if(d.cc)mkc.c=d.cc;else mkc.s=d.cs;tone(d.cc?760:880,.08,'triangle',.1);const y=m.firstChild.scrollTop;again();m.firstChild.scrollTop=y;return true}
 function makeCase(x,y,surf){
-  const pc={id:'e'+S.nid++,t:'item',kind:'bigcase_'+mkc.c+'_'+mkc.s,scene:S.cur,x,y};if(surf)pc.surf=surf;S.ents.push(pc);
+  const pc={id:'e'+S.nid++,t:'item',kind:caseKind(mkc.c,mkc.s,mkc.m),scene:S.cur,x,y};if(surf)pc.surf=surf;S.ents.push(pc);
   PCFILL.filter(k=>ITEMS[k]).forEach(k=>S.ents.push({id:'e'+S.nid++,t:'item',kind:k,scene:'inpack',inPack:pc.id,x,y}));
   tune([659,784,988],100);renderEnts();animate(pc,'pop');return pc;
 }
@@ -6572,11 +6740,12 @@ globalThis.openHouse=function(sel=4){
   const {WALLS,FLOORS,ROOFS,KINDS,TONES,MAXROOMS,FIRST,colOf,isUp,colsOf,houseOf,thumb}=HOUSE,st=S.st.myhouse,h=houseOf(st),n=h.rooms.length,nameOf=k=>KINDS.find(q=>q[0]===k)[1];
   const sw=(k,list,on)=>`<div class="xrow">${list.map((c,i)=>`<button class="xsw" data-k="${k}" data-v="${i}" aria-pressed="${on===i}" aria-label="${k} colour ${i+1}" style="background:${c};width:44px;height:44px"></button>`).join('')}</div>`;
   const m=modal('housebox',`<h2>Make your own house</h2><p>Tap a room to change it</p><div class="hgrid" style="grid-template-columns:repeat(${colsOf(Math.min(n+1,MAXROOMS))},1fr)">${rng(Math.min(n+1,MAXROOMS),i=>`<button style="grid-column:${colOf(i)+1};grid-row:${isUp(i)?1:2}" ${i===n?'class="hadd" data-add="1" aria-label="Add a room">+':`data-sel="${i}" aria-pressed="${sel===i}" aria-label="${isUp(i)?'Upstairs':'Downstairs'} room ${colOf(i)+1}: ${nameOf(h.rooms[i])}">${thumb(i,h)}`}</button>`)}</div>`
-    +`<p>What is this room?</p><div class="grow">${KINDS.map(([k,t])=>`<button class="pill" data-rk="${k}" aria-pressed="${h.rooms[sel]===k}">${t}</button>`).join('')}</div><p>Color for the whole room</p><div class="grow">${Object.entries(TONES).map(([k,t])=>`<button class="pill" data-tone="${k}" aria-pressed="${h.tones[sel]===k}" style="background:${t.dot};color:#2b2350${h.tones[sel]===k?';outline:5px solid #2b2350':''}">${t.name}</button>`).join('')}<button class="pill" data-tone="own" aria-pressed="${!h.tones[sel]}"${h.tones[sel]?'':' style="outline:5px solid #2b2350"'}>Mixed colors</button></div><p>Walls in this room</p>${sw('wall',WALLS,h.walls[sel])}<p>Floors</p>${sw('fl',FLOORS,h.fl)}<p>Roof</p>${sw('roof',ROOFS,h.roof)}<div class="grow">${n<MAXROOMS?'<button class="pill" data-add="1">Add a room</button>':''}${n>FIRST&&sel===n-1?'<button class="pill" data-less="1">Take this room away</button>':''}<button class="pill" data-x="1">Done</button></div>`);
+    +`<div class="grow"><button class="pill" data-own="1" style="background:#ffd23f">Move and change things in this room</button></div><p>What is this room?</p><div class="grow">${KINDS.map(([k,t])=>`<button class="pill" data-rk="${k}" aria-pressed="${h.rooms[sel]===k}">${t}</button>`).join('')}</div><p>Color for the whole room</p><div class="grow">${Object.entries(TONES).map(([k,t])=>`<button class="pill" data-tone="${k}" aria-pressed="${h.tones[sel]===k}" style="background:${t.dot};color:#2b2350${h.tones[sel]===k?';outline:5px solid #2b2350':''}">${t.name}</button>`).join('')}<button class="pill" data-tone="own" aria-pressed="${!h.tones[sel]}"${h.tones[sel]?'':' style="outline:5px solid #2b2350"'}>Mixed colors</button></div><p>Walls in this room</p>${sw('wall',WALLS,h.walls[sel])}<p>Floors</p>${sw('fl',FLOORS,h.fl)}<p>Roof</p>${sw('roof',ROOFS,h.roof)}<div class="grow">${n<MAXROOMS?'<button class="pill" data-add="1">Add a room</button>':''}${n>FIRST&&sel===n-1?'<button class="pill" data-less="1">Take this room away</button>':''}<button class="pill" data-x="1">Done</button></div>`);
   m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
     if(t.dataset.sel){tone(620,.06,'sine',.08,800);openHouse(+t.dataset.sel);return}
     if(t.dataset.add){houseAdd();return}
-    if(t.dataset.less){st.rooms=h.rooms.slice(0,-1);st.made=2;if(st.walls)st.walls=st.walls.slice(0,n-1);if(st.tones)st.tones=st.tones.slice(0,n-1);tone(500,.2,'triangle',.1,300);refresh();houseDrop();refresh();openHouse(n-2);return}
+    if(t.dataset.own){m.hidden=true;openRoom(sel);return}
+    if(t.dataset.less){if(st.own)delete st.own[n-1];st.rooms=h.rooms.slice(0,-1);st.made=2;if(st.walls)st.walls=st.walls.slice(0,n-1);if(st.tones)st.tones=st.tones.slice(0,n-1);tone(500,.2,'triangle',.1,300);balconyMove(n,n-1);refresh();houseDrop();refresh();openHouse(n-2);return}
     if(t.dataset.tone){const fill=(a,v)=>{const q=Array.from({length:n},(_,i)=>(a||[])[i]??null);q[sel]=v;return q};st.tones=fill(st.tones,t.dataset.tone);st.walls=fill(st.walls,null)}
     else if(t.dataset.k==='wall'){st.walls=Array.from({length:n},(_,i)=>(st.walls||[])[i]??null);st.walls[sel]=+t.dataset.v}
     else if(t.dataset.k)st[t.dataset.k]=+t.dataset.v;
@@ -6584,6 +6753,86 @@ globalThis.openHouse=function(sel=4){
     else{m.hidden=true;return}
     tone(760,.08,'triangle',.1);refresh();openHouse(sel)};
 };
+/* ---------- the room maker: every piece in a room can be moved, turned, made bigger or smaller, coloured and taken away, and new ones put in ----------
+   saved as S.st.myhouse.own[room][kind] = {n: the next number, q: the pieces, back to front}, each piece {i: its own name, k: kind/piece, x: middle,
+   y: how high its foot is above the floor, s: size, f: turned around, c: colour}. A room without that is drawn ready-made. */
+const READYROOMS=[["Girly bedroom",[['girly/garland',645,322],['girly/butterflies',800,262,.62],['girly/bowrug',470,-44],['girly/canopy',222,0],['girly/bigvanity',592,0],['girly/rack',798,0,.62],['girly/bunny',430,-30,.62]]],
+  ["Girly den",[['girly/prettywindow',190,92],['girly/starlights',560,146],['girly/bowrug',430,-44,1.1],['girly/dollhouse',215,0,.8],['girly/heartsofa',520,0],['girly/frilllamp',762,0,.62],['girly/chandelier',440,262,.8],['girly/heartmirror',800,214,.95],['girly/bow',700,300,.5],['girly/pouf',318,-24],['girly/bunny',838,-20,.75]]]];
+const RMTABS=[['girly','Girly'],['sit','Beds and seats'],['keep','Closets and tables'],['cook','Kitchen and bath'],['wall','On the wall'],['rug','Rugs'],['small','Little things'],['color','Colors'],['ready','Whole rooms']];
+let RM=null;
+globalThis.openRoom=function(i){RM={i,sel:null,tab:RM?RM.tab:'girly',undo:[]};roomBox()};
+{const H=()=>HOUSE.houseOf(S.st.myhouse),kindNow=()=>H().rooms[RM.i],list=()=>{const o=(S.st.myhouse.own||{})[RM.i];return o&&o[kindNow()]};
+/* everything about the room that Undo brings back, and where the places to put things are now */
+const keepNow=()=>{const st=S.st.myhouse;return JSON.stringify([list()||null,st.tones||null,st.walls||null,st.fl||0])};
+const placesNow=()=>{const h=H();return {key:HOUSE.keyOf(RM.i,h),at:Object.fromEntries(SF('myhouse').filter(q=>q.id.startsWith('r'+RM.i+HOUSE.keyOf(RM.i,h))).map(q=>[q.id,q]))}};
+/* after a change: whoever sat or stood on a piece goes where it went, and what was open or used stays so. If the piece is gone they come down to the floor */
+const follow=was=>{const st=S.st.myhouse,now=placesNow(),i=RM.i,k=kindNow(),name={};
+  if(was.key!==now.key)for(const q of HOUSE.piecesOf(k)){const I=HOUSE.partOf(q),ids=(I[7]||[]).concat(...(I[8]||[]).map(o=>[o,o+0,o+1,o+2]));
+    for(const id of ids){const a='r'+i+k+id,b='r'+i+'own'+q.i+id;if(now.key==='own')name[a]=b;else name[b]=a}
+    for(const o of I[8]||[])for(const pre of ['o','so']){let a=pre+i+k+o,b=pre+i+'own'+q.i+o;if(now.key!=='own')[a,b]=[b,a];if(a in st){st[b]=st[a];delete st[a]}}}
+  for(const e of S.ents){if(e.scene!=='myhouse'||e.on||e.drag)continue;const a=was.at[e.surf],b=a&&now.at[name[e.surf]||e.surf];if(b){e.x=b.x1+(e.x-a.x1)/((a.x2-a.x1)||1)*(b.x2-b.x1);e.y=b.y;e.surf=b.id}}
+  houseDrop()};
+const mine=()=>{const st=S.st.myhouse,h=H(),k=kindNow();if(!st.rooms||st.made!==2){st.rooms=h.rooms.slice();st.made=2}if(!st.own)st.own={};const o=st.own[RM.i]||(st.own[RM.i]={});if(!o[k]){const q=HOUSE.piecesOf(k);o[k]={n:q.length,q}}return o[k]};
+const change=(f,old)=>{const was=placesNow();RM.undo.push(old||keepNow());if(RM.undo.length>60)RM.undo.shift();f();follow(was);refresh()};
+const type=q=>HOUSE.partOf(q)[2],lay=q=>({b:0,r:0,s:2})[type(q)]??1,box=q=>{const I=HOUSE.partOf(q),w=I[5]*q.s,h=I[6]*q.s;return {x1:q.x-w/2,x2:q.x+w/2,y1:q.y,y2:q.y+h,w,h}};
+/* in front of the others of its sort: rugs and windows stay behind furniture, and small things before it */
+const front=(L,q)=>{L.splice(L.indexOf(q),1);let n=0;L.forEach((o,j)=>{if(lay(o)<=lay(q))n=j+1});L.splice(n,0,q)};
+const fit=q=>{const b=box(q),t=type(q),top=Math.max(0,412-b.h);q.x=clamp(q.x,30,850);q.y=t==='f'?clamp(q.y,-30,14):t==='r'?clamp(q.y,-52,-8):clamp(q.y,t==='s'?-30:0,top)};
+/* the small things standing on a piece go along with it */
+const ridersOf=q=>{const L=mine().q,T=HOUSE.topsIn(RM.i,H()).filter(t=>t[0].startsWith(q.i)&&!/^\d/.test(t[0].slice(q.i.length)));return type(q)==='s'?[]:L.filter(o=>o!==q&&type(o)==='s'&&T.some(t=>o.x>=t[1]-10&&o.x<=t[2]+10&&Math.abs(o.y-t[3])<16)).map(o=>({o,dx:o.x-q.x,dy:o.y-q.y}))};
+const stand=q=>{if(type(q)!=='s')return;let y=null;for(const t of HOUSE.topsIn(RM.i,H()))if(q.x>=t[1]-6&&q.x<=t[2]+6&&t[3]<=q.y+26&&t[3]>(y??30))y=t[3];q.y=y??clamp(q.y,-30,0)};
+const picked=()=>RM.sel&&(list()||{q:[]}).q.find(q=>q.i===RM.sel);
+const art=()=>{const i=RM.i,h=H(),[x,y]=HOUSE.roomAt(i),q=picked();let o=`<svg x="${x}" ${HOUSE.view(i).replace(/viewBox="\S+ (\S+) (\S+) (\S+)"/,'y="$1" width="$2" height="$3" $&')}>${HOUSE.inside(i,h)}</svg>`;if(q){const b=box(q);o+=`<rect x="${x+b.x1-6}" y="${y-b.y2-6}" width="${b.w+12}" height="${b.h+12}" rx="16" fill="none" stroke="#fff" stroke-width="9" opacity=".85"/><rect x="${x+b.x1-6}" y="${y-b.y2-6}" width="${b.w+12}" height="${b.h+12}" rx="16" fill="none" stroke="#ff2f8a" stroke-width="5" stroke-dasharray="15 9"/>`}return o};
+const redrawRoom=()=>{const g=$('#roombox .rmstage>svg');if(g)g.innerHTML=art()};
+const selBar=()=>{const q=picked();if(!q)return '<span>Tap a thing in the room to move or change it.</span>';const T=HOUSE.TONES;
+  return Object.entries(T).map(([k,t])=>`<button class="xsw" data-c="${k}" aria-pressed="${q.c===k}" aria-label="${t.name}" style="background:${t.dot}"></button>`).join('')+`<button class="xsw" data-c="own" aria-pressed="${q.c==='own'}" aria-label="Mixed colors" style="background:conic-gradient(#ffb3cf,#ffe08a,#bfeadb,#a9d3f5,#d3c0f2,#ffb3cf)"></button><button class="pill" data-big="1" aria-label="Bigger">Bigger</button><button class="pill" data-big="-1" aria-label="Smaller">Smaller</button>${HOUSE.partOf(q)[1]==='wall'?'':'<button class="pill" data-turn="1">Turn</button>'}<button class="pill" data-gone="1" style="background:#ffc0d6">Take away</button>`};
+const tray=()=>{const h=H(),t=h.tones[RM.i];if(RM.tab==='color'){const sw=(k,L,on)=>`<div class="xrow">${L.map((c,j)=>`<button class="xsw" data-${k}="${j}" aria-pressed="${on===j}" aria-label="${k==='wall'?'Wall':'Floor'} color ${j+1}" style="background:${c}"></button>`).join('')}</div>`;
+    return Object.entries(HOUSE.TONES).map(([k,o])=>`<button class="pill" data-tone="${k}" aria-pressed="${t===k}" style="background:${o.dot}${t===k?';outline:4px solid #ff2f8a':''}">${o.name} room</button>`).join('')+`<button class="pill" data-tone="own" aria-pressed="${!t}"${t?'':' style="outline:4px solid #ff2f8a"'}>Mixed colors</button><b>Walls</b>${sw('wall',HOUSE.WALLS,h.walls[RM.i])}<b>Floor</b>${sw('fl',HOUSE.FLOORS,h.fl)}`}
+  if(RM.tab==='ready')return READYROOMS.map(([n,L],j)=>`<button class="xit wide" data-ready="${j}" aria-label="${n}"><svg ${HOUSE.view(0)}>${HOUSE.inside(0,{...h,rooms:['girl'],tones:[t],paint:[h.paint[RM.i]],own:[L.map(([k,x,y,s=1],n)=>({i:'z'+n,k,x,y,s}))]})}</svg></button>`).join('')+'<button class="pill" data-empty="1">Start with an empty room</button><button class="pill" data-again="1">Back to how it was at first</button>';
+  const seen=new Set();return Object.entries(HOUSE.PINFO).flatMap(([k,P])=>Object.entries(P).filter(([,I])=>I[1]===RM.tab).map(([n,I])=>[k+'/'+n,I])).filter(([k])=>!/^(play\/rug|baby\/rug|kitchen\/cupr|office\/lamp)$/.test(k)&&!seen.has(k)&&seen.add(k)).map(([k,I])=>`<button class="xit" data-put="${k}" aria-label="Put in: ${I[0]}">${HOUSE.pieceThumb(k,t)}</button>`).join('')};
+/* the pieces of a whole room get names of their own */
+const fill=L=>{const o=mine();o.q=L.map(([k,x,y,s=1])=>({i:'q'+o.n++,k,x,y,s}))};
+globalThis.roomBox=function(){
+  const h=H(),i=RM.i,n=h.rooms.length,name=HOUSE.KINDS.find(k=>k[0]===h.rooms[i])[1];
+  const m=modal('roombox',`<div class="rmtop"><button class="pill" data-go="-1" aria-label="The room before">&#9664;</button><button class="pill" data-undo="1"${RM.undo.length?'':' disabled'}>Undo</button><h2>${name}</h2><button class="pill" data-x="1" style="background:#ffd23f">Done</button><button class="pill" data-go="1" aria-label="The next room">&#9654;</button></div>
+    <div class="rmmain" style="flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:7px"><div class="rmstage"><svg ${HOUSE.view(i)} role="img" aria-label="Your room">${art()}</svg></div><div class="rmside"><div class="rmsel">${selBar()}</div><div class="rmtabs">${RMTABS.map(([k,t])=>`<button class="pill" data-tab="${k}" aria-pressed="${RM.tab===k}">${t}</button>`).join('')}</div><div class="rmtray">${tray()}</div></div></div>`);
+  const part=(c,f)=>{m.querySelector(c).innerHTML=f()},again=(t)=>{redrawRoom();part('.rmsel',selBar);m.querySelector('[data-undo]').disabled=!RM.undo.length;if(t)part('.rmtray',tray)},svg=m.querySelector('.rmstage>svg');
+  const at=ev=>{const [x,y]=HOUSE.roomAt(RM.i),p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse());return [p.x-x,y-p.y]};
+  const hit=([x,y])=>{const L=(list()||{q:HOUSE.piecesOf(kindNow())}).q;let best=null,a=1e9;for(const q of L){const b=box(q),w=Math.max(b.w,50)*Math.max(b.h,50);if(x>=b.x1-8&&x<=b.x2+8&&y>=b.y1-8&&y<=b.y2+8&&w<=a){a=w;best=q}}return best&&best.i};
+  let drag=null,wait=0;
+  svg.onpointerdown=ev=>{if(drag)return;ev.preventDefault();const p=at(ev),id=hit(p);if(!id){RM.sel=null;again();return}
+    const old=keepNow(),was=placesNow();RM.sel=id;drag={id,p,old,was,by:ev.pointerId,moved:false};try{svg.setPointerCapture(ev.pointerId)}catch(e){}
+    const q=(list()||{q:HOUSE.piecesOf(kindNow())}).q.find(q=>q.i===id);drag.x=q.x;drag.y=q.y;
+    if(list())again();else{mine();follow(was);drag.was=placesNow();again()}tone(620,.05,'sine',.07,760)};
+  svg.onpointermove=ev=>{if(!drag||ev.pointerId!==drag.by)return;const p=at(ev);if(!drag.moved){if(Math.hypot(p[0]-drag.p[0],p[1]-drag.p[1])<9)return;drag.moved=true;const q=picked();drag.with=ridersOf(q);front(mine().q,q);for(const r of drag.with)front(mine().q,r.o)}
+    const q=picked();q.x=drag.x+p[0]-drag.p[0];q.y=drag.y+p[1]-drag.p[1];fit(q);for(const r of drag.with){r.o.x=q.x+r.dx;r.o.y=q.y+r.dy}
+    if(!wait)wait=requestAnimationFrame(()=>{wait=0;redrawRoom()})};
+  svg.onpointerup=svg.onpointercancel=ev=>{if(!drag||ev.pointerId!==drag.by)return;const d=drag;drag=null;if(d.moved){const q=picked();stand(q);q.x=Math.round(q.x);q.y=Math.round(q.y);RM.undo.push(d.old);follow(d.was);tone(420,.08,'triangle',.1,520)}refresh();again()};
+  m.onclick=ev=>{if(ev.target===m){RM.sel=null;return}const t=ev.target.closest('button');if(!t||t.disabled)return;const d=t.dataset,q=picked(),st=S.st.myhouse;
+    if(d.x){m.hidden=true;RM.sel=null;refresh();const [x]=HOUSE.roomAt(RM.i);cam=camT=clamp(x+HOUSE.PW/2-VW/2,LX,camMax);paint();return}
+    if(d.go){RM.i=(RM.i+ +d.go+n)%n;RM.sel=null;RM.undo=[];tone(620,.06,'sine',.08,800);roomBox();return}
+    if(d.tab){RM.tab=d.tab;m.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b===t));part('.rmtray',tray);const y=m.querySelector('.rmtray');y.scrollLeft=y.scrollTop=0;tone(620,.05,'sine',.07);return}
+    if(d.undo){const [o,tones,walls,fl]=JSON.parse(RM.undo.pop()),was=placesNow(),k=kindNow();if(!st.own)st.own={};if(!st.own[RM.i])st.own[RM.i]={};const top=(list()||{n:0}).n;if(o)st.own[RM.i][k]={...o,n:Math.max(o.n,top)};else delete st.own[RM.i][k];
+      if(tones)st.tones=tones;else delete st.tones;if(walls)st.walls=walls;else delete st.walls;st.fl=fl;follow(was);refresh();if(!picked())RM.sel=null;tone(420,.1,'triangle',.1,320);again(true);return}
+    const fillAll=(a,v)=>{const q=Array.from({length:n},(_,j)=>(a||[])[j]??null);q[RM.i]=v;return q};
+    if(d.put){if((list()||{q:HOUSE.piecesOf(kindNow())}).q.length>=60){fx(cam+VW/2,400,'The room is full!','say');tone(300,.2,'triangle',.1,180);return}
+      change(()=>{const o=mine(),I=HOUSE.partOf({k:d.put}),q={i:'q'+o.n++,k:d.put,x:440,y:I[4]-I[6],s:1};o.q.push(q);
+        /* the emptiest place along the room for it */
+        const w=I[5],same=o.q.filter(p=>p!==q&&(lay(p)===lay(q)||type(p)==='f'&&type(q)==='s'));let low=1e9;for(let x=Math.min(440,w/2+8);x<=Math.max(440,872-w/2);x+=24){const c=same.reduce((a,p)=>{const b=box(p),n=box({...q,x});return a+Math.max(0,Math.min(b.x2,n.x2)-Math.max(b.x1,n.x1))*Math.max(0,Math.min(b.y2,n.y2)-Math.max(b.y1,n.y1))},0)+Math.abs(x-440)*.01;if(c<low){low=c;q.x=x}}
+        if(type(q)==='s')q.y=-14;fit(q);front(o.q,q);RM.sel=q.i});tone(760,.1,'triangle',.12,1040)}
+    else if(d.tone)change(()=>{st.tones=fillAll(st.tones,d.tone);st.walls=fillAll(st.walls,null)});
+    else if(d.wall)change(()=>st.walls=fillAll(st.walls,+d.wall));
+    else if(d.fl)change(()=>st.fl=+d.fl);
+    else if(d.ready){change(()=>{fill(READYROOMS[+d.ready][1]);RM.sel=null});tune([523,659,784,1047],90,'triangle')}
+    else if(d.empty)change(()=>{fill([]);RM.sel=null});
+    else if(d.again)change(()=>{if(st.own&&st.own[RM.i])delete st.own[RM.i][kindNow()];RM.sel=null});
+    else if(q&&d.c)change(()=>{if(q.c===d.c)delete q.c;else q.c=d.c});
+    else if(q&&d.big)change(()=>{const R=ridersOf(q),a=q.s;q.s=clamp(Math.round((q.s+d.big*.1)*10)/10,.5,1.5);const g=q.s/a;fit(q);for(const r of R){r.o.x=q.x+r.dx*g;r.o.y=q.y+r.dy*g}});
+    else if(q&&d.turn)change(()=>{const R=ridersOf(q);q.f=q.f?0:1;for(const r of R)r.o.x=q.x-r.dx});
+    else if(q&&d.gone)change(()=>{const R=ridersOf(q),L=mine().q;L.splice(L.indexOf(q),1);RM.sel=null;for(const r of R)stand(r.o)});
+    else return;
+    if(!d.put&&!d.ready)tone(700,.07,'triangle',.1);again(!d.put&&!d.c&&!d.big&&!d.turn&&!d.gone)};
+};}
 /* ---------- a pet for My own house ----------
    There is one, an ordinary thing in S.ents with mypet:1 and its name in nm, so it can be carried, held and taken in the travel bag like any toy.
    Its own little house stands under the MAKE sign; tapping that picks the pet, names it, changes it, or calls it home from wherever it was left. */
@@ -6638,8 +6887,13 @@ drop=function(e,py){const p=myPet();
 /* one more room, empty to begin with, and the maker opens on it so the player can say what it is */
 function houseAdd(){
   const st=S.st.myhouse,rooms=HOUSE.houseOf(st).rooms,n=rooms.length;if(n>=HOUSE.MAXROOMS)return;
-  st.rooms=rooms.concat('empty');st.made=2;tone(520,.12,'triangle',.12,780);refresh();houseDrop();refresh();
+  st.rooms=rooms.concat('empty');st.made=2;tone(520,.12,'triangle',.12,780);balconyMove(n,n+1);refresh();houseDrop();refresh();
   cam=camT=clamp(230+880*(HOUSE.colOf(n)+.5)-VW/2,LX,camMax);paint();openHouse(n);
+}
+/* the balcony moves along when the house gets longer or shorter, and whoever is out there goes with it */
+function balconyMove(from,to){
+  const a=HOUSE.balAt(from),b=HOUSE.balAt(to),top=surf('myhouse','up').y;
+  for(const e of S.ents)if(e.scene==='myhouse'&&!e.on&&!e.drag&&(/^bal/.test(e.surf)||e.surf==='up'&&e.x>a.x&&Math.abs(e.y-top)<60))e.x=b.x+Math.min(e.x-a.x,b.w-60);
 }
 /* when a room changes, whatever stood on its old furniture comes down to the floor of the same storey */
 function houseDrop(){
@@ -6723,6 +6977,9 @@ const CPAL=more=>`<span class="cpal">${charSVG({id:'cool',t:'char',look:Object.a
 const CPIP=(i,peek)=>`<svg width="130" height="120" viewBox="-60 -64 120 110">${PIPA(i,0,14,38,peek,false)}</svg>`;
 const COOL={
   fresh:[
+    {on:'2026-12-29',name:'Make your own room',text:'Move the beds! Pick girly things and colors.',pic:()=>{const r={made:2,rooms:HOUSE.houseOf({}).rooms,tones:[0,0,0,0,'pink']};return SHOT('myhouse',230,-170,[r,{...r,own:{4:{girl:{n:9,q:READYROOMS[0][1].map(([k,x,y,s=1],i)=>({i:'q'+i,k,x,y,s}))}}}}],880)},show:()=>spot('myhouse',120,400,'Tap here, then tap Move and change things!')},
+    {on:'2026-12-29',name:'A balcony',text:'Sit outside with a friend! Tap the lights.',pic:()=>{const x=230+880*4;return SHOT('myhouse',x-60,-170,[{},{ballights:1}],880)},show:()=>{const b=surf('myhouse','balbench')||{x1:3822};spot('myhouse',b.x1+90,150,'Put a friend on the bench!')}},
+    {on:'2026-12-29',name:'Multifunction pencil case',text:'Press its buttons. Things pop out!',pic:()=>CROW(CTHING('bigcase_pink_unicorn_multi',130),CTHING('bigcase_purple_kitty_multi',130)),show:()=>spot('highschool',890,470,'Tap to make one!')},
     {on:'2026-12-29',name:'Golden Mansion',text:'A gold kitchen, a pool and room service! Ring the bell.',pic:()=>SHOT('mngold',300,-235,[{},{balc:1,w1:1,w4:2,w6:2,w7:1}],1800),show:()=>spot('mngold5',795,520,'Ring for a treat!')},
     {on:'2026-12-29',name:'4 more mansions',text:'Roses, seashells, snow and rainbow! Look in the windows.',pic:()=>SHOT('mnrain',300,-235,[{},{w1:2,w4:1,w6:2}],1800),show:()=>spot('mnrain',896,460,'Who is home?')},
     {on:'2026-12-29',name:'Smiley faces',text:'No photo? Pick a smiley face for you!',pic:()=>CROW(...['g','b'].map(g=>`<span class="hface big">${smiley(g)}</span>`)),show:()=>{showMap(true);pfSmile()}},
@@ -6859,6 +7116,42 @@ function openTricks(tab){
 }
 setTimeout(()=>{coolBadge();topWait()},60);
 setTimeout(()=>{let after=$('#packsb');for(const [id,label,f] of [['calb','Calendar',openCalendar],['tricksb','Cool tricks',()=>openTricks('fresh')]]){const b=document.createElement('button');b.className='pill';b.id=id;b.textContent=label;if(id==='tricksb'){b.innerHTML='<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1Q23 16 39 20Q23 24 20 39Q17 24 1 20Q17 16 20 1Z" fill="#fff" stroke="#2b2350" stroke-width="2.5" stroke-linejoin="round"/></svg>';b.setAttribute('aria-label',label);b.title=label;b.style.cssText='background:#3d8bff;padding:2px 12px;line-height:0'}if(id==='calb'){b.innerHTML='<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true" stroke="#2b2350" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="7" width="32" height="29" rx="5" fill="#fff"/><path d="M4 16V12Q4 7 9 7H31Q36 7 36 12V16Z" fill="#e5484d"/><path d="M12 3v8M28 3v8" fill="none"/><path d="M11 23h4M18 23h4M25 23h4M11 30h4M18 30h4" fill="none" stroke="#3d8bff" stroke-width="4"/></svg>';b.setAttribute('aria-label',label);b.title=label;b.style.cssText='padding:2px 12px;line-height:0'}b.addEventListener('click',f);after?after.after(b):$('header').append(b);after=b}},0);
+/* new things go side by side along the floor, starting where the player looks, and only in the free spaces between what stands there already. In the
+   house a floor with no room left is passed over for the other one. A place too small for one row gets two: the tall things
+   at the back and the low ones in front. Furniture goes in the order of a room, with its rug under the table. */
+const SETORDER=['bed','lamp','plush','chest','mirror','plant','sofa','tv','rug','table','chair','tea','cake','desk','shelf','fridge','bath','window','tent','balloons','swing'];
+function neat(made){
+  const last=e=>e.kind.split('_').pop(),rank=e=>{const i=SETORDER.indexOf(last(e));return i<0?-1:i},w=e=>ITEMS[e.kind].w,house=S.cur==='myhouse',base=SF(S.cur)[0];
+  const list=made.slice().sort((a,b)=>rank(a)-rank(b)),flat=e=>ITEMS[e.kind].h<60&&/rug$|mat$/.test(e.kind),rugs=list.length>1?list.filter(flat):[],up=list.filter(e=>!rugs.includes(e));
+  let GAP=14,near=26,plan=null;const L=house?252:50,land=(x,f)=>{const q=landing(clamp(x,LX+24,WR-24),f.y);return q.slide||q.group?f:q};
+  const floors=[{q:base,R:(house?230+880*HOUSE.colsOf(HOUSE.houseOf(S.st.myhouse).rooms.length):W)-50}];if(house){const u=surf('myhouse','up');floors.push({q:u,R:u.x2-40})}
+  const put=(e,x,f,dy)=>{const q=land(x,f);e.x=x;e.y=q.y-(q.lift||0)+dy;e.surf=q.id;e.swim=!!q.swim;e.anim=q.anim||null};
+  /* the free stretches of a floor, from left to right: dry, with nothing on them, and not across a wall of the house. dy is a line a little in front of
+     the middle of the floor, or behind it */
+  const free=(f,dy)=>{
+    const no=S.ents.filter(e=>!made.includes(e)&&e.scene===S.cur&&!e.on&&!e.gone&&!e.inPack&&Math.abs(e.y-f.q.y-dy)<(dy?near:60)).map(e=>{const h=e.t==='char'?65:w(e)/2;return [e.x-h-8,e.x+h+8]}),a=[];
+    for(const [e,x,q,d] of plan||[])if(q===f.q&&d===dy)no.push([x-w(e)/2-8,x+w(e)/2+8]);
+    if(house)for(let x=230;x<=f.R+80;x+=880)no.push([x-14,x+16]);
+    else for(let x=L;x<f.R;x+=30){const q=land(x,f.q);if(!dy&&q.swim||q.anim||Math.abs(q.y-f.q.y)>40)no.push([x-15,x+15])}
+    no.sort((p,q)=>p[0]-q[0]);let x=L;for(const [p,q] of no){if(p>x)a.push([x,Math.min(p,f.R)]);x=Math.max(x,q)}if(x<f.R)a.push([x,f.R]);return a;
+  };
+  /* fill the free stretches from a starting point on, one thing after the other; what is left over comes back */
+  const fill=(items,f,dy,from)=>{const at=[],rest=items.slice();for(const [a,b] of free(f,dy)){let x=Math.max(a,from);while(rest.length&&x+w(rest[0])<=b){const e=rest.shift();at.push([e,x+w(e)/2,f.q,dy]);x+=w(e)+GAP}}return {at,rest}};
+  const start=list.length===1?cam+VW/2-w(list[0])/2:cam+40;
+  const best=(items,f,dy)=>{let r;for(let x=Math.max(L,start);;x=Math.max(L,x-60)){r=fill(items,f,dy,x);if(!r.rest.length||x<=L)return r}};
+  for(const f of floors){const r=best(up,f,0);if(!r.rest.length){plan=r.at;break}}
+  if(!plan){
+    const F=floors[0],go=(items,f,dy)=>{const r=best(items,f,dy);plan.push(...r.at);return r.rest};let rest=up;plan=[];
+    if(house){rest=go(rest,F,0);rest=go(rest,floors[1],0);rest=go(rest,F,42);rest=go(rest,floors[1],28)}
+    /* a small place: two rows, closer together when that is what it takes, and at last behind the friends who stand there */
+    else for([GAP,near] of [[14,26],[2,26],[14,20],[2,20],[-10,20]]){let n=0;plan=[];const back=new Set(),half=up.reduce((q,e)=>q+w(e)+GAP,0)*.46;for(const e of up.slice().sort((a,b)=>ITEMS[b.kind].h-ITEMS[a.kind].h))if(n<half){back.add(e);n+=w(e)+GAP}
+      const left=go(up.filter(e=>back.has(e)),F,-24);rest=go(up.filter(e=>!back.has(e)||left.includes(e)),F,42);rest=go(rest,F,-24);if(!rest.length)break}
+    /* no room left anywhere: spread along the front */
+    rest.forEach((e,i)=>plan.push([e,L+40+(F.R-L-80)*(i+.5)/rest.length,F.q,48]));
+  }
+  plan.forEach(([e,x,q,dy])=>put(e,x,q,dy));
+  rugs.forEach((e,i)=>{const t=up.find(q=>last(q)==='table')||up[Math.min(up.length-1,i)];put(e,t.x+(last(t)==='table'?30:0),t.surf==='up'?surf(S.cur,'up'):base,0);e.y=t.y-1});
+}
 /* the Packs button: pick a pack, then take one thing or the whole pack */
 function openPacks(sel){
   const K=sel==null?null:PACKS[sel];
@@ -6869,21 +7162,50 @@ function openPacks(sel){
     if(t.dataset.p){tone(700,.08,'triangle',.1);openPacks(+t.dataset.p);return}
     if(t.dataset.back){openPacks(null);return}
     m.hidden=true;if(!t.dataset.k&&!t.dataset.all){tone(400,.1,'sine',.1,300);return}
-    const list=t.dataset.all?K.ids:[t.dataset.k],gap=Math.min(170,(VW-200)/Math.max(1,list.length-1));
-    const made=list.map((kind,i)=>{const e={id:'e'+S.nid++,t:'item',kind,scene:S.cur,x:cam+(list.length===1?VW/2:100+i*gap),y:OY+520};S.ents.push(e);return e});
-    renderEnts();made.forEach(e=>{animate(e,'pop');settle(e)});tune([659,784,988],100,'sine');save()};
+    const list=t.dataset.all?K.ids:[t.dataset.k];
+    const made=list.map(kind=>{const e={id:'e'+S.nid++,t:'item',kind,scene:S.cur,x:cam+VW/2,y:OY+735};S.ents.push(e);return e});
+    neat(made);renderEnts();made.forEach(e=>animate(e,'pop'));tune([659,784,988],100,'sine');save()};
 }
 {const b=document.createElement('button');b.className='pill';b.id='packsb';b.textContent='Packs';b.addEventListener('click',()=>openPacks(null));setTimeout(()=>{const p=$('#pipb');p?p.after(b):$('header').append(b)},0)}
+/* the multifunction pencil case, open: a big picture of it with six buttons. p.pop holds what is popped out, so it stays that way */
+const MPARTS=[['pencils','Pencils'],['magnify','Magnifier'],['light','Lights'],['sharp','Sharpener'],['eraser','Eraser'],['drawer','Secret drawer']];
+const MTREAT=[`<path d="M-14-6L-7-14H7L14-6L0 14Z" fill="#6fd0ff" stroke-width="3"/><path d="M-14-6H14M-5-6L0 13L5-6" fill="none" stroke-width="2"/>`,`<path d="${heart(0,3,2)}" fill="#ff5fa2" stroke-width="3"/>`,`<path transform="scale(1.6)" d="M0-10L3-3.4L10-3L4.6 1.6L6.4 8.6L0 4.6L-6.4 8.6L-4.6 1.6L-10-3L-3-3.4Z" fill="#ffd23f" stroke-width="2"/>`,`<circle cx="-8" r="8" fill="#ffd23f" stroke-width="3"/><path d="M0 0H18M10 0v7M16 0v6" fill="none" stroke-width="4"/>`,`<circle r="13" fill="#e7a566" stroke-width="3"/><circle cx="-4" cy="-4" r="2.5" fill="${INK}" stroke="none"/><circle cx="5" cy="-1" r="2.5" fill="${INK}" stroke="none"/><circle cx="-2" cy="6" r="2.5" fill="${INK}" stroke="none"/>`];
+function multiOpenArt(p){
+  const [,cn,dn]=p.kind.split('_'),C=CASEC[cn],[c,dk,lt]=C,[back,front]=CASEART[dn](C),pop=p.pop||{};
+  const part=(k,hid,art)=>`<g class="mp${pop[k]?' out':''}" data-part="${k}" style="transform:translate(${hid})">${art}</g>`;
+  const pencil=(x,q,y)=>`<path d="M${x} ${y+16}L${x+9} ${y}L${x+18} ${y+16}Z" fill="#ffe3c2" stroke-width="3"/><path d="M${x+6} ${y+5}L${x+9} ${y}L${x+12} ${y+5}Z" fill="${q}" stroke="none"/><rect x="${x}" y="${y+16}" width="18" height="66" fill="${q}" stroke-width="3"/><path d="M${x+6} ${y+18}V${y+78}" stroke="#fff" stroke-width="3" opacity=".6" fill="none"/>`;
+  const bulbs=[0,1,2,3,4,5,6].map(i=>[92+i*36,82+(i%2?7:0)]);
+  return `<svg viewBox="0 0 400 296" role="img" aria-label="Your multifunction pencil case">${G(`<g transform="translate(74 12) scale(1.5)">${back}</g>
+    ${CASEFILL(cn,62,58,276,100,22)}<rect x="74" y="70" width="252" height="92" rx="12" fill="${lt}" stroke-width="3"/>
+    <path d="M78 76Q200 96 322 76" fill="none" stroke-width="2.5"/>${bulbs.map(([x,y])=>`<circle cx="${x}" cy="${y+6}" r="6" fill="#fff" stroke-width="2.5"/>`).join('')}
+    <g class="mg${pop.light?' out':''}" data-part="light">${bulbs.map(([x,y],i)=>`<circle cx="${x}" cy="${y+6}" r="15" fill="#ffe98a" opacity=".6" stroke="none"/><circle cx="${x}" cy="${y+6}" r="7" fill="${['#ff8ac0','#ffd23f','#7be0b0','#6fd0ff'][i%4]}" stroke-width="2.5"/>`).join('')}</g>
+    ${part('pencils','0px,86px',pencil(96,'#ff5fa2',66)+pencil(122,'#4f9bff',54)+pencil(148,'#5fd07c',66))}
+    ${part('magnify','0px,96px',`<path d="M276 118V134" stroke-width="13" fill="none"/><path d="M276 118V134" stroke="#b083f5" stroke-width="6" fill="none"/><circle cx="276" cy="90" r="29" fill="#dff7ff" fill-opacity=".85" stroke-width="10"/><circle cx="276" cy="90" r="29" fill="none" stroke="#ffd23f" stroke-width="4"/><path d="M260 86q4-12 15-13" stroke="#fff" stroke-width="5" fill="none"/>`)}
+    ${part('sharp','-56px,0px',`<rect x="330" y="172" width="54" height="42" rx="10" fill="#ffd23f"/><circle cx="366" cy="193" r="9" fill="#fff6e6" stroke-width="3"/><circle cx="366" cy="193" r="3.5" fill="${INK}" stroke="none"/><path d="M340 180l10 26" stroke="#8c9ac0" stroke-width="5" fill="none"/>`)}
+    ${part('eraser','56px,0px',`<rect x="16" y="174" width="56" height="38" rx="11" fill="#ffb3d5"/><path d="M44 174H27Q16 174 16 185V201Q16 212 27 212H44Z" fill="#9fe8d5"/><circle cx="24" cy="191" r="2.4" fill="${INK}" stroke="none"/><circle cx="37" cy="191" r="2.4" fill="${INK}" stroke="none"/><path d="M27 197q4 4 7 0" fill="none" stroke-width="2.5"/>`)}
+    ${part('drawer','0px,-46px',`<rect x="118" y="206" width="164" height="74" rx="12" fill="${dk}"/><rect x="130" y="238" width="140" height="28" rx="6" fill="#fff6e6" stroke-width="3"/><g data-treat="1" transform="translate(200 252)">${MTREAT[(p.treat||0)%MTREAT.length]}</g>`)}
+    ${CASEFILL(cn,50,134,300,104,22)}<path d="M66 145H130" stroke="#fff" stroke-width="5" opacity=".7" fill="none"/><g transform="translate(74 62) scale(1.5)">${front}</g>`)}</svg>`;
+}
+function popPart(p,k,m){
+  const pop=p.pop=Object.assign({},p.pop),on=pop[k]=pop[k]?0:1,g=m.querySelector(`[data-part="${k}"]`),b=m.querySelector(`[data-mf="${k}"]`);
+  if(k==='drawer'&&on){p.treat=((p.treat||0)+1)%MTREAT.length;m.querySelector('[data-treat]').innerHTML=MTREAT[p.treat]}
+  g.classList.toggle('out',!!on);b.setAttribute('aria-pressed',!!on);
+  if(k==='light')on?tune([784,988,1319],70,'sine'):tone(500,.12,'sine',.1,300);else if(k==='drawer'&&on)tune([523,659,784,1047],80);else tone(on?520:760,.12,'triangle',.12,on?1040:380);
+  save();
+}
 function openPack(p){
+  const multi=/_multi$/.test(p.kind);
   const L=inside(p);
-  const nm=p.kind==='suitcase'?'Suitcase':p.kind==='carrier'?'Pet carrier':/^bigcase/.test(p.kind)||p.kind==='pencilcase'?'Pencil case':'Backpack';
+  const nm=p.kind==='suitcase'?'Suitcase':p.kind==='carrier'?'Pet carrier':multi?'Multifunction pencil case':/^bigcase/.test(p.kind)||p.kind==='pencilcase'?'Pencil case':'Backpack';
   /* a pencil case opens up in its own colour, with the supplies lying in it */
   const pcc=/^bigcase/.test(p.kind)&&(CASEC[p.kind.split('_')[1]]||CASEC[p.kind==='bigcaseb'?'blue':'purple']),pcbg=pcc===CASEC.rainbow?'linear-gradient(90deg,#f4646c,#ff9f45,#ffd95a,#5fd07c,#4f9bff,#b083f5)':pcc&&pcc[0];
-  const m=modal('packbox',`<h2>${nm}</h2><p>${L.length?(L.length===1?'1 thing is':L.length+' things are')+' inside. Tap one to take it out.':'It is empty. Drop things on it to put them in.'}</p>
-    ${pcc&&L.length?`<div class="pcopen" style="background:${pcbg}">`:''}<div class="xrow">${L.map(e=>`<button class="xit" data-e="${e.id}" aria-label="Take out ${e.kind}">${isvg(e.kind)}</button>`).join('')}</div>${pcc&&L.length?'</div>':''}
+  const m=modal('packbox',`<h2>${nm}</h2>${multi?`<div class="mfrow"><div class="mfcase">${multiOpenArt(p)}<div class="mfbtns">${MPARTS.map(([k,n],i)=>`<button data-mf="${k}" aria-pressed="${!!(p.pop&&p.pop[k])}" style="background:${MBTN[i]}">${n}</button>`).join('')}</div></div><div>`:''}<p>${L.length?(L.length===1?'1 thing is':L.length+' things are')+' inside. Tap one to take it out.':'It is empty. Drop things on it to put them in.'}</p>
+    ${pcc&&L.length?`<div class="pcopen" style="background:${pcbg}">`:''}<div class="xrow">${L.map(e=>`<button class="xit" data-e="${e.id}" aria-label="Take out ${e.kind}">${isvg(e.kind)}</button>`).join('')}</div>${pcc&&L.length?'</div>':''}${multi?'</div></div>':''}
     <div class="grow">${p.scene==='tray'?'<button class="pill" data-out="1">Take the '+nm.toLowerCase()+' out of the travel bag</button>':''}${L.length>1?'<button class="pill" data-all="1">Take everything out</button>':''}<button class="pill" data-x="1">Close it</button></div>`);
+  m.firstChild.classList.toggle('multi',multi);
   m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
-    if(t.dataset.e||t.dataset.all){const out=t.dataset.all?L:L.filter(e=>e.id===t.dataset.e);out.forEach((e,i)=>takeOut(p,e,i));renderEnts();out.forEach(e=>{if(e.scene!=='tray')settle(e)});tone(700,.1,'sine',.1,1000);save();if(t.dataset.all)m.hidden=true;else openPack(p)}
+    if(t.dataset.mf){popPart(p,t.dataset.mf,m);return}
+    if(t.dataset.e||t.dataset.all){const out=t.dataset.all?L:L.filter(e=>e.id===t.dataset.e);out.forEach((e,i)=>takeOut(p,e,i));renderEnts();out.forEach(e=>{if(e.scene!=='tray')settle(e)});tone(700,.1,'sine',.1,1000);save();if(t.dataset.all)m.hidden=true;else{const y=m.firstChild.scrollTop;openPack(p);m.firstChild.scrollTop=y}}
     else if(t.dataset.out){m.hidden=true;p.scene=S.cur;p.surf=null;p.x=cam+VW/2;p.y=OY+500;renderEnts();animate(p,'pop');settle(p);tone(700,.1,'sine',.1,1000);save()}
     else{m.hidden=true;tone(400,.1,'sine',.1,300)}};
   tone(500,.1,'sine',.1,800);
