@@ -7266,11 +7266,13 @@ const CHATS=[
   [['Did you see the butterfly?','butterfly'],['Ooh, it is so pretty!'],['It likes you!']],
   [['Do you need a hug?'],['Yes! A big one!'],['Squeeze!']],
 ];
+/* what a friend says when nobody is near enough to talk to */
+const ALONE=[['Bring a friend here! We can talk!'],['I like it here!'],['Can I have a snack?','cookie'],['I want to dance! La la la!'],['Can we go to a new place?','rocket'],['Will you play with me?','ball'],['Put a hat on me, please!','crown'],['You are so nice!']];
 const talkers=e=>e&&e.t==='char'&&e.scene===S.cur&&!e.on&&!e.gone&&!e.drag&&!e.lying&&!!e.surf&&!sims.has(e)&&visible(e);
 /* the closest friend who is near enough to talk to e, in any place */
 function chatPal(e){
-  let best=null,b=250;
-  for(const c of S.ents)if(c!==e&&c.t==='char'&&c.scene===e.scene&&!c.on&&!c.gone&&!c.drag&&!c.lying&&c.surf&&!closed(c)&&!sims.has(c)&&Math.abs(c.y-e.y)<150){const d=Math.abs(c.x-e.x);if(d<b){b=d;best=c}}
+  let best=null,b=420;
+  for(const c of S.ents)if(c!==e&&c.t==='char'&&c.scene===e.scene&&!c.on&&!c.gone&&!c.drag&&!c.lying&&c.surf&&!closed(c)&&!sims.has(c)&&Math.abs(c.y-e.y)<200){const d=Math.abs(c.x-e.x);if(d<b){b=d;best=c}}
   return best;
 }
 const topOf=e=>e.y-((look(e).grown?330:268)*(SIZES[look(e).size]||1))-(held(e,'hat')?34:0);
@@ -7316,10 +7318,17 @@ function chatSay(){
     k++;redraw(e)},95);
   c.t=setTimeout(chatSay,1700+words.length*50);
 }
-function chatStart(a,b){chatHintOff();chatEnd();chat={a,b,i:0,lines:chatLines(a,b)};if(!b.bounce&&!b.swim&&!b.anim)animate(b,'jump');chatSay()}
+let aloneWho=null,aloneN=0;
+/* a friend alone says who they are, then something else. Tapped again, they go on to other things and do not say the name again */
+function chatAlone(e){
+  const o=e.pro,l=[];if(aloneWho!==e.id){aloneWho=e.id;aloneN=0;l.push(look(e).size===3?['Goo goo!']:o&&o.name?['I am '+o.name+'!'+(bdayToday(o)?' It is my birthday!':o.age?' I am '+o.age+'!':'')]:['Hello!'])}
+  l.push(look(e).size===3?['Ga ga! Hee hee!']:ALONE[aloneN++%ALONE.length]);
+  chatHintOff();chatEnd();chat={a:e,b:e,alone:true,x:e.x,x2:e.x,i:0,lines:l};chatSay();
+}
+function chatStart(a,b){chatHintOff();chatEnd();aloneWho=null;chat={a,b,x:a.x,x2:b.x,i:0,lines:chatLines(a,b)};if(!b.bounce&&!b.swim&&!b.anim)animate(b,'jump');chatSay()}
 /* a chat stops when one of the two is picked up or goes away, or when the player goes somewhere else */
 setInterval(()=>{
-  if(chat&&(!talkers(chat.a)||!talkers(chat.b)||chatPal(chat.a)===null||!chat.n.isConnected||!$('#map').hidden))chatEnd();
+  if(chat&&(!talkers(chat.a)||!talkers(chat.b)||(!chat.alone&&!chatPal(chat.a))||Math.abs(chat.a.x-chat.x)>30||Math.abs(chat.b.x-chat.x2)>30||!chat.n.isConnected||!$('#map').hidden))chatEnd();
   if(chatHint&&(!talkers(chatHint.a)||!talkers(chatHint.b)||!chatHint.n.isConnected))chatHintOff();
 },120);
 /* the round bubble with a question mark that comes up when a friend is put down next to another one */
@@ -7338,12 +7347,12 @@ function chatAsk(e){
 /* in a chat the name is part of what is said, so the name bubble stays away */
 sayName=function(e){if(!quiet)sayNameC(e)};
 tap=function(e){
-  const b=talkers(e)?chatPal(e):null;
-  if(!b){tapC(e);return}
+  if(!talkers(e)){tapC(e);return}
+  const b=chatPal(e);
   /* a tap during a chat goes on to the next line */
   if(chat&&(e===chat.a||e===chat.b)){if(performance.now()-chat.at>350)chatSay();return}
   quiet=true;try{tapC(e)}finally{quiet=false}
-  chatStart(e,b)}}
+  if(b)chatStart(e,b);else chatAlone(e)}}
 /* for the Cool tricks card: go to two friends who are close together, here if there are any */
 function showChat(){
   const all=S.ents.filter(e=>e.t==='char'&&!e.on&&!e.gone&&!e.lying&&e.surf&&SCENES[e.scene]),near=l=>l.find(e=>chatPal(e));
