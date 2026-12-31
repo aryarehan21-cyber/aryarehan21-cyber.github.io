@@ -631,37 +631,35 @@ function charSVG(c,thumb){
   return `<svg class="art" viewBox="-90 -270 180 270" width="180" height="270" style="left:-90px;top:-270px">${inner}</svg>`;
 }
 function itemSVG(k){const I=ITEMS[k];return `<svg class="art" viewBox="0 0 ${I.w} ${I.h}" width="${I.w}" height="${I.h}" style="left:${-I.w/2}px;top:${-I.h}px">${G(I.svg)}</svg>`}
-/* the soft look for things and friends in My own house, whose furniture has no ink lines: every colour gets a light-to-dark gradient with a thin
+/* the soft look for things in My own house, whose furniture has no ink lines: every colour gets a light-to-dark gradient with a thin
    edge in its own colour, and the whole thing a faint shadow. The gradients are made once per colour, when first needed.
-   A friend's own colours (true) stay as they are, apart from the faintest light at the top, so skin and hair look the same as everywhere else. */
+   Friends, and what they wear or hold, are not drawn this way: they look the same in every place (Arya, 2026-12-31). */
 const softIds=new Set();let softDefs=null;
 const softMix=(h,to,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-t)+parseInt(to.slice(i-1,i+1),16)*t).toString(16).padStart(2,'0')).join('');
-function softFill(h,own){
-  const id=(own?'so':'sf')+h.slice(1);
+function softFill(h){
+  const id='sf'+h.slice(1);
   if(!softIds.has(id)){softIds.add(id);
     if(!softDefs){document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>');softDefs=document.body.firstElementChild.firstElementChild}
-    softDefs.insertAdjacentHTML('beforeend',`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${softMix(h,'ffffff',own?.08:.42)}"/><stop offset="1" stop-color="${own?h:softMix(h,'fff0ea',.12)}"/></linearGradient>`)}
+    softDefs.insertAdjacentHTML('beforeend',`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${softMix(h,'ffffff',.42)}"/><stop offset="1" stop-color="${softMix(h,'fff0ea',.12)}"/></linearGradient>`)}
   return `url(#${id})`;
 }
 const softHex=c=>/^#[0-9a-f]{3}$/i.test(c)?'#'+[...c.slice(1)].map(q=>q+q).join('').toLowerCase():/^#[0-9a-f]{6}$/i.test(c)?c.toLowerCase():null,SOFTINK='#7a5674';
-function softArt(svg,own){
-  const tint=(svg,own)=>svg.replace(/<(?!\/|g\b|svg\b)(\w+)\b([^>]*?)(\/?)>/g,(m,tag,a,end)=>{
+function softArt(svg){
+  const art=svg.replace(/<(?!\/|g\b|svg\b)(\w+)\b([^>]*?)(\/?)>/g,(m,tag,a,end)=>{
     const f=softHex((/\sfill="([^"]*)"/.exec(a)||[])[1]||''),st=(/\sstroke="([^"]*)"/.exec(a)||[])[1],sh=softHex(st||'');
     if(sh===INK)a=a.replace(/\sstroke="[^"]*"/,'');
     if(f){
-      if(!st||sh===INK)a=a.replace(/\sstroke-width="[^"]*"/,'')+` stroke="${softMix(f===INK?'#5a4263':f,'8a3f5c',own?.22:.3)}" stroke-width="1.2"`;
-      a=a.replace(/\sfill="[^"]*"/,` fill="${softFill(f===INK&&!own?'#5a4263':f,own)}"`);
+      if(!st||sh===INK)a=a.replace(/\sstroke-width="[^"]*"/,'')+` stroke="${softMix(f===INK?'#5a4263':f,'8a3f5c',.3)}" stroke-width="1.2"`;
+      a=a.replace(/\sfill="[^"]*"/,` fill="${softFill(f===INK?'#5a4263':f)}"`);
     }
     return `<${tag}${a}${end}>`;
   }).replace(/(<g\b[^>]*?\s)(fill|stroke)="(#[0-9a-f]{3,6})"/gi,(m,g,w,c)=>softHex(c)===INK?`${g}${w}="${SOFTINK}"`:m);
-  /* clothes a friend has on get the same soft colours as things on a shelf */
-  const art=own?svg.split(/(<!--w-->.*?<!--\/w-->)/s).map(q=>tint(q,!q.startsWith('<!--w-->'))).join(''):tint(svg);
   const dark=svg.replace(/<g stroke="none" class="sh">.*?<\/g>/gs,'').replace(/\s(fill|stroke)="(?!none)[^"]*"/g,' $1="#5a3520"').replace(/\sclass="[^"]*"/g,'');
   return `<g transform="translate(3 4)" opacity=".14" fill="#5a3520" stroke="none">${dark}</g><g stroke="${SOFTINK}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${art}</g>`;
 }
-/* how a thing or a friend is drawn where it is now: soft in My own house, also when a friend there wears or holds it, and with ink lines everywhere else */
-const drawn=e=>{const h=e.t==='char'?charSVG(e):e.kind==='bpx'?bpxSVG(e):itemSVG(e.kind),at=e.on?byId(e.on):e;
-  return S.cur==='myhouse'&&at&&at.scene==='myhouse'?h.replace(/^(\s*<svg[^>]*>)([\s\S]*)<\/svg>\s*$/,(m,o,art)=>o+softArt(art,e.t==='char')+'</svg>'):h};
+/* how a thing or a friend is drawn where it is now: a thing in My own house is soft, until a friend there puts it on or holds it. Friends and everything else have ink lines */
+const drawn=e=>{const h=e.t==='char'?charSVG(e):e.kind==='bpx'?bpxSVG(e):itemSVG(e.kind);
+  return S.cur==='myhouse'&&e.scene==='myhouse'&&e.t!=='char'&&!e.on?h.replace(/^(\s*<svg[^>]*>)([\s\S]*)<\/svg>\s*$/,(m,o,art)=>o+softArt(art)+'</svg>'):h};
 
 /* ---------- places ---------- */
 const SCENES={
