@@ -161,7 +161,14 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 .sw[aria-pressed="true"]{box-shadow:0 0 0 4px var(--pink)}
 .chip{border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:12px;padding:2px 10px;font-weight:700;font-size:15px}
 .chip[aria-pressed="true"]{background:var(--sun)}
-#preview{align-self:center;height:186px}
+#preview{height:186px;flex:none}
+/* the game has hundreds of friends, so their faces scroll in their own short box; without it the colours and clothes end up far below */
+#pick{flex:none;max-height:150px;overflow-y:auto;padding:5px;margin:0 -5px;position:relative}
+#skinbox{display:flex;gap:10px;align-items:center;flex:none}
+#skinbox>div:last-child{flex:1;min-width:0}
+#panel #skinH{margin:0 0 6px;border:0;padding:0}
+#skins .row+.row{margin-top:6px;padding-top:6px;border-top:3px dashed #e3d6bd}
+@media (max-height:520px){#pick{max-height:78px}}
 /* screens for a friend's name and birthday and for making a land; they cover the play area like the map does */
 .sheet{position:absolute;inset:0;z-index:22;background:var(--deep);overflow-y:auto;padding:8px 10px 24px;display:flex;flex-direction:column;gap:12px;align-items:center}
 #ed{z-index:24}
@@ -322,7 +329,7 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
       <button class="chip" id="prof">Name and birthday</button>
       <p id="pme" hidden></p>
       <div class="row" id="pick"></div>
-      <div id="preview"></div>
+      <div id="skinbox"><div id="preview"></div><div><h3 id="skinH">Skin color</h3><div id="skins" role="group" aria-labelledby="skinH"></div></div></div>
       <div id="rows"></div>
       <div class="row">
         <button class="pill" id="rand">Surprise me</button>
@@ -427,6 +434,9 @@ Object.assign(ITEMS,{
 
 /* ---------- friends ---------- */
 const SKINS=['#fde3d0','#f9d3b4','#f0c09a','#e8b088','#d49a6a','#c68655','#a86f46','#8d5a3b','#6e4530','#5e3b28','#ffd9ec','#d9c9ff'];
+/* the skin colours to pick from in Dress up: light to deep, then make-believe ones. Every colour in SKINS stays in here, so each friend's own colour shows as picked */
+const SKINPICK=['#fff0e6','#fde3d0','#fbd9c4','#f9d3b4','#f0c09a','#ecc8a0','#e8b088','#dfa57c','#d49a6a','#cf9468','#c68655','#b97a4e','#a86f46','#9a6440','#8d5a3b','#7d4f35','#6e4530','#5e3b28','#523324','#47291d'],
+  SKINFUN=['#ffd9ec','#ffb3d5','#d9c9ff','#b9e3ff','#b8efd9','#fff0a8'];
 const HAIRC=['#3a2a22','#6b3f22','#a0622d','#d98b2b','#f4c95d','#ffe9a8','#e5484d','#ff8ac0','#ff5fa2','#c9a7ff','#6b4de6','#8fd3ff','#25c2b0','#2b2350','#f4f0ff'];
 const CLOTH=['#ff8ac0','#ff5fa2','#ffb3d5','#c9a7ff','#6b4de6','#8fd3ff','#3d8bff','#9fe8d5','#25c2b0','#ffe07a','#ffd23f','#ffb26b','#ff8a3d','#e5484d','#5fd068','#fff6e6','#4a3f7a','#8a5a33'];
 const EYEC=['#6b3f22','#3d8bff','#3fae56','#6b4de6','#ff5fa2','#25c2b0','#2b2350'];
@@ -5971,7 +5981,7 @@ snd.addEventListener('click',()=>{S.sound=!S.sound;sndLabel();tone(660,.1);save(
 const panel=$('#panel');let sel=null;
 const OPT=[
   ['Body'],
-  ['Height','size',['Small','Medium','Tall','Tiny']],['Skin','skin',SKINS,1],['Face shape','head',['Round','Heart','Oval','Soft']],['Ears','ears',['Round','Earrings','Pointy','None']],
+  ['Height','size',['Small','Medium','Tall','Tiny']],['Face shape','head',['Round','Heart','Oval','Soft']],['Ears','ears',['Round','Earrings','Pointy','None']],
   ['Face'],
   ['Eyes','eyes',['Sparkle','Lashes','Smiley','Wink','Dots','Big']],['Eye colour','eyeC',EYEC,1],['Eyebrows','brows',['Soft','None','Raised','Straight']],
   ['Nose','nose',['Tiny','None','Dot','Button']],['Mouth','mouth',['Smile','Lips','Grin','Ooh','Cat','Tongue','Shy']],['Cheeks','cheeks',['Blush','Hearts','Freckles','Plain']],
@@ -5983,7 +5993,7 @@ const OPT=[
   ['Shoes','shoeS',['Mary Janes','Boots','Trainers']],['Shoe colour','shoeC',SHOEC,1],
 ];
 function randomLook(){
-  const L={};for(const [,k,list,col] of OPT)if(k)L[k]=col?list[Math.floor(Math.random()*list.length)]:Math.floor(Math.random()*list.length);
+  const L={skin:SKINS[Math.floor(Math.random()*SKINS.length)]};for(const [,k,list,col] of OPT)if(k)L[k]=col?list[Math.floor(Math.random()*list.length)]:Math.floor(Math.random()*list.length);
   if(Math.random()<.4)L.extra=0;if(L.hair>=10&&Math.random()<.8)L.hair=Math.floor(Math.random()*9);if(Math.random()<.85)L.skin=SKINS[Math.floor(Math.random()*10)];
   return L;
 }
@@ -5993,12 +6003,13 @@ function renderPanel(){
   const far=e=>e.scene===S.cur||e.scene==='tray'?0:1,cs=S.ents.filter(e=>e.t==='char').sort((a,b)=>far(a)-far(b)),c=cs.find(e=>e.id===sel)||cs[0];sel=c.id;const L=look(c);
   $('#pick').innerHTML=cs.map((e,i)=>`<button class="face" data-sel="${e.id}" aria-pressed="${e.id===sel}" aria-label="Friend ${i+1}">${charSVG(e,'head')}</button>`).join('');
   $('#preview').innerHTML=charSVG(c,'full');
+  $('#skins').innerHTML=[SKINPICK,SKINFUN].map((l,f)=>`<div class="row">${l.map((v,i)=>`<button class="sw" data-k="skin" data-v="${v}" aria-pressed="${L.skin===v}" aria-label="${f?'Make-believe skin color':'Skin color'} ${i+1}" style="background:${v}"></button>`).join('')}</div>`).join('');
   $('#rows').innerHTML=OPT.map(([title,k,list,col])=>!k?`<h3>${title}</h3>`:`<h4>${title}</h4><div class="row">${list.map((v,i)=>col
     ?`<button class="sw" data-k="${k}" data-v="${v}" aria-pressed="${L[k]===v}" aria-label="${title} ${i+1}" style="background:${v}"></button>`
     :`<button class="chip" data-k="${k}" data-n="${i}" aria-pressed="${L[k]===i}">${v}</button>`).join('')}</div>`).join('');
   $('#addf').disabled=cs.length>=MAXF;$('#delf').disabled=cs.length<=1;pfNote(c);
 }
-function togglePanel(open){panel.hidden=!open;if(open)panel.scrollTop=0;$('#dress').setAttribute('aria-pressed',open);if(open)renderPanel()}
+function togglePanel(open){panel.hidden=!open;if(open)panel.scrollTop=0;$('#dress').setAttribute('aria-pressed',open);if(open){renderPanel();const b=$('#pick'),f=b.querySelector('[aria-pressed="true"]');if(f)b.scrollTop=f.offsetTop-8}}
 $('#dress').addEventListener('click',()=>togglePanel(panel.hidden));
 $('#duX').addEventListener('click',()=>togglePanel(false));
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!panel.hidden&&$('#ed').hidden)togglePanel(false)});
@@ -7387,6 +7398,7 @@ const CPAL=more=>`<span class="cpal">${charSVG({id:'cool',t:'char',look:Object.a
 const CPIP=(i,peek)=>`<svg width="130" height="120" viewBox="-60 -64 120 110">${PIPA(i,0,14,38,peek,false)}</svg>`;
 const COOL={
   fresh:[
+    {on:'2026-12-30',name:'Pick a skin color',text:'Tap Dress up. The skin colors are next to your friend!',pic:()=>CROW(...[1,8,16].map(i=>CPAL({skin:SKINPICK[i]}))),show:()=>togglePanel(true)},
     {on:'2026-12-29',name:'Sit, slide and splash',text:'Drop a friend on a chair, a slide or a bath!',pic:()=>SHOT('bath',150,250,null,900),show:()=>spot('bath',520,500,'Put a friend in here!')},
     {on:'2026-12-29',name:'Pack houses',text:'Packs come with a house now! Open Packs and get one.',pic:()=>SHOT('ph_mermaid',0,-240,[{},{closet:1}],2220),show:()=>openPacks(PACKS.findIndex(p=>p.title==='Mermaid Cove furniture'))},
     {on:'2026-12-29',name:'Lots more library books',text:'The shelves are full! Give a book to a friend.',pic:()=>CROW(CTHING('cover_unicorn',110),CTHING('cover_dragon',110),CTHING('cover_cat',110)),show:()=>spot('library',300,400,'Pick a book!')},
