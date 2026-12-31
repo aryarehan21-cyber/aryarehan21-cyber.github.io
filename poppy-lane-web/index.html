@@ -2880,7 +2880,7 @@ const CASEFILL=(cn,x,y,w,h,q)=>{const rb=['#f4646c','#ff9f45','#ffd95a','#5fd07c
   return cn!=='rainbow'?`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${CASEC[cn][0]}"/>`:`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${rb[0]}"/>`+[1,2,3,4].map(i=>`<rect x="${x+i*k}" y="${y}" width="${k+1}" height="${h}" fill="${rb[i]}" stroke="none"/>`).join('')+`<path d="M${x+5*k} ${y}H${x+w-q}Q${x+w} ${y} ${x+w} ${y+q}V${y+h-q}Q${x+w} ${y+h} ${x+w-q} ${y+h}H${x+5*k}Z" fill="${rb[5]}" stroke="none"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="none"/>`};
 const MBTN=['#ff5fa2','#ffd23f','#5fd07c','#4f9bff','#b083f5','#ff9f45'];
 const multiArt=(cn,dn)=>{const C=CASEC[cn],[c,dk,lt,ac]=C,[back,front]=CASEART[dn](C);
-  return `<g transform="scale(.6) translate(4 8)">${back}<rect x="154" y="66" width="22" height="26" rx="6" fill="#ffd23f"/><circle cx="168" cy="79" r="4" fill="${INK}" stroke="none"/>${CASEFILL(cn,4,30,160,104,16)}<path d="M20 38H60" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/><path d="M6 50H162" fill="none" stroke="${dk}" stroke-width="5" stroke-linecap="butt"/>${front}<path d="M6 110H162V118Q162 132 148 132H20Q6 132 6 118Z" fill="${lt}" stroke="none"/><path d="M6 110H162" fill="none" stroke-width="3"/>${MBTN.map((q,i)=>`<circle cx="${24+i*24}" cy="121" r="7" fill="${q}" stroke-width="2.5"/>`).join('')}<rect x="4" y="30" width="160" height="104" rx="16" fill="none"/>${dn==='bunny'?CASEBOW(84,44):''}</g>`};
+  return `<g transform="scale(.6) translate(4 8)">${back}<rect x="154" y="66" width="22" height="26" rx="6" fill="#ffd23f"/><circle cx="168" cy="79" r="4" fill="${INK}" stroke="none"/>${CASEFILL(cn,4,30,160,104,16)}<path d="M20 38H60" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/><path d="M6 50H162" fill="none" stroke="${dk}" stroke-width="5" stroke-linecap="butt"/>${front}<path d="M6 110H162V118Q162 132 148 132H20Q6 132 6 118Z" fill="${lt}" stroke="none"/><path d="M6 110H162" fill="none" stroke-width="3"/>${MBTN.map((q,i)=>`<circle data-mb="${i}" cx="${24+i*24}" cy="121" r="7" fill="${q}" stroke-width="2.5"/>`).join('')}<rect x="4" y="30" width="160" height="104" rx="16" fill="none"/>${dn==='bunny'?CASEBOW(84,44):''}</g>`};
 for(const c in CASEC)for(const d in CASES)ITEMS['bigcase_'+c+'_'+d+'_multi']={w:110,h:88,type:'toy',pack:1,svg:multiArt(c,d)};
 /* the pet that lives in My own house: any animal in any colour. Each pair is its own kind, mypet_<animal>_<colour>, so a saved pet always knows how it looks.
    Only add animals and colours, never rename them. The colours are main, dark, light. */
@@ -7634,6 +7634,19 @@ function popPart(p,k,m){
   if(k==='light')on?tune([784,988,1319],70,'sine'):tone(500,.12,'sine',.1,300);else if(k==='drawer'&&on)tune([523,659,784,1047],80);else tone(on?520:760,.12,'triangle',.12,on?1040:380);
   save();
 }
+/* a quick double press counts once, so a part does not pop out and straight back in */
+let partAt=['',0];
+function pressPart(p,k,m){const now=performance.now(),again=partAt[0]===k&&now-partAt[1]<400;partAt=[k,now];if(!again)popPart(p,k,m)}
+/* the little buttons drawn on a shut multifunction case work: pressing one opens the case, and then that part pops out */
+function drawnButton(e){
+  const n=/_multi$/.test(e.kind)&&upAt&&nodes.get(e.id);if(!n)return null;let best=null,far=1e9;
+  for(const c of n.querySelectorAll('[data-mb]')){const r=c.getBoundingClientRect(),x=Math.abs(upAt[0]-r.x-r.width/2),y=Math.abs(upAt[1]-r.y-r.height/2);if(x<r.width+4&&y<r.height+4&&x+y<far){far=x+y;best=MPARTS[+c.dataset.mb][0]}}
+  return best;
+}
+function openTapped(e){
+  const k=drawnButton(e);if(k&&e.pop&&e.pop[k])e.pop=Object.assign({},e.pop,{[k]:0});
+  openPack(e);if(k)setTimeout(()=>{const m=$('#packbox');if(!m.hidden&&m.querySelector(`[data-mf="${k}"][aria-pressed=false]`))pressPart(e,k,m)},250);
+}
 /* ---------- photos: the camera button takes a picture of the play scene and puts it in the photo album ----------
    The picture is made from the game's own drawing, never from the device's camera. Photos live in their own IndexedDB store on this device,
    away from the saved game in localStorage, so a full album can never stop the game from saving. */
@@ -7744,8 +7757,11 @@ function openPack(p){
     ${pcc&&L.length?`<div class="pcopen" style="background:${pcbg}">`:''}<div class="xrow">${L.map(e=>`<button class="xit" data-e="${e.id}" aria-label="Take out ${e.kind}">${isvg(e.kind)}</button>`).join('')}</div>${pcc&&L.length?'</div>':''}${multi?'</div></div>':''}
     <div class="grow">${p.scene==='tray'?'<button class="pill" data-out="1">Take the '+nm.toLowerCase()+' out of the travel bag</button>':''}${L.length>1?'<button class="pill" data-all="1">Take everything out</button>':''}<button class="pill" data-x="1">Close it</button></div>`);
   m.firstChild.classList.toggle('multi',multi);
-  m.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
-    if(t.dataset.mf){popPart(p,t.dataset.mf,m);return}
+  m.onclick=ev=>{const t=ev.target.closest('button');if(!t){
+      /* the picture can be pressed too: a part that is out goes back in, and anywhere else the next part comes out */
+      if(multi&&ev.target.closest('.mfcase>svg')){const g=ev.target.closest('[data-part]'),n=MPARTS.find(([k])=>!(p.pop&&p.pop[k])),k=g?g.dataset.part:n&&n[0];if(k)pressPart(p,k,m)}
+      return}
+    if(t.dataset.mf){pressPart(p,t.dataset.mf,m);return}
     if(t.dataset.e||t.dataset.all){const out=t.dataset.all?L:L.filter(e=>e.id===t.dataset.e);out.forEach((e,i)=>takeOut(p,e,i));renderEnts();out.forEach(e=>{if(e.scene!=='tray')settle(e)});tone(700,.1,'sine',.1,1000);save();if(t.dataset.all)m.hidden=true;else{const y=m.firstChild.scrollTop;openPack(p);m.firstChild.scrollTop=y}}
     else if(t.dataset.out){m.hidden=true;p.scene=S.cur;p.surf=null;p.x=cam+VW/2;p.y=OY+500;renderEnts();animate(p,'pop');settle(p);tone(700,.1,'sine',.1,1000);save()}
     else{m.hidden=true;tone(400,.1,'sine',.1,300)}};
@@ -7756,12 +7772,12 @@ const giveT=give;give=function(c,e){const I=ITEMS[e.kind];if(I&&I.type==='tail')
 const give0=give;give=function(c,e){if(ITEMS[e.kind]&&ITEMS[e.kind].type==='skate'){c.look.skates=!c.look.skates;delete c.sk;redraw(c);if(!c.lying&&!c.bounce)animate(c,'jump');tone(880,.15,'triangle',.1,1320);fx(c.x,c.y-290,c.look.skates?'Skates on!':'Skates off!','say');save();return false}return give0(c,e)};
 let dn=null;addEventListener('pointerdown',ev=>{dn=[ev.clientX,ev.clientY,ev.timeStamp]},true);let upAt=null;addEventListener('pointerup',ev=>{upAt=[ev.clientX,ev.clientY,ev.timeStamp]},true);
 const tapA=tap;tap=function(e){const I=e.t==='item'&&ITEMS[e.kind];if(I&&I.act){I.act(e);return}tapA(e)};
-const tap0=tap;tap=function(e){if(e.t==='item'&&ITEMS[e.kind]&&ITEMS[e.kind].pack){animate(e,'wig');openPack(e);return}tap0(e)};
+const tap0=tap;tap=function(e){if(e.t==='item'&&ITEMS[e.kind]&&ITEMS[e.kind].pack){openTapped(e);animate(e,'wig');return}tap0(e)};
 const drop0=drop;drop=function(e,py){
   if(e.t==='item'&&py<=TRAY&&ITEMS[e.kind]&&!ITEMS[e.kind].pack){const I=ITEMS[e.kind],p=S.ents.find(q=>q.t==='item'&&q!==e&&ITEMS[q.kind]&&ITEMS[q.kind].pack&&q.scene===S.cur&&!q.on&&!q.gone&&!q.drag&&Math.abs(q.x-e.x)<Math.max(56,ITEMS[q.kind].w/2+14)&&e.y>q.y-ITEMS[q.kind].h-70&&e.y-I.h<q.y+16);
     if(p){e.drag=false;e.inPack=p.id;e.scene='inpack';e.surf=null;e.on=null;e.slot=null;renderEnts();animate(p,'wig');tone(520,.1,'sine',.1,300);fx(p.x,p.y-130,'In it goes! Tap it to open.','say');save();return}}
   const shaky=e.t==='item'&&ITEMS[e.kind]&&ITEMS[e.kind].pack&&dn&&upAt&&Math.hypot(upAt[0]-dn[0],upAt[1]-dn[1])<40&&upAt[2]-dn[2]<900;
-  drop0(e,py);if(shaky&&!e.on&&e.scene!=='inpack')openPack(e)};
+  drop0(e,py);if(shaky&&!e.on&&e.scene!=='inpack')openTapped(e)};
 S.ents.forEach(e=>{if(e.inPack&&!S.ents.some(p=>p.id===e.inPack)){delete e.inPack;e.scene='tray';e.x=200;e.y=H-14;e.surf=null}});
 /* drawing on the easel in the art room */
 function openDraw(){
