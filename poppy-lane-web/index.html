@@ -7202,9 +7202,12 @@ document.head.insertAdjacentHTML('beforeend',`<style>.xbox{position:absolute;ins
 /* the maker boxes are long, so they also get the big Exit button */
 const EXITS=['housebox','bpbox','cubbox'];
 /* on a touch screen, the tap that opens a box ends with a click that lands on the box itself, and that shut it again or pressed
-   a button in it. So a click only counts in a box if the finger also went down in that box */
-{let downIn=null;addEventListener('pointerdown',ev=>{downIn=ev.target.closest&&ev.target.closest('.xbox')},true);
-addEventListener('click',ev=>{const b=ev.isTrusted&&ev.detail>0&&ev.target.closest&&ev.target.closest('.xbox');if(b&&b!==downIn){ev.stopImmediatePropagation();ev.preventDefault()}},true)}
+   a button in it. So a click only counts in a box if the finger also went down in that box.
+   A double click with a mouse did the same: the first click opened the box and the second shut it. So all the clicks of a double click
+   belong to the box that the first one was in */
+{let downIn=null,firstIn=null;addEventListener('pointerdown',ev=>{downIn=ev.target.closest&&ev.target.closest('.xbox')},true);
+addEventListener('mousedown',ev=>{if(ev.detail<2)firstIn=ev.target.closest&&ev.target.closest('.xbox')},true);
+addEventListener('click',ev=>{const b=ev.isTrusted&&ev.detail>0&&ev.target.closest&&ev.target.closest('.xbox');if(b&&(b!==downIn||ev.detail>1&&b!==firstIn)){ev.stopImmediatePropagation();ev.preventDefault()}},true)}
 const modal=(id,html)=>{let m=$('#'+id);if(!m){$('#map').parentNode.insertAdjacentHTML('beforeend',`<section id="${id}" class="xbox" hidden><div class="gcard"></div></section>`);m=$('#'+id);if(EXITS.includes(id)){const b=$('#mkExit').cloneNode(true);b.removeAttribute('id');b.dataset.x='1';m.append(b)}m.addEventListener('click',ev=>{if(ev.target===m)m.hidden=true});for(const t of ['wheel','touchstart','touchmove','pointerdown','pointermove'])m.addEventListener(t,ev=>ev.stopPropagation(),{passive:true})}m.firstChild.innerHTML=html;m.hidden=false;return m};
 const isvg=(k,e)=>k==='bpx'&&e?`<svg viewBox="-4 -12 88 104">${G(bpxArt(e.d))}</svg>`:`<svg viewBox="-4 -4 ${ITEMS[k].w+8} ${ITEMS[k].h+8}">${G(ITEMS[k].svg)}</svg>`;
 /* make your own backpack: pick a colour and a badge */
@@ -7992,13 +7995,15 @@ function popPart(p,k,m){
 let partAt=['',0];
 function pressPart(p,k,m){const now=performance.now(),again=partAt[0]===k&&now-partAt[1]<400;partAt=[k,now];if(!again)popPart(p,k,m)}
 /* the little buttons drawn on a shut multifunction case work: pressing one opens the case, and then that part pops out */
-function drawnButton(e){
-  const n=/_multi$/.test(e.kind)&&upAt&&nodes.get(e.id);if(!n)return null;let best=null,far=1e9;
-  for(const c of n.querySelectorAll('[data-mb]')){const r=c.getBoundingClientRect(),x=Math.abs(upAt[0]-r.x-r.width/2),y=Math.abs(upAt[1]-r.y-r.height/2);if(x<r.width+4&&y<r.height+4&&x+y<far){far=x+y;best=MPARTS[+c.dataset.mb][0]}}
+let pressed=null;
+addEventListener('pointerdown',ev=>{const n=ev.target.closest&&ev.target.closest('.ent'),e=n&&byId(n.dataset.id);pressed=e&&{id:e.id,k:drawnButton(n,e,ev.clientX,ev.clientY),was:{scene:e.scene,x:e.x,y:e.y,on:e.on,slot:e.slot,surf:e.surf,lying:e.lying}}},true);
+function drawnButton(n,e,px,py){
+  if(!/_multi$/.test(e.kind))return null;let best=null,far=1e9;
+  for(const c of n.querySelectorAll('[data-mb]')){const r=c.getBoundingClientRect(),x=Math.abs(px-r.x-r.width/2),y=Math.abs(py-r.y-r.height/2);if(x<r.width+4&&y<r.height+4&&x+y<far){far=x+y;best=MPARTS[+c.dataset.mb][0]}}
   return best;
 }
 function openTapped(e){
-  const k=drawnButton(e);if(k&&e.pop&&e.pop[k])e.pop=Object.assign({},e.pop,{[k]:0});
+  const k=pressed&&pressed.id===e.id?pressed.k:null;if(k&&e.pop&&e.pop[k])e.pop=Object.assign({},e.pop,{[k]:0});
   openPack(e);if(k)setTimeout(()=>{const m=$('#packbox');if(!m.hidden&&m.querySelector(`[data-mf="${k}"][aria-pressed=false]`))pressPart(e,k,m)},250);
 }
 /* ---------- photos: the camera button takes a picture of the play scene and puts it in the photo album ----------
@@ -8130,8 +8135,10 @@ const tap0=tap;tap=function(e){if(e.t==='item'&&ITEMS[e.kind]&&ITEMS[e.kind].pac
 const drop0=drop;drop=function(e,py){
   if(e.t==='item'&&py<=TRAY&&ITEMS[e.kind]&&!ITEMS[e.kind].pack){const I=ITEMS[e.kind],p=S.ents.find(q=>q.t==='item'&&q!==e&&ITEMS[q.kind]&&ITEMS[q.kind].pack&&q.scene===S.cur&&!q.on&&!q.gone&&!q.drag&&Math.abs(q.x-e.x)<Math.max(56,ITEMS[q.kind].w/2+14)&&e.y>q.y-ITEMS[q.kind].h-70&&e.y-I.h<q.y+16);
     if(p){e.drag=false;e.inPack=p.id;e.scene='inpack';e.surf=null;e.on=null;e.slot=null;renderEnts();animate(p,'wig');tone(520,.1,'sine',.1,300);fx(p.x,p.y-130,'In it goes! Tap it to open.','say');save();return}}
-  const shaky=e.t==='item'&&ITEMS[e.kind]&&ITEMS[e.kind].pack&&dn&&upAt&&Math.hypot(upAt[0]-dn[0],upAt[1]-dn[1])<40&&upAt[2]-dn[2]<900;
-  drop0(e,py);if(shaky&&!e.on&&e.scene!=='inpack')openTapped(e)};
+  const shaky=e.t==='item'&&ITEMS[e.kind]&&ITEMS[e.kind].pack&&dn&&upAt&&(q=>q<16||q<40&&upAt[2]-dn[2]<900)(Math.hypot(upAt[0]-dn[0],upAt[1]-dn[1]));
+  /* a press that only wobbled a little is still a press: the bag stays where it was and opens */
+  if(shaky&&pressed&&pressed.id===e.id){Object.assign(e,pressed.was);e.drag=false;delete e._vh;renderEnts();save();openTapped(e);return}
+  drop0(e,py)};
 S.ents.forEach(e=>{if(e.inPack&&!S.ents.some(p=>p.id===e.inPack)){delete e.inPack;e.scene='tray';e.x=200;e.y=H-14;e.surf=null}});
 /* drawing on the easel in the art room */
 function openDraw(){
