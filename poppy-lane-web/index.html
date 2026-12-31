@@ -6854,6 +6854,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>.xbox{position:absolute;ins
 .xpip{width:84px;border:0;background:none;cursor:pointer;font:inherit;color:inherit;font-weight:800;font-size:15px}.xpip svg{width:70px;height:70px;display:block;margin:0 auto}</style>`);
 /* the maker boxes are long, so they also get the big Exit button */
 const EXITS=['housebox','bpbox','cubbox'];
+/* on a touch screen, the tap that opens a box ends with a click that lands on the box itself, and that shut it again or pressed
+   a button in it. So a click only counts in a box if the finger also went down in that box */
+{let downIn=null;addEventListener('pointerdown',ev=>{downIn=ev.target.closest&&ev.target.closest('.xbox')},true);
+addEventListener('click',ev=>{const b=ev.isTrusted&&ev.detail>0&&ev.target.closest&&ev.target.closest('.xbox');if(b&&b!==downIn){ev.stopImmediatePropagation();ev.preventDefault()}},true)}
 const modal=(id,html)=>{let m=$('#'+id);if(!m){$('#map').parentNode.insertAdjacentHTML('beforeend',`<section id="${id}" class="xbox" hidden><div class="gcard"></div></section>`);m=$('#'+id);if(EXITS.includes(id)){const b=$('#mkExit').cloneNode(true);b.removeAttribute('id');b.dataset.x='1';m.append(b)}m.addEventListener('click',ev=>{if(ev.target===m)m.hidden=true});for(const t of ['wheel','touchstart','touchmove','pointerdown','pointermove'])m.addEventListener(t,ev=>ev.stopPropagation(),{passive:true})}m.firstChild.innerHTML=html;m.hidden=false;return m};
 const isvg=(k,e)=>k==='bpx'&&e?`<svg viewBox="-4 -12 88 104">${G(bpxArt(e.d))}</svg>`:`<svg viewBox="-4 -4 ${ITEMS[k].w+8} ${ITEMS[k].h+8}">${G(ITEMS[k].svg)}</svg>`;
 /* make your own backpack: pick a colour and a badge */
